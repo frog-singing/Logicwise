@@ -7,12 +7,13 @@
 #include <logicwise/external_detail/list.h>
 #include <logicwise/external_detail/vector_like.h>
 #include <logicwise/arrangement/type.h>
-#include <logicwise/index/sampler.h>
+#include <logicwise/semantics/static_container_size.h>
 #include <logicwise/semantics/trait_predicate.h>
 #include <logicwise/semantics/vector_like_container.h>
 #include <logicwise/semantics/padding/template_element_padder.h>
 #include <logicwise/semantics/padding/padding_instance_trait.h>
-#include "executor/verification_loop.h"
+#include "template/loop.h"
+#include "instance/loop.h"
 #include <ranges> //用于 std::ranges，C++20标准
 #include <functional> //用于 std::invoke
 #include <utility> //用于 std::forward
@@ -123,7 +124,7 @@ namespace logicwise::detail
 				}
 				[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
 				{
-					return template_satisfies_loop<Quantifier, Arrangement, Extent>
+					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
 							constexpr auto padding_state{ Index.padding_state };
@@ -144,7 +145,7 @@ namespace logicwise::detail
 					using TraitCertificate = Verifier<PaddingTypeI, PaddingTypeJ>;
 					constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
 
-					return template_satisfies_loop<Quantifier, Arrangement, Extent>
+					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
 							constexpr auto padding_state{ Index.padding_state };
@@ -206,7 +207,7 @@ namespace logicwise::detail
 				}
 				[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
 				{
-					return template_satisfies_loop<Quantifier, Arrangement, Extent>
+					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
 							constexpr auto padding_state{ Index.padding_state };
@@ -227,7 +228,7 @@ namespace logicwise::detail
 					using TraitCertificate = Verifier<PaddingValueI, PaddingValueJ>;
 					constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
 
-					return template_satisfies_loop<Quantifier, Arrangement, Extent>
+					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
 							constexpr auto padding_state{ Index.padding_state };
@@ -289,7 +290,7 @@ namespace logicwise::detail
 				}
 				[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
 				{
-					return template_satisfies_loop<Quantifier, Arrangement, Extent>
+					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
 							constexpr auto padding_state{ Index.padding_state };
@@ -310,7 +311,7 @@ namespace logicwise::detail
 					using TraitCertificate = Verifier<PaddingTypeI, PaddingValueJ>;
 					constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
 
-					return template_satisfies_loop<Quantifier, Arrangement, Extent>
+					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
 							constexpr auto padding_state{ Index.padding_state };
@@ -372,7 +373,7 @@ namespace logicwise::detail
 				}
 				[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
 				{
-					return template_satisfies_loop<Quantifier, Arrangement, Extent>
+					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
 							constexpr auto padding_state{ Index.padding_state };
@@ -393,7 +394,7 @@ namespace logicwise::detail
 					using TraitCertificate = Verifier<PaddingValueI, PaddingTypeJ>;
 					constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
 
-					return template_satisfies_loop<Quantifier, Arrangement, Extent>
+					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
 							constexpr auto padding_state{ Index.padding_state };
@@ -500,7 +501,7 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContainerTypeA, ContainerTypeB>,
 					"[logicwise] Error: Incompatible container!\n"
-					"Expected: VectorLike container.");
+					"Expected: vector-like container.");
 
 				return false;
 			}
@@ -570,7 +571,7 @@ namespace logicwise::detail
 				{
 					extent_type extent{ std::ranges::size(containerA), std::ranges::size(containerB) };
 
-					return instance_satisfies_loop<Quantifier, Arrangement>(extent,
+					return instance_verification_loop::satisfies<Quantifier, Arrangement>(extent,
 						[&] (auto&& index) {
 							auto&& [component, padding_state] = index;
 
@@ -659,7 +660,7 @@ namespace logicwise::detail
 				static_assert(dependent_false_v<WrapperInstance, ContainerType>,
 					"[logicwise] Error: Incompatible <WrapperInstance> or container!\n"
 					"Expected <WrapperInstance>: pure type list.\n"
-					"Expected container: VectorLike container.");
+					"Expected container: vector-like container.");
 
 				return false;
 			}
@@ -707,7 +708,7 @@ namespace logicwise::detail
 				}
 				[[nodiscard]] constexpr bool satisfies(VerifierType&& verifier) const
 				{
-					return template_satisfies_loop<Quantifier, Arrangement, Extent>
+					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
 							constexpr auto padding_state{ Index.padding_state };
@@ -798,7 +799,7 @@ namespace logicwise::detail
 				static_assert(dependent_false_v<WrapperInstance, ContainerType>,
 					"[logicwise] Error: Incompatible <WrapperInstance> or container!\n"
 					"Expected <WrapperInstance>: pure value list.\n"
-					"Expected container: VectorLike container.");
+					"Expected container: vector-like container.");
 
 				return false;
 			}
@@ -846,7 +847,7 @@ namespace logicwise::detail
 				}
 				[[nodiscard]] constexpr bool satisfies(VerifierType&& verifier) const
 				{
-					return template_satisfies_loop<Quantifier, Arrangement, Extent>
+					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
 							constexpr auto padding_state{ Index.padding_state };

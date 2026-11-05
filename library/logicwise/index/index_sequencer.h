@@ -44,7 +44,7 @@ namespace logicwise::detail
 		}
 
 		template<auto IndexArray = generate_index_array(), auto IndexCount = index_count>
-		static consteval auto bake_index_sequence()
+		static constexpr auto bake_index_sequence()
 		{
 			return [] <std::size_t... I> (std::index_sequence<I...>) {
 				return typename index_trait::template index_sequence<IndexArray[I]...>{};

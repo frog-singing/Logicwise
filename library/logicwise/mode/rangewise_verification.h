@@ -6,7 +6,7 @@
 #include <logicwise/arrangement/type.h>
 #include "verification/elementwise.h"
 #include "verification/pairwise.h"
-#include "verification/tripletwise.h"
+#include "verification/multipletwise.h"
 #include "verification/bipartite.h"
 #include "verification/bipartite_padding.h"
 #include "verification/multipartite.h"
@@ -33,10 +33,10 @@ namespace logicwise::detail
 		using type = pairwise_verification<Quantifier, Arrangement>;
 	};
 
-	template<typename Quantifier, TripletwiseArrangement Arrangement>
+	template<typename Quantifier, MultipletwiseArrangement Arrangement>
 	struct rangewise_verification_impl<Quantifier, Arrangement>
 	{
-		using type = tripletwise_verification<Quantifier, Arrangement>;
+		using type = multipletwise_verification<Quantifier, Arrangement>;
 	};
 
 	template<typename Quantifier, BipartiteArrangement Arrangement>

@@ -27,6 +27,8 @@ namespace logicwise::detail
 	{
 		using type = combination_multiplet_impl;
 
+        static constexpr std::size_t arity{ Arity };
+
 		using extent_type = Extent1D;
 		using index_trait = IndexTrait<Arity>;
 		using index_type = typename index_trait::index_type;
@@ -198,6 +200,7 @@ namespace logicwise::detail
 	template<> struct combination_multiplet_impl<2> { using type = combination_pair; };
 
 	template<std::integral auto Arity> requires (Arity >= 0)
-	using combination_multiplet = typename combination_multiplet_impl<static_cast<std::size_t>(Arity)>::type;
+	using combination_multiplet =
+        typename combination_multiplet_impl<static_cast<std::size_t>(Arity)>::type;
 
 }

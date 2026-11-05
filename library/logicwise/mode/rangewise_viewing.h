@@ -6,7 +6,7 @@
 #include <logicwise/arrangement/type.h>
 #include "view/elementwise.h"
 #include "view/pairwise.h"
-#include "view/tripletwise.h"
+#include "view/multipletwise.h"
 #include "view/bipartite.h"
 #include "view/bipartite_padding.h"
 #include "view/multipartite.h"
@@ -33,10 +33,10 @@ namespace logicwise::detail
 		using type = pairwise_viewing<ModeOption, Arrangement>;
 	};
 
-	template<typename ModeOption, TripletwiseArrangement Arrangement>
+	template<typename ModeOption, MultipletwiseArrangement Arrangement>
 	struct rangewise_viewing_impl<ModeOption, Arrangement>
 	{
-		using type = tripletwise_viewing<ModeOption, Arrangement>;
+		using type = multipletwise_viewing<ModeOption, Arrangement>;
 	};
 
 	template<typename ModeOption, BipartiteArrangement Arrangement>

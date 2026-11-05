@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/mode/verification/executor/template_verification_executor.h>
+#include <logicwise/mode/verification/template/executor.h>
 #include "agent.h"
 #include "error_reporter.h"
 #include <utility> //用于 std::forward
@@ -47,15 +47,8 @@ namespace logicwise::detail
 			requires VerificationWorkshop::constraint::traversable_extent
 		struct extended_core<VerificationWorkshop>
 		{
-			using index_type = typename material_agent::index_type;
-
-			template<template<typename> typename Predicate, index_type ProbeIndex>
-			using trait_predicate_solver = typename material_agent::template trait_predicate_solver<Predicate, ProbeIndex>;
-
-			//--------------------------------------------------------------------------------
-
-			using basic_core = typename VerificationWorkshop::basic_core;
-			using extent_trait = typename VerificationWorkshop::extent_trait;
+			using basic_core	= typename VerificationWorkshop::basic_core;
+			using extent_trait	= typename VerificationWorkshop::extent_trait;
 
 			template<typename Executor, typename PredicateSolverType>
 			static constexpr auto execute_verification(PredicateSolverType&& predicate_solver)
@@ -79,7 +72,7 @@ namespace logicwise::detail
 				[[nodiscard]] static constexpr bool satisfies()
 				{
 					return execute_verification< typename verification_executor::satisfies >
-						(trait_predicate_solver<Verifier, probe_index>{});
+						(typename material_agent::template trait_predicate_solver<Verifier, probe_index>{});
 				}
 
 			};

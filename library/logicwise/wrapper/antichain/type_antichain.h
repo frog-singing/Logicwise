@@ -9,7 +9,8 @@
 #include <logicwise/arrangement.h>
 #include <logicwise/relation/homogeneous_relation.h>
 #include <logicwise/semantics/identity_guard.h>
-#include "type.h"
+#include <logicwise/semantics/tag.h>
+#include <logicwise/wrapper/tag.h>
 #include <concepts> //用于 std::derived_from，C++20标准
 #include <type_traits> //用于 std::remove_cvref_t (C++20)
 
@@ -24,7 +25,8 @@ namespace logicwise::detail::typewise
 	//类型反链约束
 	template<typename Antichain, auto PartialOrder = try_to_trust_existing_relation>
 	concept ProvenAntichain =
-		std::derived_from<Antichain, type_antichain_tag> &&
+		WrapperInstance<Antichain> && TypeMaterialDomain<Antichain> &&
+		AntichainWrapper<Antichain> &&
 		(requires { Antichain::partial_order; }) &&
 		(TryToTrustExistingRelation<PartialOrder> || valuewise::equal_to<Antichain::partial_order, PartialOrder>);
 
@@ -47,9 +49,12 @@ namespace logicwise::detail::typewise
 		template<typename... Type>
 		struct wrapping
 			: type_list<Type...>
-			, type_antichain_tag
 			, partial_order_induction<PartialOrder>
 		{
+			using role_tag				= wrapper_instance_role_tag;
+			using material_domain_tag	= type_material_domain_tag;
+			using wrapper_tag			= antichain_wrapper_tag;
+
 			static constexpr auto partial_order{ PartialOrder };
 		};
 

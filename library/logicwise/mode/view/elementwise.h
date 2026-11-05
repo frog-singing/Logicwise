@@ -6,18 +6,10 @@
 #include <logicwise/external_detail/exosuit.h>
 #include <logicwise/external_detail/list.h>
 #include <logicwise/external_detail/vector_like.h>
-#include <logicwise/index/type.h>
-#include <logicwise/index/index_sequencer.h>
+#include <logicwise/index/initial_view_data.h>
 #include <logicwise/semantics/material/elementwise/type_list/view_protocol.h>
 #include <logicwise/semantics/material/elementwise/value_list/view_protocol.h>
-#include "workshop/template_view_workshop.h"
-
-
-namespace logicwise::detail
-{
-	template<typename ModeOption, typename Arrangement>
-	class elementwise_viewing;
-}
+#include "template/workshop.h"
 
 
 //逻辑维度::细节
@@ -26,17 +18,21 @@ namespace logicwise::detail
 	//模式::视图 mode::view================================================================================
 
 	template<typename ModeOption, typename Arrangement>
-	class elementwise_viewing
+	struct elementwise_viewing
 	{
-	public:
 		template<typewise::List WrapperInstance>
 		static constexpr auto in()
 		{
 			using List = as_type_list<WrapperInstance>;
+			using ViewProtocol = type_list_view_protocol<List>;
 
 			return typename template_view_workshop<
-				type_list_view_protocol<List>,
-				initial_view_data<List>()
+				ViewProtocol,
+				initial_view_data<
+					Arrangement,
+					typename ModeOption::template index_traverser<Arrangement>,
+					ViewProtocol::material_agent::extent
+				>()
 			>::view{};
 		}
 
@@ -44,10 +40,15 @@ namespace logicwise::detail
 		static constexpr auto in()
 		{
 			using List = as_value_list<WrapperInstance>;
+			using ViewProtocol = value_list_view_protocol<List>;
 
 			return typename template_view_workshop<
-				value_list_view_protocol<List>,
-				initial_view_data<List>()
+				ViewProtocol,
+				initial_view_data<
+					Arrangement,
+					typename ModeOption::template index_traverser<Arrangement>,
+					ViewProtocol::material_agent::extent
+				>()
 			>::view{};
 		}
 
@@ -68,21 +69,6 @@ namespace logicwise::detail
 				"[logicwise] Instance view not supported.");
 
 			return false;
-		}
-
-
-	private:
-		using extent_type = typename Arrangement::extent_type;
-		using IndexTraverserType = typename ModeOption::template index_traverser<Arrangement>;
-
-		template<typename List>
-		static constexpr auto initial_view_data()
-		{
-			constexpr extent_type Extent{ List::size };
-			using IndexSequencer = index_sequencer<Arrangement, IndexTraverserType, Extent>;
-			constexpr auto IndexArray{ IndexSequencer::generate_index_array() };
-
-			return ViewData{ IndexArray, 0, IndexArray.size() };
 		}
 
 	};

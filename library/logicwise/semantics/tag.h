@@ -14,11 +14,11 @@ namespace logicwise::detail
 	//角色标签
 	struct role_tag {};
 	struct mode_option_role_tag : role_tag {};		//模式选项角色
-	//struct arrangement_role_tag : role_tag {};	//排布角色
-	//struct wrapper_role_tag : role_tag {};		//包装器角色
+	//struct arrangement_role_tag : role_tag {};		//排布角色
+	struct wrapper_instance_role_tag : role_tag {};	//包装器实例角色
 	struct material_agent_role_tag : role_tag {};	//物料代理角色
-	struct protocol_role_tag : role_tag {};			//协议角色
-	struct workshop_role_tag : role_tag {};			//车间角色
+	//struct protocol_role_tag : role_tag {};			//协议角色
+	//struct workshop_role_tag : role_tag {};			//车间角色
 	struct product_role_tag : role_tag {};			//产品角色
 
 	//模式标签
@@ -31,6 +31,8 @@ namespace logicwise::detail
 	//物料论域标签
 	struct material_domain_tag {};
 	struct template_material_domain_tag : material_domain_tag {};	//模板物料论域
+		struct type_material_domain_tag : template_material_domain_tag {};	//类型列表物料论域
+		struct value_material_domain_tag : template_material_domain_tag {};	//值列表物料论域
 	struct instance_material_domain_tag : material_domain_tag {};	//实例物料论域
 
 	//组织形式标签
@@ -51,9 +53,13 @@ namespace logicwise::detail
 		//std::derived_from<Tag, role_tag> &&
 		requires { requires std::derived_from<typename Object::role_tag, Tag>; };
 
-	template <typename Object> concept ModeOption	= RoleOf<Object, mode_option_role_tag>;
-	template <typename Object> concept Workshop		= RoleOf<Object, workshop_role_tag>;
-	template <typename Object> concept Product		= RoleOf<Object, product_role_tag>;
+	template <typename Object> concept ModeOption		= RoleOf<Object, mode_option_role_tag>;
+	//template <typename Object> concept Arrangement		= RoleOf<Object, arrangement_role_tag>;
+	template <typename Object> concept WrapperInstance	= RoleOf<Object, wrapper_instance_role_tag>;
+	template <typename Object> concept MaterialAgent	= RoleOf<Object, material_agent_role_tag>;
+	//template <typename Object> concept Protocol			= RoleOf<Object, protocol_role_tag>;
+	//template <typename Object> concept Workshop			= RoleOf<Object, workshop_role_tag>;
+	template <typename Object> concept Product			= RoleOf<Object, product_role_tag>;
 
 	//模式约束
 	template <typename Object, typename Tag>
@@ -73,6 +79,8 @@ namespace logicwise::detail
 		requires { requires std::derived_from<typename Object::material_domain_tag, Tag>; };
 
 	template <typename Object> concept TemplateMaterialDomain	= MaterialDomainOf<Object, template_material_domain_tag>;
+		template <typename Object> concept TypeMaterialDomain	= MaterialDomainOf<Object, type_material_domain_tag>;
+		template <typename Object> concept ValueMaterialDomain	= MaterialDomainOf<Object, value_material_domain_tag>;
 	template <typename Object> concept InstanceMaterialDomain	= MaterialDomainOf<Object, instance_material_domain_tag>;
 
 	//组织形式约束

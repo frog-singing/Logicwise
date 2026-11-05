@@ -12,21 +12,14 @@
 #include <logicwise/semantics/material/elementwise/type_list/traversal_protocol.h>
 #include <logicwise/semantics/material/elementwise/value_list/traversal_protocol.h>
 #include <logicwise/semantics/material/elementwise/vector_like_container/traversal_protocol.h>
-#include "workshop/template_traversal_workshop.h"
-#include "workshop/instance_traversal_workshop.h"
+#include "template/workshop.h"
+#include "instance/workshop.h"
 
+#include "instance/loop.h"
 
-#include "executor/traversal_loop.h"
 #include <utility> //用于 std::forward
 #include <functional> //用于 std::invoke
 #include <ranges> //用于 std::ranges，C++20标准
-
-
-namespace logicwise::detail
-{
-	template<typename ModeOption, typename Arrangement>
-	class elementwise_traversal;
-}
 
 
 //逻辑维度::细节
@@ -37,19 +30,17 @@ namespace logicwise::detail
 	template<typename ModeOption, typename Arrangement>
 	class elementwise_traversal
 	{
-    private:
-        using IndexTraverserType = typename ModeOption::template index_traverser<Arrangement>;
-
     public:
         template<typewise::List WrapperInstance>
         static constexpr auto in()
         {
             using List = as_type_list<WrapperInstance>;
+            using TraversalProtocol = type_list_traversal_protocol<List>;
 
             return typename template_traversal_workshop<
-                type_list_traversal_protocol<List>,
+                TraversalProtocol,
                 Arrangement,
-                IndexTraverserType
+                typename ModeOption::template index_traverser<Arrangement>
             >::traversal{};
         }
 
@@ -57,11 +48,12 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_value_list<WrapperInstance>;
+            using TraversalProtocol = value_list_traversal_protocol<List>;
 
             return typename template_traversal_workshop<
-                value_list_traversal_protocol<List>,
+                TraversalProtocol,
                 Arrangement,
-                IndexTraverserType
+                typename ModeOption::template index_traverser<Arrangement>
             >::traversal{};
         }
 
@@ -75,10 +67,12 @@ namespace logicwise::detail
         template<VectorLike ContainerType>
         static constexpr auto in_refactoring(ContainerType&& container)
         {
+            using TraversalProtocol = vector_like_container_traversal_protocol<ContainerType>;
+
             return typename instance_traversal_workshop<
-                vector_like_container_traversal_protocol<ContainerType>,
+                TraversalProtocol,
                 Arrangement,
-                IndexTraverserType
+                typename ModeOption::template index_traverser<Arrangement>
             >::traversal{ std::forward<ContainerType>(container) };
         }
 
@@ -97,7 +91,7 @@ namespace logicwise::detail
         {
             static_assert(dependent_false_v<ContainerType>,
                 "[logicwise] Error: Incompatible container!\n"
-                "Expected: VectorLike container.");
+                "Expected: vector-like container.");
 
             return false;
         }
@@ -105,6 +99,7 @@ namespace logicwise::detail
 
 	private:
 		using extent_type = typename Arrangement::extent_type;
+        using IndexTraverserType = typename ModeOption::template index_traverser<Arrangement>;
         using ActualIndexType = decltype(std::declval<IndexTraverserType>().state());
 
         template<typename ContainerType>
@@ -132,7 +127,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                instance_execute_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) {
                         std::invoke(operation, container[index]);
                     });
@@ -147,7 +142,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                instance_execute_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) {
                         auto& instance = container[index];
                         std::invoke(operation, std::forward<decltype(index)>(index), instance);
@@ -163,7 +158,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                instance_execute_until_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute_until<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) { return
                         std::invoke(operation, container[index]);
                     });
@@ -178,7 +173,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                instance_execute_until_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute_until<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) {
                         auto& instance = container[index];
                         return std::invoke(operation, std::forward<decltype(index)>(index), instance);
@@ -194,7 +189,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                instance_execute_while_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute_while<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) { return
                         std::invoke(operation, container[index]);
                     });
@@ -209,7 +204,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                instance_execute_while_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute_while<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) {
                         auto& instance = container[index];
                         return std::invoke(operation, std::forward<decltype(index)>(index), instance);

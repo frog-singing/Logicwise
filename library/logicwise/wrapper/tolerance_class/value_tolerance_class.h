@@ -9,7 +9,8 @@
 #include <logicwise/arrangement.h>
 #include <logicwise/relation/homogeneous_relation.h>
 #include <logicwise/semantics/identity_guard.h>
-#include "type.h"
+#include <logicwise/semantics/tag.h>
+#include <logicwise/wrapper/tag.h>
 #include <concepts> //用于 std::derived_from，C++20标准
 #include <type_traits> //用于 std::remove_cvref_t (C++20)
 
@@ -24,7 +25,8 @@ namespace logicwise::detail::valuewise
 	//值相容类约束
 	template<typename ToleranceClass, auto TolerantOf = try_to_trust_existing_relation>
 	concept ProvenToleranceClass =
-		std::derived_from<ToleranceClass, value_tolerance_class_tag> &&
+		WrapperInstance<ToleranceClass> && ValueMaterialDomain<ToleranceClass> &&
+		ToleranceClassWrapper<ToleranceClass> &&
 		(requires { ToleranceClass::tolerance_relation; }) &&
 		(TryToTrustExistingRelation<TolerantOf> || valuewise::equal_to<ToleranceClass::tolerance_relation, TolerantOf>);
 
@@ -47,8 +49,11 @@ namespace logicwise::detail::valuewise
 		template<auto... Value>
 		struct wrapping
 			: value_list<Value...>
-			, value_tolerance_class_tag
 		{
+			using role_tag				= wrapper_instance_role_tag;
+			using material_domain_tag	= value_material_domain_tag;
+			using wrapper_tag			= tolerance_class_wrapper_tag;
+
 			static constexpr auto tolerance_relation{ ToleranceRelation };
 		};
 

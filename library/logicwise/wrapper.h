@@ -9,8 +9,6 @@
 #include "wrapper/element.h"
 #include "wrapper/list.h"
 
-#include "wrapper/range.h"
-
 #include "wrapper/tolerance_class.h"
 #include "wrapper/equivalence_class.h"
 

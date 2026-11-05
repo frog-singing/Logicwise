@@ -13,21 +13,14 @@
 #include <logicwise/semantics/material/elementwise/type_list/verification_protocol.h>
 #include <logicwise/semantics/material/elementwise/value_list/verification_protocol.h>
 #include <logicwise/semantics/material/elementwise/vector_like_container/verification_protocol.h>
-#include "workshop/template_verification_workshop.h"
-#include "workshop/instance_verification_workshop.h"
+#include "template/workshop.h"
+#include "instance/workshop.h"
 
+#include "instance/loop.h"
 
-#include "executor/verification_loop.h"
 #include <utility> //用于 std::forward
 #include <functional> //用于 std::invoke
 #include <ranges> //用于 std::ranges，C++20标准
-
-
-namespace logicwise::detail
-{
-    template<typename Quantifier, typename Arrangement>
-    class elementwise_verification;
-}
 
 
 //逻辑维度::细节
@@ -43,9 +36,10 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_type_list<WrapperInstance>;
+			using VerificationProtocol = type_list_verification_protocol<List>;
 
             return typename template_verification_workshop<
-                type_list_verification_protocol<List>,
+                VerificationProtocol,
                 Quantifier,
                 Arrangement
             >::verification{};
@@ -55,9 +49,10 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_value_list<WrapperInstance>;
+			using VerificationProtocol = value_list_verification_protocol<List>;
 
             return typename template_verification_workshop<
-                value_list_verification_protocol<List>,
+                VerificationProtocol,
                 Quantifier,
                 Arrangement
             >::verification{};
@@ -73,8 +68,10 @@ namespace logicwise::detail
         template<VectorLike ContainerType>
         static constexpr auto in_refactoring(ContainerType&& container)
         {
+            using VerificationProtocol = vector_like_container_verification_protocol<ContainerType>;
+
             return typename instance_verification_workshop<
-                vector_like_container_verification_protocol<ContainerType>,
+                VerificationProtocol,
                 Quantifier,
                 Arrangement
             >::verification{ std::forward<ContainerType>(container) };
@@ -95,7 +92,7 @@ namespace logicwise::detail
         {
             static_assert(dependent_false_v<ContainerType>,
                 "[logicwise] Error: Incompatible container!\n"
-                "Expected: VectorLike container.");
+                "Expected: vector-like container.");
 
             return false;
         }
@@ -129,7 +126,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-			    return instance_satisfies_loop<Quantifier, Arrangement>(extent,
+			    return instance_verification_loop::satisfies<Quantifier, Arrangement>(extent,
 				    [&] (auto&& index) { return
                         std::invoke(verifier, container[index]);
 				    });

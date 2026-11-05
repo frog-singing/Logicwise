@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
+#include <logicwise/external_detail/list.h>
 #include <logicwise/external_detail/quantifier.h>
 #include <logicwise/rangewise.h>
 #include <logicwise/arrangement.h>
-#include <logicwise/wrapper/range.h>
 #include <logicwise/wrapper/set.h>
 #include "homogeneous_relation.h"
 
@@ -30,7 +30,7 @@ namespace logicwise::detail::typewise
 {
 	//不相交范围，A 和 B 均为类型范围
 	template<typename A, typename B, auto TolerantOf = default_tolerance_relation>
-	concept DisjointRangeFrom = typewise::Range<A> && typewise::Range<B> && IrrelevantRangeTo<A, B, TolerantOf>;
+	concept DisjointRangeFrom = typewise::List<A> && typewise::List<B> && IrrelevantRangeTo<A, B, TolerantOf>;
 
 	//不相交集合
 	template<typename A, typename B, auto SameAs = default_equivalence_relation>
@@ -43,7 +43,7 @@ namespace logicwise::detail::valuewise
 {
 	//不相交范围，A 和 B 均为值范围
 	template<typename A, typename B, auto TolerantOf = default_tolerance_relation>
-	concept DisjointRangeFrom = valuewise::Range<A> && valuewise::Range<B> && IrrelevantRangeTo<A, B, TolerantOf>;
+	concept DisjointRangeFrom = valuewise::List<A> && valuewise::List<B> && IrrelevantRangeTo<A, B, TolerantOf>;
 
 	//不相交集合
 	template<typename A, typename B, auto EqualTo = default_equivalence_relation>

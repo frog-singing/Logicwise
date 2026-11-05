@@ -4,6 +4,8 @@
 
 #pragma once
 #include <logicwise/external_detail/exosuit.h>
+#include <logicwise/semantics/material/error_reporter/label.h>
+#include <cstddef> //用于 std::size_t
 
 
 //逻辑维度::细节
@@ -13,12 +15,16 @@ namespace logicwise::detail
 
 	struct type_list_error_reporter
 	{
-		template<auto Index>
-		static constexpr void incompatible_index()
+		template<
+			auto Index,
+			typename ExpectedIndexType = expected_index_type<std::size_t>,
+			typename CurrentIndex = current_index<Index>
+		>
+		static constexpr void incompatible_index(ExpectedIndexType = {}, CurrentIndex = {})
 		{
-			static_assert(valuewise_dependent_false_v<Index>,
+			static_assert(dependent_false_v<ExpectedIndexType, CurrentIndex>,
 				"[logicwise] Error: Incompatible index type!\n"
-				"Expected: std::size_t");
+				"Expected: index of a compatible type or braced-init-list '{ ... }'.");
 		}
 
 		template<typename InitialAccumulatorOrCombinator>
@@ -75,6 +81,35 @@ namespace logicwise::detail
 					"Expected: [&] <typename Type>() -> bool { ... }");
 			}
 
+			//映射 mapping--------------------------------------------------------------------------------
+
+			template<typename Mapping>
+			static constexpr void incompatible_to_type_mapping()
+			{
+				static_assert(dependent_false_v<Mapping>,
+					"[logicwise] Error: Incompatible mapping signature!\n"
+					"Expected non-capturing lambda: [] <typename Type>()\n"
+					"{ ... return std::type_identity<TargetType>{}; }");
+			}
+
+			template<typename Mapping>
+			static constexpr void incompatible_to_value_mapping()
+			{
+				static_assert(dependent_false_v<Mapping>,
+					"[logicwise] Error: Incompatible mapping signature!\n"
+					"Expected non-capturing lambda: [] <typename Type>()\n"
+					"{ ... return TargetValue; }");
+			}
+
+			template<typename MappingType>
+			static constexpr void incompatible_to_instance_mapping()
+			{
+				static_assert(dependent_false_v<MappingType>,
+					"[logicwise] Error: Incompatible mapping signature!\n"
+					"Expected: [] <typename Type>()\n"
+					"{ ... return target_instance; }");
+			}
+
 			//组合子 combinator--------------------------------------------------------------------------------
 
 			template<typename Combinator>
@@ -117,7 +152,7 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<AcyclicRelation>,
 					"[logicwise] Error: Incompatible acyclic relation signature!\n"
-					"Expected non-capturing lambda: [] <typename Type1, typename Type2>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <typename LeftType, typename RightType>() -> bool { ... }");
 			}
 
 			template<typename EquivalenceRelation>
@@ -125,7 +160,7 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<EquivalenceRelation>,
 					"[logicwise] Error: Incompatible equivalence relation signature!\n"
-					"Expected non-capturing lambda: [] <typename Type1, typename Type2>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <typename LeftType, typename RightType>() -> bool { ... }");
 			}
 
 			template<typename StrictWeakOrder>
@@ -133,7 +168,7 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<StrictWeakOrder>,
 					"[logicwise] Error: Incompatible strict weak order signature!\n"
-					"Expected non-capturing lambda: [] <typename Type1, typename Type2>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <typename LeftType, typename RightType>() -> bool { ... }");
 			}
 
 			template<typename PartialWeakOrder>
@@ -141,7 +176,7 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<PartialWeakOrder>,
 					"[logicwise] Error: Incompatible partial weak order signature!\n"
-					"Expected non-capturing lambda: [] <typename Type1, typename Type2>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <typename LeftType, typename RightType>() -> bool { ... }");
 			}
 
 			template<typename StrictPartialOrder>
@@ -149,7 +184,7 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<StrictPartialOrder>,
 					"[logicwise] Error: Incompatible strict partial order signature!\n"
-					"Expected non-capturing lambda: [] <typename Type1, typename Type2>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <typename LeftType, typename RightType>() -> bool { ... }");
 			}
 
 			template<typename PartialPartialOrder>
@@ -157,7 +192,7 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<PartialPartialOrder>,
 					"[logicwise] Error: Incompatible partial partial order signature!\n"
-					"Expected non-capturing lambda: [] <typename Type1, typename Type2>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <typename LeftType, typename RightType>() -> bool { ... }");
 			}
 
 		};
@@ -166,62 +201,80 @@ namespace logicwise::detail
 		{
 			//谓词 predicate--------------------------------------------------------------------------------
 
-			template<typename Predicate>
-			static constexpr void incompatible_non_capturing_predicate()
+			template<
+				typename Predicate,
+				typename ContextIndexType = context_index_type<std::size_t>
+			>
+			static constexpr void incompatible_non_capturing_predicate(ContextIndexType = {})
 			{
-				static_assert(dependent_false_v<Predicate>,
+				static_assert(dependent_false_v<ContextIndexType, Predicate>,
 					"[logicwise] Error: Incompatible predicate signature!\n"
 					"Expected non-capturing lambda: [] <auto Index, typename Type>() -> bool { ... }");
 			}
 
 			//操作 operation--------------------------------------------------------------------------------
 
-			template<typename OperationType>
-			static constexpr void incompatible_operation()
+			template<
+				typename OperationType,
+				typename ContextIndexType = context_index_type<std::size_t>
+			>
+			static constexpr void incompatible_operation(ContextIndexType = {})
 			{
-				static_assert(dependent_false_v<OperationType>,
+				static_assert(dependent_false_v<ContextIndexType, OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [&] <auto Index, typename Type>() { ... }");
 			}
 
-			template<typename OperationType>
-			static constexpr void incompatible_predicate_operation()
+			template<
+				typename OperationType,
+				typename ContextIndexType = context_index_type<std::size_t>
+			>
+			static constexpr void incompatible_predicate_operation(ContextIndexType = {})
 			{
-				static_assert(dependent_false_v<OperationType>,
+				static_assert(dependent_false_v<ContextIndexType, OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [&] <auto Index, typename Type>() -> bool { ... }");
 			}
 
 			//组合子 combinator--------------------------------------------------------------------------------
 
-			template<typename Combinator>
-			static constexpr void incompatible_to_type_combinator()
+			template<
+				typename Combinator,
+				typename ContextIndexType = context_index_type<std::size_t>
+			>
+			static constexpr void incompatible_to_type_combinator(ContextIndexType = {})
 			{
 				unable_to_initiate_fold<Combinator>();
 
-				static_assert(dependent_false_v<Combinator>,
+				static_assert(dependent_false_v<ContextIndexType, Combinator>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
 					"Expected non-capturing lambda: [] <auto Index, typename Accumulator, typename Type>()\n"
 					"{ ... return std::type_identity<NextAccumulator>{}; }");
 			}
 
-			template<typename Combinator>
-			static constexpr void incompatible_to_value_combinator()
+			template<
+				typename Combinator,
+				typename ContextIndexType = context_index_type<std::size_t>
+			>
+			static constexpr void incompatible_to_value_combinator(ContextIndexType = {})
 			{
 				unable_to_initiate_fold<Combinator>();
 
-				static_assert(dependent_false_v<Combinator>,
+				static_assert(dependent_false_v<ContextIndexType, Combinator>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
 					"Expected non-capturing lambda: [] <auto Index, auto Accumulator, typename Type>()\n"
 					"{ ... return NextAccumulator; }");
 			}
 
-			template<typename CombinatorType>
-			static constexpr void incompatible_to_instance_combinator()
+			template<
+				typename CombinatorType,
+				typename ContextIndexType = context_index_type<std::size_t>
+			>
+			static constexpr void incompatible_to_instance_combinator(ContextIndexType = {})
 			{
 				unable_to_initiate_fold<CombinatorType>();
 
-				static_assert(dependent_false_v<CombinatorType>,
+				static_assert(dependent_false_v<ContextIndexType, CombinatorType>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
 					"Expected: [] <auto Index, typename Type>(auto&& accumulator)\n"
 					"{ ... return next_accumulator; }");

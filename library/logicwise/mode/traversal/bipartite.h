@@ -7,8 +7,10 @@
 #include <logicwise/external_detail/list.h>
 #include <logicwise/external_detail/vector_like.h>
 #include <logicwise/index/sampler.h>
+#include <logicwise/semantics/static_container_size.h>
 #include <logicwise/semantics/vector_like_container.h>
-#include "executor/traversal_loop.h"
+#include "template/loop.h"
+#include "instance/loop.h"
 #include <utility> //用于 std::forward
 #include <functional> //用于 std::invoke
 #include <ranges> //用于 std::ranges，C++20标准
@@ -68,7 +70,7 @@ namespace logicwise::detail
 		{
 			static_assert(dependent_false_v<ContainerTypeA, ContainerTypeB>,
 				"[logicwise] Error: Incompatible container!\n"
-				"Expected: VectorLike container.");
+				"Expected: vector-like container.");
 
 			return false;
 		}
@@ -79,7 +81,7 @@ namespace logicwise::detail
 			static_assert(dependent_false_v<WrapperInstance, ContainerType>,
 				"[logicwise] Error: Incompatible <WrapperInstance> or container!\n"
 				"Expected <WrapperInstance>: pure type list or pure value list.\n"
-				"Expected container: VectorLike container.");
+				"Expected container: vector-like container.");
 
 			return false;
 		}
@@ -124,7 +126,7 @@ namespace logicwise::detail
             }
             static constexpr void execute(OperationType&& operation)
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
                         operation.template operator() <
 							typename ListA::template element<Index[0]>,
@@ -141,7 +143,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_with_index(OperationType&& operation)
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
                         operation.template operator() <
 							Index,
@@ -159,7 +161,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_until(OperationType&& operation)
             {
-                template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							typename ListA::template element<Index[0]>,
@@ -176,7 +178,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_until_with_index(OperationType&& operation)
             {
-                template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							Index,
@@ -194,7 +196,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_while(OperationType&& operation)
             {
-                template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							typename ListA::template element<Index[0]>,
@@ -211,7 +213,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_while_with_index(OperationType&& operation)
             {
-                template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							Index,
@@ -293,7 +295,7 @@ namespace logicwise::detail
             }
             static constexpr void execute(OperationType&& operation)
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
                         operation.template operator() <
 							ListA::template element<Index[0]>,
@@ -310,7 +312,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_with_index(OperationType&& operation)
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
                         operation.template operator() <
 							Index,
@@ -328,7 +330,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_until(OperationType&& operation)
             {
-                template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							ListA::template element<Index[0]>,
@@ -345,7 +347,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_until_with_index(OperationType&& operation)
             {
-                template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							Index,
@@ -363,7 +365,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_while(OperationType&& operation)
             {
-                template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							ListA::template element<Index[0]>,
@@ -380,7 +382,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_while_with_index(OperationType&& operation)
             {
-                template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							Index,
@@ -462,7 +464,7 @@ namespace logicwise::detail
             }
             static constexpr void execute(OperationType&& operation)
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
                         operation.template operator() <
 							typename ListA::template element<Index[0]>,
@@ -479,7 +481,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_with_index(OperationType&& operation)
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
                         operation.template operator() <
 							Index,
@@ -497,7 +499,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_until(OperationType&& operation)
             {
-                template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							typename ListA::template element<Index[0]>,
@@ -514,7 +516,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_until_with_index(OperationType&& operation)
             {
-                template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							Index,
@@ -532,7 +534,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_while(OperationType&& operation)
             {
-                template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							typename ListA::template element<Index[0]>,
@@ -549,7 +551,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_while_with_index(OperationType&& operation)
             {
-                template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							Index,
@@ -631,7 +633,7 @@ namespace logicwise::detail
             }
             static constexpr void execute(OperationType&& operation)
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
                         operation.template operator() <
 							ListA::template element<Index[0]>,
@@ -648,7 +650,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_with_index(OperationType&& operation)
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
                         operation.template operator() <
 							Index,
@@ -666,7 +668,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_until(OperationType&& operation)
             {
-                template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							ListA::template element<Index[0]>,
@@ -683,7 +685,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_until_with_index(OperationType&& operation)
             {
-                template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							Index,
@@ -701,7 +703,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_while(OperationType&& operation)
             {
-                template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							ListA::template element<Index[0]>,
@@ -718,7 +720,7 @@ namespace logicwise::detail
             }
             static constexpr void execute_while_with_index(OperationType&& operation)
             {
-                template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+                template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
                         operation.template operator() <
 							Index,
@@ -816,7 +818,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(containerA), std::ranges::size(containerB) };
 
-                instance_execute_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) {
                         std::invoke(operation, containerA[index[0]], containerB[index[1]]);
                     });
@@ -833,7 +835,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(containerA), std::ranges::size(containerB) };
 
-                instance_execute_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) {
 						auto& instance_i = containerA[index[0]];
 						auto& instance_j = containerB[index[1]];
@@ -851,7 +853,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(containerA), std::ranges::size(containerB) };
 
-                instance_execute_until_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute_until<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) { return
                         std::invoke(operation, containerA[index[0]], containerB[index[1]]);
                     });
@@ -868,7 +870,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(containerA), std::ranges::size(containerB) };
 
-                instance_execute_until_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute_until<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) {
 						auto& instance_i = containerA[index[0]];
 						auto& instance_j = containerB[index[1]];
@@ -886,7 +888,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(containerA), std::ranges::size(containerB) };
 
-                instance_execute_while_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute_while<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) { return
                         std::invoke(operation, containerA[index[0]], containerB[index[1]]);
                     });
@@ -903,7 +905,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(containerA), std::ranges::size(containerB) };
 
-                instance_execute_while_loop<Arrangement, IndexTraverserType>(extent,
+                instance_traversal_loop::execute_while<Arrangement, IndexTraverserType>(extent,
                     [&] (auto&& index) {
 						auto& instance_i = containerA[index[0]];
 						auto& instance_j = containerB[index[1]];
@@ -1011,7 +1013,7 @@ namespace logicwise::detail
             }
             constexpr void execute(OperationType&& operation) const
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
 						operation.template operator()
 						< typename List::template element<Index[0]> >
@@ -1027,7 +1029,7 @@ namespace logicwise::detail
             }
             constexpr void execute_with_index(OperationType&& operation) const
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
 						operation.template operator()
 						<
@@ -1046,7 +1048,7 @@ namespace logicwise::detail
             }
             constexpr void execute_until(OperationType&& operation) const
             {
-				template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
 						operation.template operator()
 						< typename List::template element<Index[0]> >
@@ -1062,7 +1064,7 @@ namespace logicwise::detail
             }
             constexpr void execute_until_with_index(OperationType&& operation) const
             {
-				template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
 						operation.template operator()
 						<
@@ -1081,7 +1083,7 @@ namespace logicwise::detail
             }
             constexpr void execute_while(OperationType&& operation) const
             {
-				template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
 						operation.template operator()
 						< typename List::template element<Index[0]> >
@@ -1097,7 +1099,7 @@ namespace logicwise::detail
             }
             constexpr void execute_while_with_index(OperationType&& operation) const
             {
-				template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
 						operation.template operator()
 						<
@@ -1192,7 +1194,7 @@ namespace logicwise::detail
             }
             constexpr void execute(OperationType&& operation) const
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
 						operation.template operator()
 						< List::template element<Index[0]> >
@@ -1208,7 +1210,7 @@ namespace logicwise::detail
             }
             constexpr void execute_with_index(OperationType&& operation) const
             {
-				template_execute_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> {
 						operation.template operator()
 						<
@@ -1227,7 +1229,7 @@ namespace logicwise::detail
             }
             constexpr void execute_until(OperationType&& operation) const
             {
-				template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
 						operation.template operator()
 						< List::template element<Index[0]> >
@@ -1243,7 +1245,7 @@ namespace logicwise::detail
             }
             constexpr void execute_until_with_index(OperationType&& operation) const
             {
-				template_execute_until_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
 						operation.template operator()
 						<
@@ -1262,7 +1264,7 @@ namespace logicwise::detail
             }
             constexpr void execute_while(OperationType&& operation) const
             {
-				template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
 						operation.template operator()
 						< List::template element<Index[0]> >
@@ -1278,7 +1280,7 @@ namespace logicwise::detail
             }
             constexpr void execute_while_with_index(OperationType&& operation) const
             {
-				template_execute_while_loop<Arrangement, IndexTraverserType, Extent>
+				template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
 					([&] <auto Index> { return
 						operation.template operator()
 						<

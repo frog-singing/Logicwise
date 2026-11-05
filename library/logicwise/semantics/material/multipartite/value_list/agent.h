@@ -9,6 +9,8 @@
 #include <logicwise/arrangement/type.h>
 #include <logicwise/semantics/tag.h>
 #include <logicwise/semantics/trait_predicate.h>
+#include <logicwise/semantics/computation/template_unary_computation_primitive.h>
+#include <logicwise/semantics/computation/template_binary_computation_primitive.h>
 #include <logicwise/semantics/computation/template_unary_computation_operator.h>
 #include <logicwise/semantics/computation/template_binary_computation_operator.h>
 
@@ -32,12 +34,13 @@ namespace logicwise::detail
 	struct multipartite_value_list_agent
 	{
 		using role_tag				= material_agent_role_tag;
-		using material_domain_tag	= template_material_domain_tag;
+		using material_domain_tag	= value_material_domain_tag;
 		using organization_form_tag	= concrete_organization_form_tag;
 		using material_feeding_tag	= packable_material_feeding_tag;
 
 		//--------------------------------------------------------------------------------
 
+		using material_agent = multipartite_value_list_agent;
 		static constexpr std::size_t arity{ sizeof...(List) };
 
 		using index_trait = IndexTrait<arity>;
@@ -270,17 +273,20 @@ namespace logicwise::detail
 				template<std::size_t... I> struct combine_type_at_impl<std::index_sequence<I...>>
 				{
 					template<typename Combinator, typename Accumulator, index_type Index>
-					using combine_type_at = typename decltype(
-						std::remove_reference_t<Combinator>{}.template operator() <
+					static constexpr decltype(auto) combine_type_at()
+					{
+						return std::remove_reference_t<Combinator>{}.template operator() <
 							Accumulator,
 							List::template element<Index[I]>...
-						> ()
-					)::type;
+						> ();
+					}
 				};
 
 				template<typename Combinator, typename Accumulator, index_type Index>
-				using combine_type_at = typename combine_type_at_impl<std::make_index_sequence<arity>>
-					::template combine_type_at<Combinator, Accumulator, Index>;
+				using combine_type_at = typename decltype(
+					combine_type_at_impl<std::make_index_sequence<arity>>
+					::template combine_type_at<Combinator, Accumulator, Index>()
+				)::type;
 
 				//--------------------------------------------------------------------------------
 
@@ -370,18 +376,21 @@ namespace logicwise::detail
 				template<std::size_t... I> struct combine_type_at_impl<std::index_sequence<I...>>
 				{
 					template<typename Combinator, typename Accumulator, index_type Index>
-					using combine_type_at = typename decltype(
-						std::remove_reference_t<Combinator>{}.template operator() <
+					static constexpr decltype(auto) combine_type_at()
+					{
+						return std::remove_reference_t<Combinator>{}.template operator() <
 							Index,
 							Accumulator,
 							List::template element<Index[I]>...
-						> ()
-					)::type;
+						> ();
+					}
 				};
 
 				template<typename Combinator, typename Accumulator, index_type Index>
-				using combine_type_at = typename combine_type_at_impl<std::make_index_sequence<arity>>
-					::template combine_type_at<Combinator, Accumulator, Index>;
+				using combine_type_at = typename decltype(
+					combine_type_at_impl<std::make_index_sequence<arity>>
+					::template combine_type_at<Combinator, Accumulator, Index>()
+				)::type;
 
 				//--------------------------------------------------------------------------------
 
@@ -436,118 +445,12 @@ namespace logicwise::detail
 			};
 
 			//按范围
-			struct rangewise
-			{
-				//调用 invoke--------------------------------------------------------------------------------
-
-				template<index_type Index, typename InvocableType>
-				static constexpr decltype(auto) invoke_at_impl(InvocableType&& invocable)
-				{
-					return std::forward<InvocableType>(invocable).template operator() <
-						lookup<Index>()
-					> ();
-				}
-
-				template<typename Invocable, index_type Index>
-				static constexpr decltype(auto) invoke_at()
-				{
-					return invoke_at_impl<Index>(std::remove_reference_t<Invocable>{});
-				}
-
-				template<index_type Index, typename InvocableType>
-				static constexpr decltype(auto) invoke_at(InvocableType&& invocable)
-				{
-					return invoke_at_impl<Index>(std::forward<InvocableType>(invocable));
-				}
-
-				//组合 combine--------------------------------------------------------------------------------
-
-				template<typename Combinator, typename Accumulator, index_type Index>
-				using combine_type_at = typename decltype(
-					std::remove_reference_t<Combinator>{}.template operator() <
-						Accumulator,
-						lookup<Index>()
-					> ()
-				)::type;
-
-				template<typename Combinator, auto Accumulator, index_type Index>
-				static constexpr decltype(auto) combine_value_at()
-				{
-					return std::remove_reference_t<Combinator>{}.template operator() <
-						Accumulator,
-						lookup<Index>()
-					> ();
-				}
-
-				template<index_type Index, typename CombinatorType, typename AccumulatorType>
-				static constexpr decltype(auto) combine_instance_at(
-					CombinatorType&& combinator, AccumulatorType&& accumulator)
-				{
-					return std::forward<CombinatorType>(combinator).template operator() <
-						lookup<Index>()
-					> (std::forward<AccumulatorType>(accumulator));
-				}
-
-			};
+			using rangewise =
+				template_unary_computation_primitive<material_agent>::rangewise;
 
 			//带索引按范围
-			struct rangewise_with_index
-			{
-				//调用 invoke--------------------------------------------------------------------------------
-
-				template<index_type Index, typename InvocableType>
-				static constexpr decltype(auto) invoke_at_impl(InvocableType&& invocable)
-				{
-					return std::forward<InvocableType>(invocable).template operator() <
-						Index,
-						lookup<Index>()
-					> ();
-				}
-
-				template<typename Invocable, index_type Index>
-				static constexpr decltype(auto) invoke_at()
-				{
-					return invoke_at_impl<Index>(std::remove_reference_t<Invocable>{});
-				}
-
-				template<index_type Index, typename InvocableType>
-				static constexpr decltype(auto) invoke_at(InvocableType&& invocable)
-				{
-					return invoke_at_impl<Index>(std::forward<InvocableType>(invocable));
-				}
-
-				//组合 combine--------------------------------------------------------------------------------
-
-				template<typename Combinator, typename Accumulator, index_type Index>
-				using combine_type_at = typename decltype(
-					std::remove_reference_t<Combinator>{}.template operator() <
-						Index,
-						Accumulator,
-						lookup<Index>()
-					> ()
-				)::type;
-
-				template<typename Combinator, auto Accumulator, index_type Index>
-				static constexpr decltype(auto) combine_value_at()
-				{
-					return std::remove_reference_t<Combinator>{}.template operator() <
-						Index,
-						Accumulator,
-						lookup<Index>()
-					> ();
-				}
-
-				template<index_type Index, typename CombinatorType, typename AccumulatorType>
-				static constexpr decltype(auto) combine_instance_at(
-					CombinatorType&& combinator, AccumulatorType&& accumulator)
-				{
-					return std::forward<CombinatorType>(combinator).template operator() <
-						Index,
-						lookup<Index>()
-					> (std::forward<AccumulatorType>(accumulator));
-				}
-
-			};
+			using rangewise_with_index =
+				template_unary_computation_primitive<material_agent>::rangewise_with_index;
 
 		};
 
@@ -583,31 +486,13 @@ namespace logicwise::detail
 			};
 
 			//按范围
-			struct rangewise
-			{
-				//调用 invoke--------------------------------------------------------------------------------
-
-				template<index_type Index1, index_type Index2, typename InvocableType>
-				static constexpr decltype(auto) invoke_at_impl(InvocableType&& invocable)
-				{
-					return std::forward<InvocableType>(invocable).template operator() <
-						lookup<Index1>(),
-						lookup<Index2>()
-					> ();
-				}
-
-				template<typename Invocable, index_type Index1, index_type Index2>
-				static constexpr decltype(auto) invoke_at()
-				{
-					return invoke_at_impl<Index1, Index2>(std::remove_reference_t<Invocable>{});
-				}
-
-			};
+			using rangewise =
+				template_binary_computation_primitive<material_agent>::rangewise;
 
 		};
 
 
-		//计算算子
+
 		struct computation_operator
 		{
 			struct elementwise

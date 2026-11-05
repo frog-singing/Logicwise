@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/mode/query/executor/template_query_executor.h>
+#include <logicwise/mode/query/template/executor.h>
 #include "agent.h"
 #include "default_content.h"
 #include "error_reporter.h"

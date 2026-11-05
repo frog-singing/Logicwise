@@ -115,6 +115,8 @@ namespace logicwise::detail
 	//逐多元组元素
 	struct multipletwise_element : base_element<IndexTrait1D>, multipletwise_arrangement_tag
     {
+        static constexpr std::size_t arity{ 1 };
+
         static constexpr bool valid_index(extent_type extent, index_type index) noexcept
         {
 			return index[0] < extent.i();
@@ -124,6 +126,8 @@ namespace logicwise::detail
     //多部元素
 	struct multipartite_element : base_element<IndexTrait1D>, multipartite_arrangement_tag
     {
+        static constexpr std::size_t arity{ 1 };
+
         static constexpr bool valid_index(extent_type extent, index_type index) noexcept
         {
 			return index[0] < extent.i();

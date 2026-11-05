@@ -14,23 +14,16 @@
 #include <logicwise/semantics/material/elementwise/type_list/query_protocol.h>
 #include <logicwise/semantics/material/elementwise/value_list/query_protocol.h>
 #include <logicwise/semantics/material/elementwise/vector_like_container/query_protocol.h>
-#include "workshop/template_query_workshop.h"
-#include "workshop/instance_query_workshop.h"
+#include "template/workshop.h"
+#include "instance/workshop.h"
 
 
-#include "executor/query_loop.h"
+#include "instance/loop.h"
 #include <utility> //用于 std::forward
 #include <functional> //用于 std::invoke
 #include <cstddef> //用于 std::size_t
 #include <optional> //用于 std::optional
 #include <ranges> //用于 std::ranges，C++20标准
-
-
-namespace logicwise::detail
-{
-	template<typename ModeOption, typename Arrangement>
-	class elementwise_querying;
-}
 
 
 //逻辑维度::细节
@@ -46,9 +39,10 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_type_list<WrapperInstance>;
+			using QueryProtocol = type_list_query_protocol<List>;
 
             return typename template_query_workshop<
-                type_list_query_protocol<List>,
+                QueryProtocol,
                 Arrangement
             >::query{};
         }
@@ -57,9 +51,10 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_value_list<WrapperInstance>;
+			using QueryProtocol = value_list_query_protocol<List>;
 
             return typename template_query_workshop<
-                value_list_query_protocol<List>,
+                QueryProtocol,
                 Arrangement
             >::query{};
         }
@@ -74,8 +69,10 @@ namespace logicwise::detail
         template<VectorLike ContainerType>
         static constexpr auto in_refactoring(ContainerType&& container)
         {
+            using QueryProtocol = vector_like_container_query_protocol<ContainerType>;
+
             return typename instance_query_workshop<
-                vector_like_container_query_protocol<ContainerType>,
+                QueryProtocol,
                 Arrangement
             >::query{ std::forward<ContainerType>(container) };
         }
@@ -95,7 +92,7 @@ namespace logicwise::detail
         {
             static_assert(dependent_false_v<ContainerType>,
                 "[logicwise] Error: Incompatible container!\n"
-                "Expected: VectorLike container.");
+                "Expected: vector-like container.");
 
             return false;
         }
@@ -131,7 +128,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                return instance_count_loop<Arrangement>(extent,
+                return instance_query_loop::count<Arrangement>(extent,
 				    [&] (auto&& index) { return
                         std::invoke(predicate, container[index]);
 				    });
@@ -146,7 +143,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                return instance_find_first_index_loop<Arrangement>(extent,
+                return instance_query_loop::find_first_index<Arrangement>(extent,
                     [&] (auto&& index) { return
                         std::invoke(predicate, container[index]);
                     });
@@ -161,7 +158,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                return instance_find_last_index_loop<Arrangement>(extent,
+                return instance_query_loop::find_last_index<Arrangement>(extent,
                     [&] (auto&& index) { return
                         std::invoke(predicate, container[index]);
                     });
@@ -176,7 +173,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                auto found_index = instance_find_first_index_loop<Arrangement>(extent,
+                auto found_index = instance_query_loop::find_first_index<Arrangement>(extent,
 				    [&] (auto&& index) { return
                         std::invoke(predicate, container[index]);
 				    });
@@ -207,7 +204,7 @@ namespace logicwise::detail
             {
                 extent_type extent{ std::ranges::size(container) };
 
-                auto found_index = instance_find_last_index_loop<Arrangement>(extent,
+                auto found_index = instance_query_loop::find_last_index<Arrangement>(extent,
 				    [&] (auto&& index) { return
                         std::invoke(predicate, container[index]);
 				    });

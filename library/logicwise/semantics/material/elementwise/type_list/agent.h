@@ -25,7 +25,7 @@ namespace logicwise::detail
 	struct type_list_agent
 	{
 		using role_tag				= material_agent_role_tag;
-		using material_domain_tag	= template_material_domain_tag;
+		using material_domain_tag	= type_material_domain_tag;
 		using organization_form_tag	= concrete_organization_form_tag;
 		using material_feeding_tag	= non_packable_material_feeding_tag;
 

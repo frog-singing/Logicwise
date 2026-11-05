@@ -3,16 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/external_detail/exosuit.h>
-
-
-namespace logicwise::detail
-{
-	struct pairwise_querier;
-
-	template<typename ModeOption, typename Arrangement>
-	class pairwise_querying;
-}
+#include "multipletwise.h"
 
 
 //逻辑维度::细节
@@ -20,19 +11,7 @@ namespace logicwise::detail
 {
 	//模式::查询 mode::query================================================================================
 
-	struct pairwise_querier
-	{
-
-
-	};
-
-
-
 	template<typename ModeOption, typename Arrangement>
-	class pairwise_querying : area_ahead<ModeOption, Arrangement>
-	{
-
-
-	};
+	using pairwise_querying = multipletwise_querying<ModeOption, Arrangement>;
 
 }

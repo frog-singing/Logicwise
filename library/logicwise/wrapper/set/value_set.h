@@ -9,7 +9,8 @@
 #include <logicwise/arrangement.h>
 #include <logicwise/relation/homogeneous_relation.h>
 #include <logicwise/semantics/identity_guard.h>
-#include "type.h"
+#include <logicwise/semantics/tag.h>
+#include <logicwise/wrapper/tag.h>
 #include <concepts> //用于 std::derived_from，C++20标准
 #include <type_traits> //用于 std::remove_cvref_t (C++20)
 
@@ -24,7 +25,8 @@ namespace logicwise::detail::valuewise
 	//值集合约束
 	template<typename Set, auto EqualTo = try_to_trust_existing_relation>
 	concept ProvenSet =
-		std::derived_from<Set, value_set_tag> &&
+		WrapperInstance<Set> && ValueMaterialDomain<Set> &&
+		SetWrapper<Set> &&
 		(requires { Set::equivalence_relation; }) &&
 		(TryToTrustExistingRelation<EqualTo> || valuewise::equal_to<Set::equivalence_relation, EqualTo>);
 
@@ -47,9 +49,12 @@ namespace logicwise::detail::valuewise
 		template<auto... Value>
 		struct wrapping
 			: value_list<Value...>
-			, value_set_tag
 			, equivalence_relation_induction<EquivalenceRelation>
 		{
+			using role_tag				= wrapper_instance_role_tag;
+			using material_domain_tag	= value_material_domain_tag;
+			using wrapper_tag			= set_wrapper_tag;
+
 			static constexpr auto equivalence_relation{ EquivalenceRelation };
 		};
 

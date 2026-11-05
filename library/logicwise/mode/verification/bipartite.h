@@ -7,9 +7,11 @@
 #include <logicwise/external_detail/list.h>
 #include <logicwise/external_detail/vector_like.h>
 #include <logicwise/index/sampler.h>
+#include <logicwise/semantics/static_container_size.h>
 #include <logicwise/semantics/trait_predicate.h>
 #include <logicwise/semantics/vector_like_container.h>
-#include "executor/verification_loop.h"
+#include "template/loop.h"
+#include "instance/loop.h"
 #include <utility> //用于 std::forward
 #include <functional> //用于 std::invoke
 #include <ranges> //用于 std::ranges，C++20标准
@@ -69,7 +71,7 @@ namespace logicwise::detail
 		{
 			static_assert(dependent_false_v<ContainerTypeA, ContainerTypeB>,
 				"[logicwise] Error: Incompatible container!\n"
-				"Expected: VectorLike container.");
+				"Expected: vector-like container.");
 
 			return false;
 		}
@@ -80,7 +82,7 @@ namespace logicwise::detail
 			static_assert(dependent_false_v<WrapperInstance, ContainerType>,
 				"[logicwise] Error: Incompatible <WrapperInstance> or container!\n"
 				"Expected <WrapperInstance>: pure type list or pure value list.\n"
-				"Expected container: VectorLike container.");
+				"Expected container: vector-like container.");
 
 			return false;
 		}
@@ -132,7 +134,7 @@ namespace logicwise::detail
 			}
 			[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
 			{
-				return template_satisfies_loop<Quantifier, Arrangement, Extent>
+				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 					([&] <auto Index> { return
 						verifier.template operator() <
 							typename ListA::template element<Index[0]>,
@@ -148,7 +150,7 @@ namespace logicwise::detail
 				using TraitCertificate = Verifier<ProbeTypeI, ProbeTypeJ>;
 				constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
 
-				return template_satisfies_loop<Quantifier, Arrangement, Extent>
+				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 					([&] <auto Index> { return
 						PredicateSolver.template operator() < Verifier<
 							typename ListA::template element<Index[0]>,
@@ -191,7 +193,7 @@ namespace logicwise::detail
 			}
 			[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
 			{
-				return template_satisfies_loop<Quantifier, Arrangement, Extent>
+				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 					([&] <auto Index> { return
 						verifier.template operator() <
 							ListA::template element<Index[0]>,
@@ -207,7 +209,7 @@ namespace logicwise::detail
 				using TraitCertificate = Verifier<ProbeValueI, ProbeValueJ>;
 				constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
 
-				return template_satisfies_loop<Quantifier, Arrangement, Extent>
+				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 					([&] <auto Index> { return
 						PredicateSolver.template operator() < Verifier<
 							ListA::template element<Index[0]>,
@@ -250,7 +252,7 @@ namespace logicwise::detail
 			}
 			[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
 			{
-				return template_satisfies_loop<Quantifier, Arrangement, Extent>
+				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 					([&] <auto Index> { return
 						verifier.template operator() <
 							typename ListA::template element<Index[0]>,
@@ -266,7 +268,7 @@ namespace logicwise::detail
 				using TraitCertificate = Verifier<ProbeTypeI, ProbeValueJ>;
 				constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
 
-				return template_satisfies_loop<Quantifier, Arrangement, Extent>
+				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 					([&] <auto Index> { return
 						PredicateSolver.template operator() < Verifier<
 							typename ListA::template element<Index[0]>,
@@ -309,7 +311,7 @@ namespace logicwise::detail
 			}
 			[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
 			{
-				return template_satisfies_loop<Quantifier, Arrangement, Extent>
+				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 					([&] <auto Index> { return
 						verifier.template operator() <
 							ListA::template element<Index[0]>,
@@ -325,7 +327,7 @@ namespace logicwise::detail
 				using TraitCertificate = Verifier<ProbeValueI, ProbeTypeJ>;
 				constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
 
-				return template_satisfies_loop<Quantifier, Arrangement, Extent>
+				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 					([&] <auto Index> { return
 						PredicateSolver.template operator() < Verifier<
 							ListA::template element<Index[0]>,
@@ -384,7 +386,7 @@ namespace logicwise::detail
 			{
 				extent_type extent{ std::ranges::size(containerA), std::ranges::size(containerB) };
 
-				return instance_satisfies_loop<Quantifier, Arrangement>(extent,
+				return instance_verification_loop::satisfies<Quantifier, Arrangement>(extent,
 					[&] (auto&& index) { return
 						std::invoke(verifier, containerA[index[0]], containerB[index[1]]);
 					});
@@ -449,7 +451,7 @@ namespace logicwise::detail
 			}
 			[[nodiscard]] constexpr bool satisfies(VerifierType&& verifier) const
 			{
-				return template_satisfies_loop<Quantifier, Arrangement, Extent>
+				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 					([&] <auto Index> { return
 						verifier.template operator()
 						< typename List::template element<Index[0]> >
@@ -503,7 +505,7 @@ namespace logicwise::detail
 			}
 			[[nodiscard]] constexpr bool satisfies(VerifierType&& verifier) const
 			{
-				return template_satisfies_loop<Quantifier, Arrangement, Extent>
+				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 					([&] <auto Index> { return
 						verifier.template operator()
 						< List::template element<Index[0]> >

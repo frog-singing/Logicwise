@@ -1,0 +1,33 @@
+// Logicwise
+// Copyright (c) 2026 Frog Singing (@frog-singing)
+// SPDX-License-Identifier: MIT
+
+#pragma once
+#include <logicwise/mode/query/template/executor.h>
+#include <logicwise/semantics/material/default_content/multi_value_list.h>
+#include <logicwise/semantics/material/error_reporter/multi_value_list.h>
+#include <logicwise/semantics/material/extended_core/multi_value_list/query.h>
+#include "agent.h"
+#include <cstddef> //用于 std::size_t
+
+
+//逻辑维度::细节
+namespace logicwise::detail
+{
+	//语义::物料 semantics::material================================================================================
+
+	//确保 List 是 value_list 的实例
+	template<typename List, std::size_t Arity>
+	struct multipletwise_value_list_query_protocol
+	{
+		using material_agent	= multipletwise_value_list_agent<List, Arity>;
+		using query_executor	= template_query_executor<material_agent>;
+		using default_content	= multi_value_list_default_content;
+		using error_reporter	= multi_value_list_error_reporter<material_agent>;
+
+		template<typename QueryWorkshop>
+		using extended_core = multi_value_list_query_extended_core<QueryWorkshop>;
+
+	};
+
+}

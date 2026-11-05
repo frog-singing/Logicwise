@@ -6,7 +6,7 @@
 #include <logicwise/arrangement/type.h>
 #include "traversal/elementwise.h"
 #include "traversal/pairwise.h"
-#include "traversal/tripletwise.h"
+#include "traversal/multipletwise.h"
 #include "traversal/bipartite.h"
 #include "traversal/bipartite_padding.h"
 #include "traversal/multipartite.h"
@@ -33,10 +33,10 @@ namespace logicwise::detail
 		using type = pairwise_traversal<ModeOption, Arrangement>;
 	};
 
-	template<typename ModeOption, TripletwiseArrangement Arrangement>
+	template<typename ModeOption, MultipletwiseArrangement Arrangement>
 	struct rangewise_traversal_impl<ModeOption, Arrangement>
 	{
-		using type = tripletwise_traversal<ModeOption, Arrangement>;
+		using type = multipletwise_traversal<ModeOption, Arrangement>;
 	};
 
 	template<typename ModeOption, BipartiteArrangement Arrangement>

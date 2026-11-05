@@ -26,6 +26,8 @@ namespace logicwise::detail
 	template<typename ExtentType>
 	struct base_void
 	{
+		static constexpr std::size_t arity{ 0 };
+
 		using extent_type = ExtentType;
 		using index_trait = IndexTrait0D;
 		using index_type = typename index_trait::index_type;

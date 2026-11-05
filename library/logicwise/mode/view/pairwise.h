@@ -3,16 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/external_detail/exosuit.h>
-
-
-namespace logicwise::detail
-{
-	struct pairwise_view;
-
-	template<typename ModeOption, typename Arrangement>
-	class pairwise_viewing;
-}
+#include "multipletwise.h"
 
 
 //逻辑维度::细节
@@ -20,19 +11,7 @@ namespace logicwise::detail
 {
 	//模式::视图 mode::view================================================================================
 
-	struct pairwise_view
-	{
-
-
-	};
-
-
-
 	template<typename ModeOption, typename Arrangement>
-	class pairwise_viewing : area_ahead<ModeOption, Arrangement>
-	{
-
-
-	};
+	using pairwise_viewing = multipletwise_viewing<ModeOption, Arrangement>;
 
 }

@@ -25,6 +25,8 @@ namespace logicwise::detail
 	{
 		using type = linear_adjacent_multiplet_impl;
 
+		static constexpr std::size_t arity{ Arity };
+
 		using extent_type = Extent1D;
 		using index_trait = IndexTrait<Arity>;
 		using index_type = typename index_trait::index_type;
@@ -37,6 +39,7 @@ namespace logicwise::detail
 	template<> struct linear_adjacent_multiplet_impl<2> { using type = linear_adjacent_pair; };
 
 	template<std::integral auto Arity> requires (Arity >= 0)
-	using linear_adjacent_multiplet = typename linear_adjacent_multiplet_impl<static_cast<std::size_t>(Arity)>::type;
+	using linear_adjacent_multiplet =
+		typename linear_adjacent_multiplet_impl<static_cast<std::size_t>(Arity)>::type;
 
 }

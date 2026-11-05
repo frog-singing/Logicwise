@@ -9,7 +9,8 @@
 #include <logicwise/arrangement.h>
 #include <logicwise/relation/homogeneous_relation.h>
 #include <logicwise/semantics/identity_guard.h>
-#include "type.h"
+#include <logicwise/semantics/tag.h>
+#include <logicwise/wrapper/tag.h>
 #include <concepts> //用于 std::derived_from，C++20标准
 #include <type_traits> //用于 std::remove_cvref_t (C++20)
 
@@ -25,7 +26,8 @@ namespace logicwise::detail::typewise
 	//类型偏序集约束
 	template<typename Poset, auto PartialOrder = try_to_trust_existing_relation>
 	concept ProvenPoset =
-		std::derived_from<Poset, type_poset_tag> &&
+		WrapperInstance<Poset> && TypeMaterialDomain<Poset> &&
+		PosetWrapper<Poset> &&
 		(requires { Poset::partial_order; }) &&
 		(TryToTrustExistingRelation<PartialOrder> || valuewise::equal_to<Poset::partial_order, PartialOrder>);
 
@@ -48,9 +50,12 @@ namespace logicwise::detail::typewise
 		template<typename... Type>
 		struct wrapping
 			: type_list<Type...>
-			, type_poset_tag
 			, partial_order_induction<PartialOrder>
 		{
+			using role_tag				= wrapper_instance_role_tag;
+			using material_domain_tag	= type_material_domain_tag;
+			using wrapper_tag			= poset_wrapper_tag;
+
 			static constexpr auto partial_order{ PartialOrder };
 		};
 

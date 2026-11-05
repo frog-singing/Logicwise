@@ -18,6 +18,8 @@ namespace logicwise::detail
 	//全排列对
 	struct permutation_pair : pairwise_arrangement_tag
 	{
+		static constexpr std::size_t arity{ 2 };
+
 		using extent_type = Extent1D;
 		using index_trait = IndexTrait2D;
 		using index_type = typename index_trait::index_type;

@@ -5,10 +5,12 @@
 #pragma once
 #include <logicwise/external_detail/exosuit.h>
 #include <logicwise/external_detail/list.h>
-#include <logicwise/mode/view/adaptor/template_view_adaptor.h>
+#include <logicwise/mode/view/template/adaptor.h>
+#include <logicwise/semantics/material/materializer/default_container_type.h>
 #include "agent.h"
 #include "error_reporter.h"
-#include <utility> //用于 std::forward, std::index_sequence, std::make_index_sequence
+#include <concepts> //用于 std::same_as，C++20标准
+#include <utility> //用于 std::index_sequence, std::make_index_sequence
 #include <type_traits> //用于 std::remove_reference_t
 #include <cstddef> //用于 std::size_t
 #include <variant> //用于 std::monostate
@@ -27,185 +29,6 @@ namespace logicwise::detail
 		using material_agent	= value_list_agent<List>;
 		using view_adaptor		= template_view_adaptor;
 		using error_reporter	= value_list_error_reporter;
-		
-		template<auto Data>
-		struct materializer
-		{
-			template<template<auto...> typename ValueWrapper = value_list>
-			[[nodiscard]] static constexpr auto bake()
-			{
-				return [] <std::size_t... I> (std::index_sequence<I...>) {
-					return ValueWrapper<
-						List::template element<Data[I]>...
-					>{};
-				}(std::make_index_sequence<Data.size>{});
-			}
-
-			//只能用于 decltype
-			//for decltype only
-			template<template<auto...> typename ValueWrapper = value_list>
-			[[nodiscard]] static constexpr auto bake_for_decltype()
-			{
-				return [] <std::size_t... I> (std::index_sequence<I...>) ->
-					ValueWrapper<
-						List::template element<Data[I]>...
-					>
-				{ /*不安全 unsafe*/ }(std::make_index_sequence<Data.size>{});
-			}
-
-			template<template<typename...> typename TypeWrapper = type_list, typename Mapping>
-				requires (Data.size == 0) || requires
-			{
-				typename decltype(std::remove_reference_t<Mapping>{}.template operator()
-					< List::template element<Data[0]> > ())::type;
-			}
-			[[nodiscard]] static constexpr auto forge_into_type(Mapping&&)
-			{
-				return [] <std::size_t... I> (std::index_sequence<I...>) {
-					return TypeWrapper<
-						typename decltype(std::remove_reference_t<Mapping>{}.template operator()
-							< List::template element<Data[I]> > ())::type...
-					>{};
-				}(std::make_index_sequence<Data.size>{});
-			}
-
-			template<template<auto> typename Mapping, template<typename...> typename TypeWrapper = type_list>
-			[[nodiscard]] static constexpr auto forge_into_type()
-			{
-				return [] <std::size_t... I> (std::index_sequence<I...>) {
-					return TypeWrapper <
-						Mapping< List::template element<Data[I]> >...
-					>{};
-				}(std::make_index_sequence<Data.size>{});
-			}
-
-			template<template<auto...> typename ValueWrapper = value_list, typename Mapping>
-				requires (Data.size == 0) || requires
-			{
-				std::remove_reference_t<Mapping>{}.template operator()
-					< List::template element<Data[0]> > ();
-			}
-			[[nodiscard]] static constexpr auto forge_into_value(Mapping&&)
-			{
-				return [] <std::size_t... I> (std::index_sequence<I...>) {
-					return ValueWrapper <
-						std::remove_reference_t<Mapping>{}.template operator()
-						< List::template element<Data[I]> > ()...
-					>{};
-				}(std::make_index_sequence<Data.size>{});
-			}
-
-			template<typename MappingType>
-				requires (Data.size == 0) || requires(MappingType && mapping)
-			{
-				std::forward<MappingType>(mapping).template operator()
-					< List::template element<Data[0]> > ();
-			}
-			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&& mapping)
-			{
-				if constexpr (Data.size == 0)
-				{
-					return std::array<std::monostate, 0>{};
-				}
-				else
-				{
-					return [&] <std::size_t... I> (std::index_sequence<I...>) {
-						return std::array{
-							mapping.template operator()
-								< List::template element<Data[I]> > ()...
-						};
-					}(std::make_index_sequence<Data.size>{});
-				}
-			}
-
-			template<typename ContainerType, typename MappingType>
-				requires (Data.size == 0) || requires(MappingType && mapping)
-			{
-				std::forward<MappingType>(mapping).template operator()
-					< List::template element<Data[0]> > ();
-			}
-			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&& mapping)
-			{
-				return [&] <std::size_t... I> (std::index_sequence<I...>) {
-					return ContainerType{
-						mapping.template operator()
-							< List::template element<Data[I]> > ()...
-					};
-				}(std::make_index_sequence<Data.size>{});
-			}
-
-			template<template<auto...> typename ValueWrapper, typename MappingType>
-				requires (Data.size == 0) || requires(MappingType && mapping)
-			{
-				std::forward<MappingType>(mapping).template operator()
-					< List::template element<Data[0]> > ();
-			}
-			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&& mapping)
-			{
-				return [&] <std::size_t... I> (std::index_sequence<I...>) {
-					return ValueWrapper<
-						List::template element<Data[I]>...
-					>
-					{
-						mapping.template operator()
-							< List::template element<Data[I]> > ()...
-					};
-				}(std::make_index_sequence<Data.size>{});
-			}
-
-			//--------------------------------------------------------------------------------
-
-			template<template<typename...> typename TypeWrapper = type_list, typename Mapping>
-			static constexpr auto forge_into_type(Mapping&&)
-			{
-				static_assert(dependent_false_v<Mapping>,
-					"[logicwise] Error: Incompatible mapping signature!\n"
-					"Expected non-capturing lambda: [] <auto Value>() -> std::type_identity<...> { ... }");
-
-				return TypeWrapper<>{};
-			}
-
-			template<template<auto...> typename ValueWrapper = value_list, typename Mapping>
-			static constexpr auto forge_into_value(Mapping&&)
-			{
-				static_assert(dependent_false_v<Mapping>,
-					"[logicwise] Error: Incompatible mapping signature!\n"
-					"Expected non-capturing lambda: [] <auto Value>() -> auto { ... }");
-
-				return ValueWrapper<>{};
-			}
-
-			template<typename MappingType>
-			static constexpr auto forge_into_instance(MappingType&&)
-			{
-				static_assert(dependent_false_v<MappingType>,
-					"[logicwise] Error: Incompatible mapping signature!\n"
-					"Expected: [] <auto Value>() -> auto { ... }");
-
-				return std::array<std::monostate, 0>{};
-			}
-
-			template<typename ContainerType, typename MappingType>
-			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&&)
-			{
-				static_assert(dependent_false_v<MappingType>,
-					"[logicwise] Error: Incompatible mapping signature!\n"
-					"Expected: [] <auto Value>() -> auto { ... }");
-
-				return ContainerType{};
-			}
-
-			template<template<auto...> typename ValueWrapper, typename MappingType>
-			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&& mapping)
-			{
-				static_assert(dependent_false_v<MappingType>,
-					"[logicwise] Error: Incompatible mapping signature!\n"
-					"Expected: [] <auto Value>() -> auto { ... }");
-
-				return ValueWrapper<>{};
-			}
-
-		};
 
 		template<typename ViewWorkshop>
 		struct extended_core
@@ -437,6 +260,192 @@ namespace logicwise::detail
 				}
 
 			};
+
+		};
+						
+		template<auto Data>
+		struct materializer
+		{
+			template<template<auto...> typename ValueWrapper = value_list>
+			[[nodiscard]] static constexpr auto bake()
+			{
+				return [] <std::size_t... I> (std::index_sequence<I...>) {
+					return ValueWrapper<
+						List::template element<Data[I]>...
+					>{};
+				}(std::make_index_sequence<Data.size>{});
+			}
+
+			//只能用于 decltype
+			//for decltype only
+			template<template<auto...> typename ValueWrapper = value_list>
+			[[nodiscard]] static constexpr auto bake_for_decltype()
+			{
+				return [] <std::size_t... I> (std::index_sequence<I...>) ->
+					ValueWrapper<
+						List::template element<Data[I]>...
+					>
+				{ /*不安全 unsafe*/ }(std::make_index_sequence<Data.size>{});
+			}
+
+			//--------------------------------------------------------------------------------
+
+			template<
+				template<typename...> typename TypeWrapper = type_list,
+				typename Mapping
+			>
+				requires (Data.size == 0) || requires
+			{
+				typename decltype(material_agent::unary_computation_primitive::elementwise
+					::template invoke_at<Mapping, Data[0]>())::type;
+			}
+			[[nodiscard]] static constexpr auto forge_into_type(Mapping&&)
+			{
+				return [] <std::size_t... I> (std::index_sequence<I...>) {
+					return TypeWrapper<
+						typename decltype(material_agent::unary_computation_primitive::elementwise
+							::template invoke_at<Mapping, Data[I]>())::type...
+					>{};
+				}(std::make_index_sequence<Data.size>{});
+			}
+
+			template<
+				template<auto> typename Mapping,
+				template<typename...> typename TypeWrapper = type_list
+			>
+			[[nodiscard]] static constexpr auto forge_into_type()
+			{
+				return [] <std::size_t... I> (std::index_sequence<I...>) {
+					return TypeWrapper<
+						Mapping< List::template element<Data[I]> >...
+					>{};
+				}(std::make_index_sequence<Data.size>{});
+			}
+
+			template<
+				template<auto...> typename ValueWrapper = value_list,
+				typename Mapping
+			>
+				requires (Data.size == 0) || requires
+			{
+				material_agent::unary_computation_primitive::elementwise
+					::template invoke_at<Mapping, Data[0]>();
+			}
+			[[nodiscard]] static constexpr auto forge_into_value(Mapping&&)
+			{
+				return [] <std::size_t... I> (std::index_sequence<I...>) {
+					return ValueWrapper<
+						material_agent::unary_computation_primitive::elementwise
+						::template invoke_at<Mapping, Data[I]>()...
+					>{};
+				}(std::make_index_sequence<Data.size>{});
+			}
+
+			template<
+				typename ContainerType = default_container_type,
+				typename MappingType
+			>
+				requires (Data.size == 0) || requires(MappingType & mapping)
+			{
+				material_agent::unary_computation_primitive::elementwise
+					::template invoke_at<Data[0]>(mapping);
+			}
+			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&& mapping)
+			{
+				if constexpr (std::same_as<ContainerType, default_container_type>)
+				{
+					if constexpr (Data.size == 0)
+					{
+						return std::array<std::monostate, 0>{};
+					}
+					else
+					{
+						return [&] <std::size_t... I> (std::index_sequence<I...>) {
+							return std::array{
+								material_agent::unary_computation_primitive::elementwise
+								::template invoke_at<Data[I]>(mapping)...
+							};
+						}(std::make_index_sequence<Data.size>{});
+					}
+				}
+				else
+				{
+					return [&] <std::size_t... I> (std::index_sequence<I...>) {
+						return ContainerType{
+							material_agent::unary_computation_primitive::elementwise
+							::template invoke_at<Data[I]>(mapping)...
+						};
+					}(std::make_index_sequence<Data.size>{});
+				}
+			}
+
+			template<
+				template<auto...> typename ValueWrapper,
+				typename MappingType
+			>
+				requires (Data.size == 0) || requires(MappingType & mapping)
+			{
+				material_agent::unary_computation_primitive::elementwise
+					::template invoke_at<Data[0]>(mapping);
+			}
+			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&& mapping)
+			{
+				return [&] <std::size_t... I> (std::index_sequence<I...>) {
+					return ValueWrapper<
+						List::template element<Data[I]>...
+					>
+					{
+						material_agent::unary_computation_primitive::elementwise
+							::template invoke_at<Data[I]>(mapping)...
+					};
+				}(std::make_index_sequence<Data.size>{});
+			}
+
+			//================================================================================
+
+			template<
+				template<typename...> typename TypeWrapper = type_list,
+				typename Mapping
+			>
+			static constexpr auto forge_into_type(Mapping&&)
+			{
+				error_reporter::elementwise::template incompatible_to_type_mapping<Mapping>();
+
+				return TypeWrapper<>{};
+			}
+
+			template<
+				template<auto...> typename ValueWrapper = value_list,
+				typename Mapping
+			>
+			static constexpr auto forge_into_value(Mapping&&)
+			{
+				error_reporter::elementwise::template incompatible_to_value_mapping<Mapping>();
+
+				return ValueWrapper<>{};
+			}
+
+			template<
+				typename ContainerType = default_container_type,
+				typename MappingType
+			>
+			static constexpr auto forge_into_instance(MappingType&&)
+			{
+				error_reporter::elementwise::template incompatible_to_instance_mapping<MappingType>();
+
+				return ContainerType{};
+			}
+
+			template<
+				template<auto...> typename ValueWrapper,
+				typename MappingType
+			>
+			static constexpr auto forge_into_instance(MappingType&&)
+			{
+				error_reporter::elementwise::template incompatible_to_instance_mapping<MappingType>();
+
+				return ValueWrapper<>{};
+			}
 
 		};
 
