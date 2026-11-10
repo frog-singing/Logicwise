@@ -11,14 +11,25 @@
 #include <cassert> //用于 assert
 
 
+namespace logicwise::detail
+{
+	struct base_zip_pair_padding;
+
+	struct zip_pair_padding;
+	struct multipartite_zip_pair_padding;
+}
+
+
 //逻辑维度::细节
 namespace logicwise::detail
 {
 	//排布::二部 arrangement::bipartite================================================================================
 
-	//填充对齐对
-	struct zip_pair_padding : bipartite_arrangement_tag, arrangement_with_padding_tag
+	//基础填充对齐对
+	struct base_zip_pair_padding : arrangement_with_padding_tag
 	{
+		static constexpr std::size_t arity{ 2 };
+
 		using extent_type = Extent2D;
 		using index_trait = IndexTraitPadding2D;
 		using index_type = typename index_trait::index_type;
@@ -122,5 +133,11 @@ namespace logicwise::detail
 		using light_index_traverser = reverse_index_traverser;
 
 	};
+
+	//二部填充对齐对
+	struct zip_pair_padding : base_zip_pair_padding, bipartite_arrangement_tag {};
+
+	//多部填充对齐对
+	struct multipartite_zip_pair_padding : base_zip_pair_padding, multipartite_arrangement_tag {};
 
 }

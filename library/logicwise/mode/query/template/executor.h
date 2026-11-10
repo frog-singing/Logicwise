@@ -137,7 +137,7 @@ namespace logicwise::detail
 			template<typename Arrangement>
 			static constexpr auto execute()
 			{
-				static_assert(Arrangement::valid_index(extent, Index), "[logicwise] Index out of range.");
+				static_assert(Arrangement::valid_index(extent, Index), "[logicwise] Index out of bounds.");
 
 				return MaterialAgent::template lookup<Index>();
 			}

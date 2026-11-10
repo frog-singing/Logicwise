@@ -80,7 +80,7 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             static_assert(dependent_false_v<WrapperInstance>,
-                "[logicwise] Error: Incompatible <WrapperInstance>!\n"
+                "[logicwise] Error: Incompatible wrapper instance!\n"
                 "Expected: pure type list or pure value list.");
 
             return false;

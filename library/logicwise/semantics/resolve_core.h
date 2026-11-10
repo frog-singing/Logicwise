@@ -14,7 +14,7 @@ namespace logicwise::detail
 	template<typename MaterialAgent, typename ProductComponent> struct basic_core_resolver;
 
 	template<typename MaterialAgent, typename ProductComponent>
-		requires ConcreteOrganizationForm<MaterialAgent>&& PackableMaterialFeeding<MaterialAgent>
+		requires ConcreteOrganizationForm<MaterialAgent> && PackableMaterialFeeding<MaterialAgent>
 	struct basic_core_resolver<MaterialAgent, ProductComponent>
 	{
 		struct basic_core

@@ -26,7 +26,9 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_type_list<WrapperInstance>;
-			using VerificationProtocol = multipletwise_type_list_verification_protocol<List, Arrangement::arity>;
+
+			using VerificationProtocol =
+                multipletwise_type_list_verification_protocol<List, Arrangement::arity>;
 
             return typename template_verification_workshop<
                 VerificationProtocol,
@@ -39,7 +41,9 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_value_list<WrapperInstance>;
-			using VerificationProtocol = multipletwise_value_list_verification_protocol<List, Arrangement::arity>;
+
+			using VerificationProtocol =
+                multipletwise_value_list_verification_protocol<List, Arrangement::arity>;
 
             return typename template_verification_workshop<
                 VerificationProtocol,
@@ -54,7 +58,8 @@ namespace logicwise::detail
         {
             explore_later<ContainerType>();
 
-            using VerificationProtocol = multipletwise_vector_like_container_verification_protocol<ContainerType, Arrangement::arity>;
+            using VerificationProtocol =
+                multipletwise_vector_like_container_verification_protocol<ContainerType, Arrangement::arity>;
 
             return typename instance_verification_workshop<
                 VerificationProtocol,
@@ -68,7 +73,7 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             static_assert(dependent_false_v<WrapperInstance>,
-                "[logicwise] Error: Incompatible <WrapperInstance>!\n"
+                "[logicwise] Error: Incompatible wrapper instance!\n"
                 "Expected: pure type list or pure value list.");
 
             return false;

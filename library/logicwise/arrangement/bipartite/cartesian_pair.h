@@ -10,14 +10,25 @@
 #include <cassert> //用于 assert
 
 
+namespace logicwise::detail
+{
+	struct base_cartesian_pair;
+
+	struct cartesian_pair;
+	struct multipartite_cartesian_pair;
+}
+
+
 //逻辑维度::细节
 namespace logicwise::detail
 {
 	//排布::二部 arrangement::bipartite================================================================================
 
-	//笛卡尔积对
-	struct cartesian_pair : bipartite_arrangement_tag
+	//基础笛卡尔积对
+	struct base_cartesian_pair
 	{
+		static constexpr std::size_t arity{ 2 };
+
 		using extent_type = Extent2D;
 		using index_trait = IndexTrait2D;
 		using index_type = typename index_trait::index_type;
@@ -125,5 +136,11 @@ namespace logicwise::detail
 		using light_index_traverser = reverse_index_traverser;
 
 	};
+
+	//二部笛卡尔积对
+	struct cartesian_pair : base_cartesian_pair, bipartite_arrangement_tag {};
+
+	//多部笛卡尔积对
+	struct multipartite_cartesian_pair : base_cartesian_pair, multipartite_arrangement_tag {};
 
 }

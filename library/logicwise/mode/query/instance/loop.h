@@ -22,7 +22,7 @@ namespace logicwise::detail
 		{
 			using IndexTraverserType = typename Arrangement::fast_index_traverser;
 
-			std::size_t count{};
+			std::size_t count{ 0 };
 
 			instance_traversal_loop::execute<Arrangement, IndexTraverserType>(extent,
 				[&] (auto&& index) {

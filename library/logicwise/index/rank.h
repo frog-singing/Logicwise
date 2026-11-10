@@ -14,7 +14,7 @@ namespace logicwise::detail
 	//索引 index================================================================================
 
 	template<typename Arrangement>
-	constexpr std::size_t rank(typename Arrangement::extent_type extent, typename Arrangement::index_type index)
+	constexpr std::size_t rank(const typename Arrangement::extent_type& extent, const typename Arrangement::index_type& index)
 	{
 		if constexpr (requires{ Arrangement::rank(extent, index); })
 		{
@@ -36,7 +36,7 @@ namespace logicwise::detail
 				++scalar_index;
 			}
 
-			assert(false && "[logicwise] Index out of range.");
+			assert(false && "[logicwise] Index out of bounds.");
 
 			return static_cast<std::size_t>(-1);
 		}
@@ -50,7 +50,7 @@ namespace logicwise::detail
 	}
 
 	template<typename Arrangement>
-	constexpr typename Arrangement::index_type unrank(typename Arrangement::extent_type extent, std::size_t scalar_index)
+	constexpr typename Arrangement::index_type unrank(const typename Arrangement::extent_type& extent, std::size_t scalar_index)
 	{
 		if constexpr (requires{ Arrangement::unrank(extent, scalar_index); })
 		{

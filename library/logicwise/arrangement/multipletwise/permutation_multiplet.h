@@ -6,7 +6,7 @@
 #include <logicwise/arrangement/type.h>
 #include <logicwise/index/type.h>
 #include <logicwise/semantics/guard/safe_integer_cast.h>
-#include <logicwise/arrangement/voidwise/void.h>
+#include <logicwise/arrangement/nullwise/null.h>
 #include <logicwise/arrangement/elementwise/element.h>
 #include <logicwise/arrangement/pairwise/permutation_pair.h>
 #include <cstddef> //用于 std::size_t
@@ -28,13 +28,13 @@ namespace logicwise::detail
 		static constexpr std::size_t arity{ Arity };
 
 		using extent_type = Extent1D;
-		using index_trait = IndexTrait<Arity>;
+		using index_trait = IndexTrait<arity>;
 		using index_type = typename index_trait::index_type;
 		using index_integer_type = int;
 
 	};
 
-	template<> struct permutation_multiplet_impl<0> { using type = multipletwise_void; };
+	template<> struct permutation_multiplet_impl<0> { using type = multipletwise_null<0>; };
 	template<> struct permutation_multiplet_impl<1> { using type = multipletwise_element; };
 	template<> struct permutation_multiplet_impl<2> { using type = permutation_pair; };
 

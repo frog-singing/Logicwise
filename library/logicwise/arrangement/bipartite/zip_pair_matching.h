@@ -12,14 +12,25 @@
 #include <cassert> //用于 assert
 
 
+namespace logicwise::detail
+{
+	struct base_zip_pair_matching;
+
+	struct zip_pair_matching;
+	struct multipartite_zip_pair_matching;
+}
+
+
 //逻辑维度::细节
 namespace logicwise::detail
 {
 	//排布::二部 arrangement::bipartite================================================================================
 
-	//匹配对齐对
-	struct zip_pair_matching : bipartite_arrangement_tag
+	//基础匹配对齐对
+	struct base_zip_pair_matching
 	{
+		static constexpr std::size_t arity{ 2 };
+
 		using extent_type = Extent2D;
 		using index_trait = IndexTrait2D;
 		using index_type = typename index_trait::index_type;
@@ -128,5 +139,11 @@ namespace logicwise::detail
 		using light_index_traverser = reverse_index_traverser;
 
 	};
+
+	//二部匹配对齐对
+	struct zip_pair_matching : base_zip_pair_matching, bipartite_arrangement_tag {};
+
+	//多部匹配对齐对
+	struct multipartite_zip_pair_matching : base_zip_pair_matching, multipartite_arrangement_tag {};
 
 }

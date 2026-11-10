@@ -26,7 +26,9 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_type_list<WrapperInstance>;
-			using QueryProtocol = multipletwise_type_list_query_protocol<List, Arrangement::arity>;
+
+			using QueryProtocol =
+                multipletwise_type_list_query_protocol<List, Arrangement::arity>;
 
             return typename template_query_workshop<
                 QueryProtocol,
@@ -38,7 +40,9 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_value_list<WrapperInstance>;
-			using QueryProtocol = multipletwise_value_list_query_protocol<List, Arrangement::arity>;
+
+			using QueryProtocol =
+                multipletwise_value_list_query_protocol<List, Arrangement::arity>;
 
             return typename template_query_workshop<
                 QueryProtocol,
@@ -52,7 +56,8 @@ namespace logicwise::detail
         {
             explore_later<ContainerType>();
 
-            using QueryProtocol = multipletwise_vector_like_container_query_protocol<ContainerType, Arrangement::arity>;
+            using QueryProtocol =
+                multipletwise_vector_like_container_query_protocol<ContainerType, Arrangement::arity>;
 
             return typename instance_query_workshop<
                 QueryProtocol,
@@ -65,7 +70,7 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             static_assert(dependent_false_v<WrapperInstance>,
-                "[logicwise] Error: Incompatible <WrapperInstance>!\n"
+                "[logicwise] Error: Incompatible wrapper instance!\n"
                 "Expected: pure type list or pure value list.");
 
             return false;

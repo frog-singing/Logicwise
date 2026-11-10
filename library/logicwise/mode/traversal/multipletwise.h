@@ -26,7 +26,9 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_type_list<WrapperInstance>;
-            using TraversalProtocol = multipletwise_type_list_traversal_protocol<List, Arrangement::arity>;
+
+            using TraversalProtocol =
+                multipletwise_type_list_traversal_protocol<List, Arrangement::arity>;
 
             return typename template_traversal_workshop<
                 TraversalProtocol,
@@ -39,7 +41,9 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             using List = as_value_list<WrapperInstance>;
-			using TraversalProtocol = multipletwise_value_list_traversal_protocol<List, Arrangement::arity>;
+
+			using TraversalProtocol =
+                multipletwise_value_list_traversal_protocol<List, Arrangement::arity>;
 
             return typename template_traversal_workshop<
                 TraversalProtocol,
@@ -54,7 +58,8 @@ namespace logicwise::detail
         {
             explore_later<ContainerType>();
 
-			using TraversalProtocol = multipletwise_vector_like_container_traversal_protocol<ContainerType, Arrangement::arity>;
+			using TraversalProtocol =
+                multipletwise_vector_like_container_traversal_protocol<ContainerType, Arrangement::arity>;
 
             return typename instance_traversal_workshop<
                 TraversalProtocol,
@@ -68,7 +73,7 @@ namespace logicwise::detail
         static constexpr auto in()
         {
             static_assert(dependent_false_v<WrapperInstance>,
-                "[logicwise] Error: Incompatible <WrapperInstance>!\n"
+                "[logicwise] Error: Incompatible wrapper instance!\n"
                 "Expected: pure type list or pure value list.");
 
             return false;

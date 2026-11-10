@@ -5,6 +5,8 @@
 #pragma once
 #include <logicwise/arrangement/type.h>
 #include <logicwise/index/type.h>
+#include <cstddef> //用于 std::size_t
+#include <cassert> //用于 assert
 
 
 namespace logicwise::detail
@@ -12,7 +14,7 @@ namespace logicwise::detail
 	template<typename ExtentType>
 	struct base_void;
 
-	struct multipletwise_void;
+	//struct multipletwise_void;
 	struct multipartite_void;
 }
 
@@ -32,19 +34,22 @@ namespace logicwise::detail
 		using index_trait = IndexTrait0D;
 		using index_type = typename index_trait::index_type;
 
-		static constexpr std::size_t index_count(extent_type) noexcept
+		static constexpr std::size_t index_count(const extent_type&) noexcept
 		{
 			return 0;
 		}
 
-		static constexpr bool valid_index(extent_type, index_type) noexcept
+		static constexpr bool valid_index(const extent_type&, index_type) noexcept
 		{
 			return false;
 		}
 
 		struct default_index_traverser
 		{
-			explicit constexpr default_index_traverser(extent_type) noexcept {}
+			default_index_traverser() = delete; //禁用默认构造函数
+
+			explicit constexpr default_index_traverser(const extent_type&) noexcept {}
+
 			constexpr bool done() const noexcept { return true; }
 			constexpr auto state() const noexcept
 			{
@@ -62,8 +67,9 @@ namespace logicwise::detail
 	};
 
 	//逐多元组虚空
-	struct multipletwise_void : base_void<Extent1D>, multipletwise_arrangement_tag {};
+	//struct multipletwise_void : base_void<Extent1D>, multipletwise_arrangement_tag {};
 
 	//多部虚空
 	struct multipartite_void : base_void<Extent0D>, multipartite_arrangement_tag {};
+
 }

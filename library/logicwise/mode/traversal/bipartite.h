@@ -59,7 +59,7 @@ namespace logicwise::detail
 		static constexpr auto between()
 		{
 			static_assert(dependent_false_v<WrapperInstanceA, WrapperInstanceB>,
-				"[logicwise] Error: Incompatible <WrapperInstance>!\n"
+				"[logicwise] Error: Incompatible wrapper instance!\n"
 				"Expected: pure type list or pure value list.");
 
 			return false;
@@ -79,8 +79,8 @@ namespace logicwise::detail
 		static constexpr auto between(ContainerType&&)
 		{
 			static_assert(dependent_false_v<WrapperInstance, ContainerType>,
-				"[logicwise] Error: Incompatible <WrapperInstance> or container!\n"
-				"Expected <WrapperInstance>: pure type list or pure value list.\n"
+				"[logicwise] Error: Incompatible wrapper instance or container!\n"
+				"Expected wrapper instance: pure type list or pure value list.\n"
 				"Expected container: vector-like container.");
 
 			return false;

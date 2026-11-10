@@ -264,6 +264,7 @@ Logicwise 同时依赖了 [Manipond](https://github.com/frog-singing/Manipond) �
 | ---					| ---		|
 | cartesian_pair		| 笛卡尔积对	|
 | zip_pair_truncation	| 截断对齐对	|
+| zip_pair_matching		| 匹配对齐对	|
 | zip_pair_padding		| 填充对齐对	|
 
 量词和排布都支持扩展！

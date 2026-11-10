@@ -105,7 +105,7 @@ namespace logicwise::detail
 			static constexpr auto between()
 			{
 				static_assert(dependent_false_v<WrapperInstanceA, WrapperInstanceB>,
-					"[logicwise] Error: Incompatible <WrapperInstance>!\n"
+					"[logicwise] Error: Incompatible wrapper instance!\n"
 					"Expected: a pure type list and a pure type list.");
 
 				return false;
@@ -225,7 +225,7 @@ namespace logicwise::detail
 			static constexpr auto between()
 			{
 				static_assert(dependent_false_v<WrapperInstanceA, WrapperInstanceB>,
-					"[logicwise] Error: Incompatible <WrapperInstance>!\n"
+					"[logicwise] Error: Incompatible wrapper instance!\n"
 					"Expected: a pure value list and a pure value list.");
 
 				return false;
@@ -345,7 +345,7 @@ namespace logicwise::detail
 			static constexpr auto between()
 			{
 				static_assert(dependent_false_v<WrapperInstanceA, WrapperInstanceB>,
-					"[logicwise] Error: Incompatible <WrapperInstance>!\n"
+					"[logicwise] Error: Incompatible wrapper instance!\n"
 					"Expected: a pure type list and a pure value list.");
 
 				return false;
@@ -465,7 +465,7 @@ namespace logicwise::detail
 			static constexpr auto between()
 			{
 				static_assert(dependent_false_v<WrapperInstanceA, WrapperInstanceB>,
-					"[logicwise] Error: Incompatible <WrapperInstance>!\n"
+					"[logicwise] Error: Incompatible wrapper instance!\n"
 					"Expected: a pure value list and a pure type list.");
 
 				return false;
@@ -861,8 +861,8 @@ namespace logicwise::detail
 			static constexpr auto between(ContainerType&&)
 			{
 				static_assert(dependent_false_v<WrapperInstance, ContainerType>,
-					"[logicwise] Error: Incompatible <WrapperInstance> or container!\n"
-					"Expected <WrapperInstance>: pure type list.\n"
+					"[logicwise] Error: Incompatible wrapper instance or container!\n"
+					"Expected wrapper instance: pure type list.\n"
 					"Expected container: vector-like container.");
 
 				return false;
@@ -1057,8 +1057,8 @@ namespace logicwise::detail
 			static constexpr auto between(ContainerType&&)
 			{
 				static_assert(dependent_false_v<WrapperInstance, ContainerType>,
-					"[logicwise] Error: Incompatible <WrapperInstance> or container!\n"
-					"Expected <WrapperInstance>: pure value list.\n"
+					"[logicwise] Error: Incompatible wrapper instance or container!\n"
+					"Expected wrapper instance: pure value list.\n"
 					"Expected container: vector-like container.");
 
 				return false;

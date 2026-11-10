@@ -98,31 +98,36 @@ namespace logicwise::detail
 	template<std::size_t Dimension>
 	struct [[nodiscard]] Extent
 	{
-		std::array<std::size_t, Dimension> component{}; //分量
+		static constexpr std::size_t dimension{ Dimension };
+
+		std::array<std::size_t, dimension> component{}; //分量
 
 
-		[[nodiscard]] constexpr std::size_t& i() noexcept requires (Dimension >= 1) { return component[0]; }
-		[[nodiscard]] constexpr std::size_t i() const noexcept requires (Dimension >= 1) { return component[0]; }
+		[[nodiscard]] constexpr std::size_t& i() noexcept requires (dimension >= 1) { return component[0]; }
+		[[nodiscard]] constexpr std::size_t i() const noexcept requires (dimension >= 1) { return component[0]; }
 
-		[[nodiscard]] constexpr std::size_t& j() noexcept requires (Dimension >= 2) { return component[1]; }
-		[[nodiscard]] constexpr std::size_t j() const noexcept requires (Dimension >= 2) { return component[1]; }
+		[[nodiscard]] constexpr std::size_t& j() noexcept requires (dimension >= 2) { return component[1]; }
+		[[nodiscard]] constexpr std::size_t j() const noexcept requires (dimension >= 2) { return component[1]; }
 
-		[[nodiscard]] constexpr std::size_t& k() noexcept requires (Dimension >= 3) { return component[2]; }
-		[[nodiscard]] constexpr std::size_t k() const noexcept requires (Dimension >= 3) { return component[2]; }
+		[[nodiscard]] constexpr std::size_t& k() noexcept requires (dimension >= 3) { return component[2]; }
+		[[nodiscard]] constexpr std::size_t k() const noexcept requires (dimension >= 3) { return component[2]; }
 
+
+		[[nodiscard]] bool operator==(const Extent&) const = default;
+		[[nodiscard]] constexpr std::size_t operator[](std::size_t i) const noexcept { return component[i]; }
+		
+		[[nodiscard]] constexpr std::size_t volume() const noexcept
+		{
+			std::size_t volume{ 1 };
+			for (auto value : component) { volume *= value; }
+			return volume;
+		}
 
 		/*
 		[[nodiscard]] constexpr bool empty() const noexcept
 		{
 			for (auto value : component) { if (!value) return true; }
 			return false;
-		}
-
-		[[nodiscard]] constexpr std::size_t volume() const noexcept
-		{
-			std::size_t volume = 1;
-			for (auto value : component) { volume *= value; }
-			return volume;
 		}
 
 		constexpr void zero() noexcept

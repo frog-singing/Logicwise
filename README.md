@@ -272,6 +272,7 @@ It is recommended to place Manipond at `Logicwise/external/Manipond`, which is t
 | ---					| ---							|
 | cartesian_pair		| Cartesian product pairs		|
 | zip_pair_truncation	| Truncated zip-aligned pairs	|
+| zip_pair_matching		| Matched zip-aligned pairs		|
 | zip_pair_padding		| Padded zip-aligned pairs		|
 
 Both quantifier and arrangement are extensible!

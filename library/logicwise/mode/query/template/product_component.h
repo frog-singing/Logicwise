@@ -72,7 +72,7 @@ namespace logicwise::detail
 			template<index_type Index>
 			static constexpr auto try_lookup()
 			{
-				static_assert(valuewise_dependent_false_v<Index>, "[logicwise] Index out of range.");
+				static_assert(valuewise_dependent_false_v<Index>, "[logicwise] Index out of bounds.");
 
 				return null_object;
 			}

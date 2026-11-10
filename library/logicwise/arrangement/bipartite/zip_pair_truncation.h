@@ -11,14 +11,25 @@
 #include <cassert> //用于 assert
 
 
+namespace logicwise::detail
+{
+	struct base_zip_pair_truncation;
+
+	struct zip_pair_truncation;
+	struct multipartite_zip_pair_truncation;
+}
+
+
 //逻辑维度::细节
 namespace logicwise::detail
 {
 	//排布::二部 arrangement::bipartite================================================================================
 
-	//截断对齐对
-	struct zip_pair_truncation : bipartite_arrangement_tag
+	//基础截断对齐对
+	struct base_zip_pair_truncation
 	{
+		static constexpr std::size_t arity{ 2 };
+
 		using extent_type = Extent2D;
 		using index_trait = IndexTrait2D;
 		using index_type = typename index_trait::index_type;
@@ -104,5 +115,11 @@ namespace logicwise::detail
 		using light_index_traverser = reverse_index_traverser;
 
 	};
+
+	//二部截断对齐对
+	struct zip_pair_truncation : base_zip_pair_truncation, bipartite_arrangement_tag {};
+
+	//多部截断对齐对
+	struct multipartite_zip_pair_truncation : base_zip_pair_truncation, multipartite_arrangement_tag {};
 
 }
