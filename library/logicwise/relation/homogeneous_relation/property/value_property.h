@@ -28,7 +28,7 @@ namespace logicwise::detail::valuewise
 	};
 
 	//共自反性
-	//需要检查：所有全排列对 <all_of, permutation_pair>
+	//需要检查：所有排列对 <all_of, permutation_pair>
 	template<auto HomogeneousRelation, auto PresetEquivalenceRelation = default_equivalence_relation>
 	inline constexpr auto coreflexivity = [] <auto V1, auto V2>
 	{
@@ -39,7 +39,7 @@ namespace logicwise::detail::valuewise
 	//--------------------------------------------------------------------------------
 
 	//对称性
-	//需要检查：所有保序组合对 <all_of, combination_pair>
+	//需要检查：所有组合对 <all_of, combination_pair>
 	template<auto HomogeneousRelation>
 	inline constexpr auto symmetry = [] <auto V1, auto V2>
 	{
@@ -61,7 +61,7 @@ namespace logicwise::detail::valuewise
 	};
 
 	//反对称性
-	//需要检查：所有保序组合对 <all_of, combination_pair>
+	//需要检查：所有多重组合对 <all_of, multichoose_pair>
 	template<auto HomogeneousRelation, auto PresetEquivalenceRelation = default_equivalence_relation>
 	inline constexpr auto antisymmetry = [] <auto V1, auto V2>
 	{
@@ -76,7 +76,7 @@ namespace logicwise::detail::valuewise
 	//	= coreflexivity<symmetric_kernel<HomogeneousRelation>, PresetEquivalenceRelation>
 
 	//非对称性
-	//需要检查：所有保序组合对 <all_of, combination_pair>
+	//需要检查：所有多重组合对 <all_of, multichoose_pair>
 	template<auto HomogeneousRelation>
 	inline constexpr auto asymmetry = [] <auto V1, auto V2>
 	{
@@ -89,7 +89,7 @@ namespace logicwise::detail::valuewise
 	//--------------------------------------------------------------------------------
 
 	//传递性
-	//需要检查：所有全排列三元组 <all_of, permutation_triplet>
+	//需要检查：所有笛卡尔幂三元组 <all_of, cartesian_power_triplet>
 	template<auto HomogeneousRelation>
 	inline constexpr auto transitivity = [] <auto V1, auto V2, auto V3>
 	{
@@ -101,7 +101,7 @@ namespace logicwise::detail::valuewise
 	};
 	
 	//欧几里得性
-	//需要检查：所有全排列三元组 <all_of, permutation_triplet>
+	//需要检查：所有笛卡尔幂三元组 <all_of, cartesian_power_triplet>
 	template<auto HomogeneousRelation>
 	inline constexpr auto euclidean = [] <auto V1, auto V2, auto V3>
 	{
@@ -113,7 +113,7 @@ namespace logicwise::detail::valuewise
 	};
 
 	//连通性
-	//需要检查：所有保序组合对 <all_of, combination_pair>
+	//需要检查：所有多重组合对 <all_of, multichoose_pair>
 	template<auto HomogeneousRelation>
 	inline constexpr auto connectedness = [] <auto V1, auto V2>
 	{
@@ -122,7 +122,7 @@ namespace logicwise::detail::valuewise
 	};
 
 	//三分性
-	//需要检查：所有保序组合对 <all_of, combination_pair>
+	//需要检查：所有多重组合对 <all_of, multichoose_pair>
 	template<auto HomogeneousRelation, auto PresetEquivalenceRelation = default_equivalence_relation>
 	inline constexpr auto trichotomy = [] <auto V1, auto V2>
 	{

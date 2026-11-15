@@ -8,5 +8,7 @@
 //聚合头文件
 #include "multipletwise/permutation_multiplet.h"
 #include "multipletwise/combination_multiplet.h"
+#include "multipletwise/cartesian_power_multiplet.h"
+#include "multipletwise/multichoose_multiplet.h"
 #include "multipletwise/linear_adjacent_multiplet.h"
 #include "multipletwise/circular_adjacent_multiplet.h"

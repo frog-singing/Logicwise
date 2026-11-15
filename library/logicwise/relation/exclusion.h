@@ -19,7 +19,7 @@ namespace logicwise::detail
 	//不相关范围
 	template<typename A, typename B, auto RelatesTo>
 	concept IrrelevantRangeTo =
-		rangewise<none_of, cartesian_pair>
+		rangewise<none_of, cartesian_product_pair>
 		::between<A, B>()
 		.satisfies(RelatesTo);
 

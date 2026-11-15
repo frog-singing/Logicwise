@@ -22,10 +22,10 @@ namespace logicwise::test
 
 			index_sequence::invoke([] <index_type Head, index_type... Tail> {
 				std::cout << "( (" << Head.component[0] << ", " << Head.component[1] << "), ("
-					<< Head.padding_state[0] << ", " << Head.padding_state[1] << ") )";
+					<< Head.should_pad[0] << ", " << Head.should_pad[1] << ") )";
 				
 				(..., (std::cout << ",\n( (" << Tail.component[0] << ", " << Tail.component[1] << "), ("
-					<< Tail.padding_state[0] << ", " << Tail.padding_state[1] << ") )"));
+					<< Tail.should_pad[0] << ", " << Tail.should_pad[1] << ") )"));
 				
 				std::cout << std::endl;
 			});

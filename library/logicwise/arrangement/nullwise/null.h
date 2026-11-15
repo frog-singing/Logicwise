@@ -13,7 +13,8 @@
 
 namespace logicwise::detail
 {
-	template<std::size_t Dimension, typename ExtentType>
+	template<std::size_t Dimension, typename ExtentType, typename IndexTrait>
+		requires (IndexTrait::dimension == 0)
 	struct base_null;
 
 	template<std::size_t Dimension>
@@ -21,6 +22,7 @@ namespace logicwise::detail
 	struct multipletwise_null;
 
 	struct multipartite_null;
+	//struct multipartite_null_padding;
 }
 
 
@@ -29,7 +31,8 @@ namespace logicwise::detail
 {
 	//排布::空元维度 arrangement::nullwise================================================================================
 
-	template<std::size_t Dimension, typename ExtentType>
+	template<std::size_t Dimension, typename ExtentType, typename IndexTrait>
+		requires (IndexTrait::dimension == 0)
 	struct base_null
 	{
 		static_assert(Dimension <= ExtentType::dimension, "[logicwise] Incompatible dimensions.");
@@ -37,13 +40,13 @@ namespace logicwise::detail
 	};
 
 	//0维基础空元
-	template<typename ExtentType>
-	struct base_null<0, ExtentType>
+	template<typename ExtentType, typename IndexTrait>
+	struct base_null<0, ExtentType, IndexTrait>
 	{
 		static constexpr std::size_t arity{ 0 };
 
 		using extent_type = ExtentType;
-		using index_trait = IndexTrait0D;
+		using index_trait = IndexTrait;
 		using index_type = typename index_trait::index_type;
 
 		static constexpr std::size_t index_count(const extent_type&) noexcept
@@ -88,14 +91,14 @@ namespace logicwise::detail
 	};
 
 	//1维基础空元
-	template<typename ExtentType>
+	template<typename ExtentType, typename IndexTrait>
 		requires (ExtentType::dimension >= 1)
-	struct base_null<1, ExtentType>
+	struct base_null<1, ExtentType, IndexTrait>
 	{
 		static constexpr std::size_t arity{ 0 };
 
 		using extent_type = ExtentType;
-		using index_trait = IndexTrait0D;
+		using index_trait = IndexTrait;
 		using index_type = typename index_trait::index_type;
 		using index_integer_type = int;
 
@@ -148,9 +151,24 @@ namespace logicwise::detail
 	//逐多元组空元
 	template<std::size_t Dimension>
 		requires (Dimension <= 1)
-	struct multipletwise_null : base_null<Dimension, Extent1D>, multipletwise_arrangement_tag {};
+	struct multipletwise_null
+		: base_null<Dimension, Extent1D, IndexTrait0D>
+		, multipletwise_arrangement_tag
+	{};
 
 	//多部空元
-	struct multipartite_null : base_null<0, Extent0D>, multipartite_arrangement_tag {};
+	struct multipartite_null
+		: base_null<0, Extent0D, IndexTrait0D>
+		, multipartite_arrangement_tag
+	{};
+
+	/*
+	//带填充多部空元
+	struct multipartite_null_padding
+		: base_null<0, Extent0D, IndexTraitPadding0D>
+		, multipartite_arrangement_tag
+		, arrangement_with_padding_tag
+	{};
+	*/
 
 }

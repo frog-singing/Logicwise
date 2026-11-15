@@ -8,9 +8,9 @@
 #include "query/pairwise.h"
 #include "query/multipletwise.h"
 #include "query/bipartite.h"
-#include "query/bipartite_padding.h"
+#include "query/bipartite_with_padding.h"
 #include "query/multipartite.h"
-#include "query/multipartite_padding.h"
+#include "query/multipartite_with_padding.h"
 
 
 //逻辑维度::细节

@@ -8,7 +8,6 @@
 #include <logicwise/semantics/guard/extent_component_mismatch.h>
 #include <logicwise/semantics/guard/safe_integer_cast.h>
 #include <cstddef> //用于 std::size_t
-#include <algorithm> //用于 std::min
 #include <cassert> //用于 assert
 
 
@@ -36,16 +35,16 @@ namespace logicwise::detail
 		using index_type = typename index_trait::index_type;
 		using index_integer_type = int;
 
-		template<extent_type Extent>
-		static constexpr bool ValidExtent = []{
-			static_assert(Extent.i() == Extent.j(), "[logicwise] Extent component mismatch.");
-			return true;
-		}();
-
 		static constexpr bool valid_extent(extent_type extent) noexcept
 		{
 			return extent.i() == extent.j();
 		}
+
+		template<extent_type Extent>
+		static constexpr bool ValidExtent = []{
+			static_assert(valid_extent(Extent), "[logicwise] Extent component mismatch.");
+			return true;
+		}();
 
 		static constexpr void verify_extent(extent_type extent) noexcept
 		{
@@ -60,7 +59,6 @@ namespace logicwise::detail
 
 		static constexpr auto unrank(extent_type extent, std::size_t scalar_index) noexcept
 		{
-			assert(valid_extent(extent) && "[logicwise] Extent component mismatch.");
 			assert(scalar_index < index_count(extent) && "[logicwise] Scalar index out of range.");
 
 			return index_type
@@ -86,10 +84,8 @@ namespace logicwise::detail
 			forward_index_traverser() = delete; //禁用默认构造函数
 
 			explicit constexpr forward_index_traverser(extent_type extent) noexcept
-				: uniform_extent{ safe_integer_cast<index_integer_type>(extent.i()) }
-			{
-				verify_extent(extent);
-			}
+				: uniform_extent{ safe_integer_cast<index_integer_type>(index_count(extent)) }
+			{}
 
 			constexpr bool done() const noexcept { return uniform_index >= uniform_extent; }
 
@@ -114,10 +110,8 @@ namespace logicwise::detail
 			reverse_index_traverser() = delete; //禁用默认构造函数
 
 			explicit constexpr reverse_index_traverser(extent_type extent) noexcept
-				: uniform_index{ safe_integer_cast<index_integer_type>(extent.i()) - 1 }
-			{
-				verify_extent(extent);
-			}
+				: uniform_index{ safe_integer_cast<index_integer_type>(index_count(extent)) - 1 }
+			{}
 
 			constexpr bool done() const noexcept { return uniform_index < 0; }
 

@@ -8,7 +8,7 @@
 #include <logicwise/semantics/guard/safe_integer_cast.h>
 #include <logicwise/arrangement/nullwise/null.h>
 #include <logicwise/arrangement/elementwise/element.h>
-#include <logicwise/arrangement/bipartite/cartesian_pair.h>
+#include <logicwise/arrangement/bipartite/cartesian_product_pair.h>
 #include <cstddef> //用于 std::size_t
 #include <cassert> //用于 assert
 #include <array> //用于 std::array
@@ -17,9 +17,9 @@
 namespace logicwise::detail
 {
 	template<std::size_t Arity>
-	struct cartesian_tuple_impl;
+	struct cartesian_product_tuple_impl;
 
-	struct cartesian_tuple;
+	struct cartesian_product_tuple;
 }
 
 
@@ -31,9 +31,9 @@ namespace logicwise::detail
 	//笛卡尔积多元组
 	//主模板中 Arity 至少为 1
 	template<std::size_t Arity>
-	struct cartesian_tuple_impl : multipartite_arrangement_tag
+	struct cartesian_product_tuple_impl : multipartite_arrangement_tag
 	{
-		using type = cartesian_tuple_impl;
+		using type = cartesian_product_tuple_impl;
 
 		static constexpr std::size_t arity{ Arity };
 
@@ -79,7 +79,7 @@ namespace logicwise::detail
 
 		struct forward_index_traverser
 		{
-			index_type index_closed_bound{};
+			index_type index_closed_bound{}; //const
 			std::size_t max_steppable_position{ arity }; //arity >= 1
 			std::size_t position{ arity };
 			index_type index{};
@@ -155,7 +155,7 @@ namespace logicwise::detail
 
 		struct reverse_index_traverser
 		{
-			index_type index_closed_bound{};
+			index_type index_closed_bound{}; //const
 			std::size_t max_steppable_position{ arity }; //arity >= 1
 			std::size_t position{ arity };
 			index_type index{};
@@ -236,14 +236,14 @@ namespace logicwise::detail
 
 	};
 
-	template<> struct cartesian_tuple_impl<0> { using type = multipartite_null; };
-	template<> struct cartesian_tuple_impl<1> { using type = multipartite_element; };
-	template<> struct cartesian_tuple_impl<2> { using type = multipartite_cartesian_pair; };
+	template<> struct cartesian_product_tuple_impl<0> { using type = multipartite_null; };
+	template<> struct cartesian_product_tuple_impl<1> { using type = multipartite_element; };
+	template<> struct cartesian_product_tuple_impl<2> { using type = multipartite_cartesian_product_pair; };
 
-	struct cartesian_tuple : multipartite_arrangement_tag
+	struct cartesian_product_tuple : multipartite_arrangement_tag
 	{
 		template<std::size_t Arity>
-		using arrangement = cartesian_tuple_impl<Arity>::type;
+		using arrangement = cartesian_product_tuple_impl<Arity>::type;
 	};
 
 }

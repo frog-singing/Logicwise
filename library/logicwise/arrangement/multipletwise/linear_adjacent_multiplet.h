@@ -6,7 +6,6 @@
 #include <logicwise/arrangement/type.h>
 #include <logicwise/index/type.h>
 #include <logicwise/semantics/guard/safe_integer_cast.h>
-#include <logicwise/arrangement/nullwise/null.h>
 #include <logicwise/arrangement/elementwise/element.h>
 #include <logicwise/arrangement/pairwise/linear_adjacent_pair.h>
 #include <cstddef> //用于 std::size_t

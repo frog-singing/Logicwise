@@ -10,6 +10,7 @@
 #include <logicwise/arrangement/elementwise/element.h>
 #include <logicwise/arrangement/bipartite/zip_pair_truncation.h>
 #include <cstddef> //用于 std::size_t
+#include <algorithm> //用于 std::min
 #include <cassert> //用于 assert
 
 
@@ -28,6 +29,7 @@ namespace logicwise::detail
 	//排布::多部 arrangement::multipartite================================================================================
 
 	//截断对齐多元组
+	//主模板中 Arity 至少为 1
 	template<std::size_t Arity>
 	struct zip_tuple_truncation_impl : multipartite_arrangement_tag
 	{
@@ -40,9 +42,91 @@ namespace logicwise::detail
 		using index_type = typename index_trait::index_type;
 		using index_integer_type = int;
 
+		static constexpr std::size_t index_count(const extent_type& extent) noexcept
+		{
+			std::size_t count{ extent.i() };
 
-		//使用 const extent_type&
-		//使用 const index_type&
+			for (std::size_t i{ 1 }; i < arity; ++i)
+			{
+				count = (std::min)(count, extent[i]);
+			}
+
+			return count;
+		}
+
+		static constexpr auto unrank(const extent_type& extent, std::size_t scalar_index) noexcept
+		{
+			assert(scalar_index < index_count(extent) && "[logicwise] Scalar index out of range.");
+
+			index_type index{};
+			index.fill(scalar_index);
+			return index;
+		}
+
+		static constexpr bool valid_index(const extent_type& extent, const index_type& index) noexcept
+		{
+			const std::size_t index_head{ index[0] };
+			if (index_head >= index_count(extent)) { return false; }
+
+			for (std::size_t i{ 1 }; i < arity; ++i)
+			{
+				if (index_head != index[i]) { return false; }
+			}
+
+			return true;
+		}
+
+		struct forward_index_traverser
+		{
+			const index_integer_type min_extent;
+			index_integer_type uniform_index{ 0 };
+
+			forward_index_traverser() = delete; //禁用默认构造函数
+
+			explicit constexpr forward_index_traverser(const extent_type& extent) noexcept
+				: min_extent{ safe_integer_cast<index_integer_type>(index_count(extent)) }
+			{}
+
+			constexpr bool done() const noexcept { return uniform_index >= min_extent; }
+
+			constexpr auto state() const noexcept
+			{
+				assert(!done() && uniform_index >= 0 && "[logicwise] Accessing illegal index.");
+
+				index_type index{};
+				index.fill(static_cast<std::size_t>(uniform_index));
+				return index;
+			}
+
+			constexpr void step() noexcept { ++uniform_index; }
+		};
+
+		struct reverse_index_traverser
+		{
+			index_integer_type uniform_index;
+
+			reverse_index_traverser() = delete; //禁用默认构造函数
+
+			explicit constexpr reverse_index_traverser(const extent_type& extent) noexcept
+				: uniform_index{ safe_integer_cast<index_integer_type>(index_count(extent)) - 1 }
+			{}
+
+			constexpr bool done() const noexcept { return uniform_index < 0; }
+
+			constexpr auto state() const noexcept
+			{
+				assert(!done() && "[logicwise] Accessing illegal index.");
+
+				index_type index{};
+				index.fill(static_cast<std::size_t>(uniform_index));
+				return index;
+			}
+
+			constexpr void step() noexcept { --uniform_index; }
+		};
+
+		using fast_index_traverser = reverse_index_traverser;
+		using light_index_traverser = reverse_index_traverser;
 	};
 
 	template<> struct zip_tuple_truncation_impl<0> { using type = multipartite_void; };

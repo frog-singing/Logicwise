@@ -11,11 +11,13 @@
 
 namespace logicwise::detail
 {
-	template<typename ExtentType>
+	template<typename ExtentType, typename IndexTrait>
+		requires (IndexTrait::dimension == 0)
 	struct base_void;
 
 	//struct multipletwise_void;
 	struct multipartite_void;
+	struct multipartite_void_padding;
 }
 
 
@@ -25,13 +27,14 @@ namespace logicwise::detail
 	//排布::虚空维度 arrangement::voidwise================================================================================
 
 	//基础虚空
-	template<typename ExtentType>
+	template<typename ExtentType, typename IndexTrait>
+		requires (IndexTrait::dimension == 0)
 	struct base_void
 	{
 		static constexpr std::size_t arity{ 0 };
 
 		using extent_type = ExtentType;
-		using index_trait = IndexTrait0D;
+		using index_trait = IndexTrait;
 		using index_type = typename index_trait::index_type;
 
 		static constexpr std::size_t index_count(const extent_type&) noexcept
@@ -66,10 +69,25 @@ namespace logicwise::detail
 
 	};
 
+	/*
 	//逐多元组虚空
-	//struct multipletwise_void : base_void<Extent1D>, multipletwise_arrangement_tag {};
+	struct multipletwise_void
+		: base_void<Extent1D, IndexTrait0D>
+		, multipletwise_arrangement_tag
+	{};
+	*/
 
 	//多部虚空
-	struct multipartite_void : base_void<Extent0D>, multipartite_arrangement_tag {};
+	struct multipartite_void
+		: base_void<Extent0D, IndexTrait0D>
+		, multipartite_arrangement_tag
+	{};
+
+	//带填充多部虚空
+	struct multipartite_void_padding
+		: base_void<Extent0D, IndexTraitPadding0D>
+		, multipartite_arrangement_tag
+		, arrangement_with_padding_tag
+	{};
 
 }

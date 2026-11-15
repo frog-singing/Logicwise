@@ -54,10 +54,6 @@ namespace logicwise::detail
 			using material_domain_tag	= typename material_agent::material_domain_tag;
 			using organization_form_tag	= typename material_agent::organization_form_tag;
 			using material_feeding_tag	= typename material_agent::material_feeding_tag;
-
-			//--------------------------------------------------------------------------------
-
-			using type = view;
 		};
 
 	};

@@ -6,7 +6,7 @@
 
 //多部 multipartite
 //聚合头文件
-#include "multipartite/cartesian_tuple.h"
+#include "multipartite/cartesian_product_tuple.h"
 #include "multipartite/zip_tuple_truncation.h"
 #include "multipartite/zip_tuple_matching.h"
 #include "multipartite/zip_tuple_padding.h"

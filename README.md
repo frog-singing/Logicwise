@@ -13,7 +13,7 @@ English | [简体中文](README.zh-Hans.md)
 ## 🔍 Syntax Overview
 
 ```cpp
-rangewise<all_of, cartesian_pair>
+rangewise<all_of, cartesian_product_pair>
 	::between<RangeA, RangeB>()
 	.satisfies(predicate);
 ```
@@ -85,7 +85,7 @@ int main()
 	using namespace logicwise; // rangewise
 	using namespace logicwise::quantifier; // all_of, any_of, none_of, exactly<N> ...
 	using namespace logicwise::mode; // for_each, in_reverse_for_each
-	using namespace logicwise::arrangement; // element, combination_pair, linear_adjacent_pair, cartesian_pair, zip_pair_truncation ...
+	using namespace logicwise::arrangement; // element, combination_pair, linear_adjacent_pair, cartesian_product_pair, zip_pair_truncation ...
 	using namespace logicwise::wrapper; // type_list, value_list
 
 	// verification mode --------------------------------------------------------------------------------
@@ -105,7 +105,7 @@ int main()
 	);
 
 	static_assert(
-		rangewise<exactly<9>, cartesian_pair>
+		rangewise<exactly<9>, cartesian_product_pair>
 		::between<value_list<true, 2, 3.0>>(std::array{ 1, 2, 3, 4 })
 		.satisfies([] <auto V1>(auto&& v2) { return V1 != v2; }),
 		"Rangewise, exactly 9 cartesian pairs between the value list and the array satisfy 'the two values are not equal'."
@@ -268,12 +268,12 @@ It is recommended to place Manipond at `Logicwise/external/Manipond`, which is t
 
 #### Bipartite
 
-| Arrangement			| Meaning						|
-| ---					| ---							|
-| cartesian_pair		| Cartesian product pairs		|
-| zip_pair_truncation	| Truncated zip-aligned pairs	|
-| zip_pair_matching		| Matched zip-aligned pairs		|
-| zip_pair_padding		| Padded zip-aligned pairs		|
+| Arrangement				| Meaning						|
+| ---						| ---							|
+| cartesian_product_pair	| Cartesian product pairs		|
+| zip_pair_truncation		| Truncated zip-aligned pairs	|
+| zip_pair_matching			| Matched zip-aligned pairs		|
+| zip_pair_padding			| Padded zip-aligned pairs		|
 
 Both quantifier and arrangement are extensible!
 
@@ -514,12 +514,12 @@ Verify the correctness of index sequence for each arrangement in both general an
 
 #### [Bipartite](test/arrangement/bipartite.cpp)
 
-> | Arrangement			| Meaning						|
-> | ---					| ---							|
-> | cartesian_pair		| Cartesian product pairs		|
-> | zip_pair_truncation	| Truncated zip-aligned pairs	|
+> | Arrangement				| Meaning						|
+> | ---						| ---							|
+> | cartesian_product_pair	| Cartesian product pairs		|
+> | zip_pair_truncation		| Truncated zip-aligned pairs	|
 
-#### [Bipartite with Padding](test/arrangement/bipartite_padding.cpp)
+#### [Bipartite with Padding](test/arrangement/bipartite_with_padding.cpp)
 
 > | Arrangement			| Meaning						|
 > | ---					| ---							|

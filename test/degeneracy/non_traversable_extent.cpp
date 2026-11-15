@@ -48,7 +48,7 @@ int main()
 	>;
 
 	static_assert(
-		rangewise<all_of, cartesian_pair>
+		rangewise<all_of, cartesian_product_pair>
 		::between<quantifier_list, unreachable_predicate_list>()
 		.satisfies([] <typename Quantifier, auto UnreachablePredicate> {
 
@@ -57,7 +57,7 @@ int main()
 				type_list< >, value_list< >
 			>;
 
-			return rangewise<all_of, cartesian_pair>
+			return rangewise<all_of, cartesian_product_pair>
 				::between<arrangement_list, non_traversable_range_list>()
 				.satisfies([] <typename Arrangement, typename NonTraversableRange> { return
 
@@ -72,7 +72,7 @@ int main()
 	);
 
 	static_assert(
-		rangewise<all_of, cartesian_pair>
+		rangewise<all_of, cartesian_product_pair>
 		::between<quantifier_list, unreachable_predicate_list>()
 		.satisfies([] <typename Quantifier, auto UnreachablePredicate> {
 
@@ -83,7 +83,7 @@ int main()
 				type_list< >, value_list< >, type_list<void>, value_list<nullptr>
 			>;
 
-			return rangewise<all_of, cartesian_pair>
+			return rangewise<all_of, cartesian_product_pair>
 				::between<arrangement_list, non_traversable_range_list>()
 				.satisfies([] <typename Arrangement, typename NonTraversableRange> { return
 
@@ -98,7 +98,7 @@ int main()
 	);
 
 	static_assert(
-		rangewise<all_of, cartesian_pair>
+		rangewise<all_of, cartesian_product_pair>
 		::between<quantifier_list, unreachable_predicate_list>()
 		.satisfies([] <typename Quantifier, auto UnreachablePredicate> {
 
@@ -107,7 +107,7 @@ int main()
 				type_list< >, value_list< >
 			>;
 
-			return rangewise<all_of, cartesian_pair>
+			return rangewise<all_of, cartesian_product_pair>
 				::between<arrangement_list, non_traversable_range_list>()
 				.satisfies([] <typename Arrangement, typename NonTraversableRange> { return
 
@@ -122,12 +122,14 @@ int main()
 	);
 
 	static_assert(
-		rangewise<all_of, cartesian_pair>
+		rangewise<all_of, cartesian_product_pair>
 		::between<quantifier_list, unreachable_predicate_list>()
 		.satisfies([] <typename Quantifier, auto UnreachablePredicate> {
 			
 			using arrangement_list = type_list<
-				cartesian_pair, zip_pair_truncation
+				// cartesian_product_pair 如果处于首位可能触发 Clang 激进缓存或提前求值 bug
+				// Placing cartesian_product_pair first may trigger an aggressive caching or eager evaluation bug in Clang.
+				zip_pair_truncation, cartesian_product_pair
 			>;
 			using non_traversable_range_list = type_list<
 				type_list< >, value_list< >
@@ -140,41 +142,70 @@ int main()
 
 			constexpr bool default_traversal_result{ typename Quantifier::solver{}.result() };
 
-			return rangewise<all_of, element>
-				::in<arrangement_list>()
-				.satisfies([&] <typename Arrangement> { return
+			return rangewise<all_of, cartesian_product_tuple>
+				::among<arrangement_list, non_traversable_range_list, traversable_range_list>()
+				.satisfies([&] <typename Arrangement,
+					typename NonTraversableRange, typename TraversableRange> { return
 
-					rangewise<all_of, cartesian_pair>
-					::between<non_traversable_range_list, traversable_range_list>()
-					.satisfies([&] <typename NonTraversableRange, typename TraversableRange> { return
+					rangewise<Quantifier, Arrangement>
+					::template between<NonTraversableRange, TraversableRange>()
+					.satisfies(UnreachablePredicate)
+					==
+					default_traversal_result &&
 
-						rangewise<Quantifier, Arrangement>
-						::template between<NonTraversableRange, TraversableRange>()
-						.satisfies(UnreachablePredicate)
-						==
-						default_traversal_result &&
+					rangewise<Quantifier, Arrangement>
+					::template between<TraversableRange, NonTraversableRange>()
+					.satisfies(UnreachablePredicate)
+					==
+					default_traversal_result &&
 
-						rangewise<Quantifier, Arrangement>
-						::template between<TraversableRange, NonTraversableRange>()
-						.satisfies(UnreachablePredicate)
-						==
-						default_traversal_result &&
+					rangewise<Quantifier, Arrangement>
+					::template between<NonTraversableRange>(traversable_range)
+					.satisfies(UnreachablePredicate)
+					==
+					default_traversal_result &&
 
-						rangewise<Quantifier, Arrangement>
-						::template between<NonTraversableRange>(traversable_range)
-						.satisfies(UnreachablePredicate)
-						==
-						default_traversal_result &&
-
-						rangewise<Quantifier, Arrangement>
-						::template between<TraversableRange>(non_traversable_range)
-						.satisfies(UnreachablePredicate)
-						==
-						default_traversal_result;
-					});
+					rangewise<Quantifier, Arrangement>
+					::template between<TraversableRange>(non_traversable_range)
+					.satisfies(UnreachablePredicate)
+					==
+					default_traversal_result;
 				});
 		}),
-		"bipartite non-traversable extent: cartesian_pair, zip_pair_truncation"
+		"bipartite non-traversable extent: cartesian_product_pair, zip_pair_truncation"
+	);
+
+	static_assert(
+		rangewise<all_of, cartesian_product_pair>
+		::between<quantifier_list, unreachable_predicate_list>()
+		.satisfies([] <typename Quantifier, auto UnreachablePredicate> {
+
+			using arrangement_list = type_list<zip_pair_matching>;
+			using non_traversable_range_list = type_list<
+				type_list< >, value_list< >
+			>;
+			std::array<int, 0> non_traversable_range{};
+			
+			constexpr bool default_traversal_result{ typename Quantifier::solver{}.result() };
+
+			return rangewise<all_of, cartesian_product_pair>
+				::between<arrangement_list, non_traversable_range_list>()
+				.satisfies([&] <typename Arrangement, typename NonTraversableRange> { return
+
+					rangewise<Quantifier, Arrangement>
+					::template between<NonTraversableRange, NonTraversableRange>()
+					.satisfies(UnreachablePredicate)
+					==
+					default_traversal_result &&
+
+					rangewise<Quantifier, Arrangement>
+					::template between<NonTraversableRange>(non_traversable_range)
+					.satisfies(UnreachablePredicate)
+					==
+					default_traversal_result;
+				});
+		}),
+		"bipartite non-traversable extent: zip_pair_matching"
 	);
 
 	// No predicate form constraint degeneracy for bipartite arrangement zip_pair_padding.

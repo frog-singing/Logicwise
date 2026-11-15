@@ -99,7 +99,7 @@ int main()
 	static constexpr std::array monster_template_array{ slime, zombie, scorpion, wolf };
 
 	static_assert(
-		rangewise<all_of, cartesian_pair>
+		rangewise<all_of, cartesian_product_pair>
 		::between(adventurer_template_array, monster_template_array)
 		.satisfies([] (auto&& adventurer, auto&& monster) {
 

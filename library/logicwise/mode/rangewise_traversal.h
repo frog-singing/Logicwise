@@ -8,9 +8,9 @@
 #include "traversal/pairwise.h"
 #include "traversal/multipletwise.h"
 #include "traversal/bipartite.h"
-#include "traversal/bipartite_padding.h"
+#include "traversal/bipartite_with_padding.h"
 #include "traversal/multipartite.h"
-#include "traversal/multipartite_padding.h"
+#include "traversal/multipartite_with_padding.h"
 
 
 //逻辑维度::细节

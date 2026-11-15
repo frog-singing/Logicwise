@@ -6,6 +6,7 @@
 #include <logicwise/external_detail/exosuit.h>
 #include <logicwise/external_detail/list.h>
 #include <logicwise/external_detail/vector_like.h>
+#include <logicwise/semantics/list_batch.h>
 #include <logicwise/semantics/material/multipartite/type_list/traversal_protocol.h>
 #include <logicwise/semantics/material/multipartite/value_list/traversal_protocol.h>
 
@@ -109,11 +110,7 @@ namespace logicwise::detail
 			return false;
 		}
 
-		template<typewise::List WrapperInstanceBatch>
-			requires (as_type_list<WrapperInstanceBatch>::size > 0) &&
-		(as_type_list<WrapperInstanceBatch>::invoke([] <typename... WrapperInstance> {
-			return (... && typewise::List<WrapperInstance>);
-		}))
+		template<typewise::ListBatch WrapperInstanceBatch>
 		static constexpr auto in_batch()
 		{
 			using Batch = as_type_list<WrapperInstanceBatch>;
@@ -131,11 +128,7 @@ namespace logicwise::detail
 			>::traversal{};
 		}
 
-		template<typewise::List WrapperInstanceBatch>
-			requires (as_type_list<WrapperInstanceBatch>::size > 0) &&
-		(as_type_list<WrapperInstanceBatch>::invoke([] <typename... WrapperInstance> {
-			return (... && valuewise::List<WrapperInstance>);
-		}))
+		template<valuewise::ListBatch WrapperInstanceBatch>
 		static constexpr auto in_batch()
 		{
 			using Batch = as_type_list<WrapperInstanceBatch>;

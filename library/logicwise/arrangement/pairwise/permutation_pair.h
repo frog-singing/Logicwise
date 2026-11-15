@@ -15,7 +15,7 @@ namespace logicwise::detail
 {
 	//排布::逐对 arrangement::pairwise================================================================================
 
-	//全排列对
+	//排列对
 	struct permutation_pair : pairwise_arrangement_tag
 	{
 		static constexpr std::size_t arity{ 2 };

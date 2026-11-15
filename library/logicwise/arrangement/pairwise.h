@@ -8,5 +8,7 @@
 //聚合头文件
 #include "pairwise/permutation_pair.h"
 #include "pairwise/combination_pair.h"
+#include "pairwise/cartesian_power_pair.h"
+#include "pairwise/multichoose_pair.h"
 #include "pairwise/linear_adjacent_pair.h"
 #include "pairwise/circular_adjacent_pair.h"

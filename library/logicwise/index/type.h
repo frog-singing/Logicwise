@@ -65,21 +65,25 @@ namespace logicwise::detail
 	using IndexTrait0D = IndexTrait<0>;
 	using IndexTrait1D = IndexTrait<1>;
 	using IndexTrait2D = IndexTrait<2>;
-	using IndexTrait3D = IndexTrait<3>;
+	//using IndexTrait3D = IndexTrait<3>;
 
 	template<std::size_t Dimension>
 	struct IndexTrait : IndexProtocol<
 		std::array<std::size_t, Dimension> //index_type
-	>{};
+	>{ static constexpr std::size_t dimension{ Dimension }; };
 
 	//带填充索引特征
+	using IndexTraitPadding0D = IndexTraitPadding<0>;
+	using IndexTraitPadding1D = IndexTraitPadding<1>;
 	using IndexTraitPadding2D = IndexTraitPadding<2>;
 
 	template<std::size_t Dimension>
 	struct [[nodiscard]] IndexPadding
 	{
-		std::array<std::size_t, Dimension> component{}; //分量
-		std::array<bool, Dimension> padding_state{}; //true 表示填充
+		static constexpr std::size_t dimension{ Dimension };
+
+		std::array<std::size_t, dimension> component{}; //分量
+		std::array<bool, dimension> should_pad{}; //true 表示填充
 
 		[[nodiscard]] bool operator==(const IndexPadding&) const = default;
 		[[nodiscard]] constexpr std::size_t operator[](std::size_t i) const noexcept { return component[i]; }
@@ -88,7 +92,7 @@ namespace logicwise::detail
 	template<std::size_t Dimension>
 	struct IndexTraitPadding : IndexProtocol<
 		IndexPadding<Dimension> //index_type
-	>{};
+	>{ static constexpr std::size_t dimension{ Dimension }; };
 
 	//规模结构体
 	using Extent0D = Extent<0>;

@@ -18,13 +18,13 @@ namespace logicwise::typewise
 
 	using detail::typewise::symmetry;			//对称性		<all_of, combination_pair>
 	using detail::typewise::symmetric_kernel;	//对称核
-	using detail::typewise::antisymmetry;		//反对称性	<all_of, combination_pair>		PresetEquivalenceRelation
-	using detail::typewise::asymmetry;			//非对称性	<all_of, combination_pair>
+	using detail::typewise::antisymmetry;		//反对称性	<all_of, multichoose_pair>		PresetEquivalenceRelation
+	using detail::typewise::asymmetry;			//非对称性	<all_of, multichoose_pair>
 
-	using detail::typewise::transitivity;		//传递性		<all_of, permutation_triplet>
-	using detail::typewise::euclidean;			//欧几里得性	<all_of, permutation_triplet>
-	using detail::typewise::connectedness;		//连通性		<all_of, combination_pair>
-	using detail::typewise::trichotomy;			//三分性		<all_of, combination_pair>		PresetEquivalenceRelation
+	using detail::typewise::transitivity;		//传递性		<all_of, cartesian_power_triplet>
+	using detail::typewise::euclidean;			//欧几里得性	<all_of, cartesian_power_triplet>
+	using detail::typewise::connectedness;		//连通性		<all_of, multichoose_pair>
+	using detail::typewise::trichotomy;			//三分性		<all_of, multichoose_pair>		PresetEquivalenceRelation
 
 }
 
@@ -37,12 +37,12 @@ namespace logicwise::valuewise
 
 	using detail::valuewise::symmetry;			//对称性		<all_of, combination_pair>
 	using detail::valuewise::symmetric_kernel;	//对称核
-	using detail::valuewise::antisymmetry;		//反对称性	<all_of, combination_pair>		PresetEquivalenceRelation
-	using detail::valuewise::asymmetry;			//非对称性	<all_of, combination_pair>
+	using detail::valuewise::antisymmetry;		//反对称性	<all_of, multichoose_pair>		PresetEquivalenceRelation
+	using detail::valuewise::asymmetry;			//非对称性	<all_of, multichoose_pair>
 
-	using detail::valuewise::transitivity;		//传递性		<all_of, permutation_triplet>
-	using detail::valuewise::euclidean;			//欧几里得性	<all_of, permutation_triplet>
-	using detail::valuewise::connectedness;		//连通性		<all_of, combination_pair>
-	using detail::valuewise::trichotomy;		//三分性		<all_of, combination_pair>		PresetEquivalenceRelation
+	using detail::valuewise::transitivity;		//传递性		<all_of, cartesian_power_triplet>
+	using detail::valuewise::euclidean;			//欧几里得性	<all_of, cartesian_power_triplet>
+	using detail::valuewise::connectedness;		//连通性		<all_of, multichoose_pair>
+	using detail::valuewise::trichotomy;		//三分性		<all_of, multichoose_pair>		PresetEquivalenceRelation
 
 }

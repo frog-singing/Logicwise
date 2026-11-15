@@ -53,7 +53,7 @@ namespace logicwise::detail
 
 		static constexpr bool valid_index(extent_type extent, index_type index) noexcept
 		{
-			std::size_t min_extent{ (std::min)(extent.i(), extent.j()) };
+			std::size_t min_extent{ index_count(extent) };
 			std::size_t index_i{ index[0] }, index_j{ index[1] };
 			return index_i < min_extent && index_i == index_j;
 		}
@@ -66,7 +66,7 @@ namespace logicwise::detail
 			forward_index_traverser() = delete; //禁用默认构造函数
 
 			explicit constexpr forward_index_traverser(extent_type extent) noexcept
-				: min_extent{ safe_integer_cast<index_integer_type>((std::min)(extent.i(), extent.j())) }
+				: min_extent{ safe_integer_cast<index_integer_type>(index_count(extent)) }
 			{}
 
 			constexpr bool done() const noexcept { return uniform_index >= min_extent; }
@@ -92,7 +92,7 @@ namespace logicwise::detail
 			reverse_index_traverser() = delete; //禁用默认构造函数
 
 			explicit constexpr reverse_index_traverser(extent_type extent) noexcept
-				: uniform_index{ safe_integer_cast<index_integer_type>((std::min)(extent.i(), extent.j())) - 1 }
+				: uniform_index{ safe_integer_cast<index_integer_type>(index_count(extent)) - 1 }
 			{}
 
 			constexpr bool done() const noexcept { return uniform_index < 0; }

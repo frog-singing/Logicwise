@@ -21,7 +21,7 @@ namespace logicwise::detail
 {
 	//排布::逐多元组 arrangement::multipletwise================================================================================
 
-	//保序组合多元组
+	//组合多元组
     //主模板中 Arity 至少为 2
 	template<std::size_t Arity>
 	struct combination_multiplet_impl : multipletwise_arrangement_tag

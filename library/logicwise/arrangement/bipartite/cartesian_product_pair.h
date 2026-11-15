@@ -12,10 +12,10 @@
 
 namespace logicwise::detail
 {
-	struct base_cartesian_pair;
+	struct base_cartesian_product_pair;
 
-	struct cartesian_pair;
-	struct multipartite_cartesian_pair;
+	struct cartesian_product_pair;
+	struct multipartite_cartesian_product_pair;
 }
 
 
@@ -25,7 +25,7 @@ namespace logicwise::detail
 	//排布::二部 arrangement::bipartite================================================================================
 
 	//基础笛卡尔积对
-	struct base_cartesian_pair
+	struct base_cartesian_product_pair
 	{
 		static constexpr std::size_t arity{ 2 };
 
@@ -138,9 +138,9 @@ namespace logicwise::detail
 	};
 
 	//二部笛卡尔积对
-	struct cartesian_pair : base_cartesian_pair, bipartite_arrangement_tag {};
+	struct cartesian_product_pair : base_cartesian_product_pair, bipartite_arrangement_tag {};
 
 	//多部笛卡尔积对
-	struct multipartite_cartesian_pair : base_cartesian_pair, multipartite_arrangement_tag {};
+	struct multipartite_cartesian_product_pair : base_cartesian_product_pair, multipartite_arrangement_tag {};
 
 }

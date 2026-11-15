@@ -121,7 +121,7 @@ int main()
 	// type wrapper --------------------------------------------------------------------------------
 
 	static_assert(
-		rangewise<exactly<3 * 3>, cartesian_pair>
+		rangewise<exactly<3 * 3>, cartesian_product_pair>
 		::between<type_list<rock, paper, scissors>, std::tuple<scissors, rock, paper>>()
 		.satisfies([] <typename M1, typename M2> { return true; }),
 		"type wrapper: rock-paper-scissors matrix extent"
@@ -131,7 +131,7 @@ int main()
 		rangewise<all_of, element>
 		::in<value_list<outcome::win, outcome::lose, outcome::tie>>()
 		.satisfies([] <auto Outcome> { return
-			rangewise<exactly<3>, cartesian_pair>
+			rangewise<exactly<3>, cartesian_product_pair>
 			::between<type_list<rock, paper, scissors>, std::variant<scissors, rock, paper>>()
 			.satisfies([] <typename M1, typename M2> { return match<M1, M2>::result == Outcome; });
 		}),
@@ -176,7 +176,7 @@ int main()
 	};
 
 	static_assert(
-		rangewise<all_of, cartesian_pair>
+		rangewise<all_of, cartesian_product_pair>
 		::between<
 			value_list<size_requirement, move_requirement, adjacency_requirement>,
 			type_list<move_sequence_A, move_sequence_B>
@@ -188,7 +188,7 @@ int main()
 	);
 
 
-	using move_sequence_audit_policy = rangewise<all_of, cartesian_pair>;
+	using move_sequence_audit_policy = rangewise<all_of, cartesian_product_pair>;
 
 	static constexpr auto move_sequence_audit_scenario =
 		move_sequence_audit_policy::between<
@@ -214,7 +214,7 @@ int main()
 	using your_value_pool = value_list<'0', 35, false>; // '0' is 48 in ASCII
 
 	static_assert(
-		rangewise<more_than_half_of, cartesian_pair>
+		rangewise<more_than_half_of, cartesian_product_pair>
 		::between<my_value_pool, your_value_pool>()
 		.satisfies([] <auto V1, auto V2> { return V1 > V2; }),
 		"value wrapper: I have a high expectation of winning"

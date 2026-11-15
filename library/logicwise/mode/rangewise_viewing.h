@@ -8,9 +8,9 @@
 #include "view/pairwise.h"
 #include "view/multipletwise.h"
 #include "view/bipartite.h"
-#include "view/bipartite_padding.h"
+#include "view/bipartite_with_padding.h"
 #include "view/multipartite.h"
-#include "view/multipartite_padding.h"
+#include "view/multipartite_with_padding.h"
 
 
 //逻辑维度::细节

@@ -19,7 +19,7 @@ namespace logicwise::detail
 {
 	//排布::逐多元组 arrangement::multipletwise================================================================================
 
-	//全排列多元组
+	//排列多元组
 	template<std::size_t Arity>
 	struct permutation_multiplet_impl : multipletwise_arrangement_tag
 	{

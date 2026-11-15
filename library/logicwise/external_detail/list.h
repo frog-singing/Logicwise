@@ -38,5 +38,5 @@ namespace logicwise::detail::typewise
 namespace logicwise::detail::valuewise
 {
 	using manipond::meta::valuewise::List;
-
+	
 }

@@ -3,10 +3,29 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
+#include "multipletwise.h"
 
-//逐三元组 tripletwise
-//聚合头文件
-#include "tripletwise/permutation_triplet.h"
-#include "tripletwise/combination_triplet.h"
-#include "tripletwise/linear_adjacent_triplet.h"
-#include "tripletwise/circular_adjacent_triplet.h"
+//逻辑维度::细节
+namespace logicwise::detail
+{
+	//排布::逐三元组 arrangement::tripletwise================================================================================
+
+	//排列三元组
+	using permutation_triplet = permutation_multiplet<3>;
+	
+	//组合三元组
+	using combination_triplet = combination_multiplet<3>;
+
+	//笛卡尔幂三元组
+	using cartesian_power_triplet = cartesian_power_multiplet<3>;
+
+	//多重组合三元组
+	using multichoose_triplet = multichoose_multiplet<3>;
+
+	//单向线性相邻三元组
+	using linear_adjacent_triplet = linear_adjacent_multiplet<3>;
+
+	//单向环状相邻三元组
+	using circular_adjacent_triplet = circular_adjacent_multiplet<3>;
+
+}

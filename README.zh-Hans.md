@@ -15,7 +15,7 @@
 ## 🔍 语法速览
 
 ```cpp
-rangewise<all_of, cartesian_pair>
+rangewise<all_of, cartesian_product_pair>
 	::between<RangeA, RangeB>()
 	.satisfies(predicate);
 ```
@@ -79,7 +79,7 @@ int main()
 	using namespace logicwise; // rangewise
 	using namespace logicwise::quantifier; // all_of, any_of, none_of, exactly<N> ...
 	using namespace logicwise::mode; // for_each, in_reverse_for_each
-	using namespace logicwise::arrangement; // element, combination_pair, linear_adjacent_pair, cartesian_pair, zip_pair_truncation ...
+	using namespace logicwise::arrangement; // element, combination_pair, linear_adjacent_pair, cartesian_product_pair, zip_pair_truncation ...
 	using namespace logicwise::wrapper; // type_list, value_list
 
 	// 验证模式 --------------------------------------------------------------------------------
@@ -99,7 +99,7 @@ int main()
 	);
 
 	static_assert(
-		rangewise<exactly<9>, cartesian_pair>
+		rangewise<exactly<9>, cartesian_product_pair>
 		::between<value_list<true, 2, 3.0>>(std::array{ 1, 2, 3, 4 })
 		.satisfies([] <auto V1>(auto&& v2) { return V1 != v2; }),
 		"按范围维度，值列表和数组之间恰好有 9 个笛卡尔积对满足“两个值不相等”。"
@@ -253,19 +253,19 @@ Logicwise 同时依赖了 [Manipond](https://github.com/frog-singing/Manipond) �
 
 | 排布						| 含义			|
 | ---						| ---			|
-| permutation_pair			| 全排列对		|
-| combination_pair			| 保序组合对		|
+| permutation_pair			| 排列对			|
+| combination_pair			| 组合对			|
 | linear_adjacent_pair		| 单向线性相邻对	|
 | circular_adjacent_pair	| 单向环状相邻对	|
 
 #### 二部
 
-| 排布					| 含义		|
-| ---					| ---		|
-| cartesian_pair		| 笛卡尔积对	|
-| zip_pair_truncation	| 截断对齐对	|
-| zip_pair_matching		| 匹配对齐对	|
-| zip_pair_padding		| 填充对齐对	|
+| 排布						| 含义		|
+| ---						| ---		|
+| cartesian_product_pair	| 笛卡尔积对	|
+| zip_pair_truncation		| 截断对齐对	|
+| zip_pair_matching			| 匹配对齐对	|
+| zip_pair_padding			| 填充对齐对	|
 
 量词和排布都支持扩展！
 
@@ -476,19 +476,19 @@ concept SubSetOf =
 
 > | 排布						| 含义			|
 > | ---						| ---			|
-> | permutation_pair		| 全排列对		|
-> | combination_pair		| 保序组合对		|
+> | permutation_pair		| 排列对			|
+> | combination_pair		| 组合对		|
 > | linear_adjacent_pair	| 单向线性相邻对	|
 > | circular_adjacent_pair	| 单向环状相邻对	|
 
 #### [二部](test/arrangement/bipartite.cpp)
 
-> | 排布					| 含义		|
-> | ---					| ---		|
-> | cartesian_pair		| 笛卡尔积对	|
-> | zip_pair_truncation	| 截断对齐对	|
+> | 排布						| 含义		|
+> | ---						| ---		|
+> | cartesian_product_pair	| 笛卡尔积对	|
+> | zip_pair_truncation		| 截断对齐对	|
 
-#### [带填充二部](test/arrangement/bipartite_padding.cpp)
+#### [带填充二部](test/arrangement/bipartite_with_padding.cpp)
 
 > | 排布					| 含义		|
 > | ---					| ---		|

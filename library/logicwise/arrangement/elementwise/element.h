@@ -13,11 +13,13 @@
 namespace logicwise::detail
 {
     template<typename IndexTrait>
+        requires (!(requires { IndexTrait::dimension; }) || (IndexTrait::dimension == 1))
     struct base_element;
 
 	struct element;
 	struct multipletwise_element;
 	struct multipartite_element;
+    struct multipartite_element_padding;
 }
 
 
@@ -28,6 +30,7 @@ namespace logicwise::detail
 
 	//基础元素
     template<typename IndexTrait>
+        requires (!(requires { IndexTrait::dimension; }) || (IndexTrait::dimension == 1))
     struct base_element
 	{
 		using extent_type = Extent1D;
@@ -112,26 +115,36 @@ namespace logicwise::detail
         }
     };
 
-	//逐多元组元素
-	struct multipletwise_element : base_element<IndexTrait1D>, multipletwise_arrangement_tag
+    //一元元素
+    template<typename IndexTrait>
+    struct unary_element : base_element<IndexTrait>
     {
         static constexpr std::size_t arity{ 1 };
 
-        static constexpr bool valid_index(extent_type extent, index_type index) noexcept
+        static constexpr bool valid_index(typename base_element<IndexTrait>::extent_type extent,
+            typename base_element<IndexTrait>::index_type index) noexcept
         {
-			return index[0] < extent.i();
+            return index[0] < extent.i();
         }
     };
+
+	//逐多元组元素
+	struct multipletwise_element
+        : unary_element<IndexTrait1D>
+        , multipletwise_arrangement_tag
+    {};
 
     //多部元素
-	struct multipartite_element : base_element<IndexTrait1D>, multipartite_arrangement_tag
-    {
-        static constexpr std::size_t arity{ 1 };
+	struct multipartite_element
+        : unary_element<IndexTrait1D>
+        , multipartite_arrangement_tag
+    {};
 
-        static constexpr bool valid_index(extent_type extent, index_type index) noexcept
-        {
-			return index[0] < extent.i();
-        }
-    };
+    //带填充多部元素
+    struct multipartite_element_padding
+        : unary_element<IndexTraitPadding1D>
+        , multipartite_arrangement_tag
+        , arrangement_with_padding_tag
+    {};
 
 }

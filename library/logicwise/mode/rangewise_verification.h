@@ -8,9 +8,9 @@
 #include "verification/pairwise.h"
 #include "verification/multipletwise.h"
 #include "verification/bipartite.h"
-#include "verification/bipartite_padding.h"
+#include "verification/bipartite_with_padding.h"
 #include "verification/multipartite.h"
-#include "verification/multipartite_padding.h"
+#include "verification/multipartite_with_padding.h"
 
 
 //逻辑维度::细节

@@ -82,7 +82,7 @@ int main()
 	// type wrapper and compile-time array-like container --------------------------------------------------------------------------------
 
 	static_assert(
-		rangewise<none_of, cartesian_pair>
+		rangewise<none_of, cartesian_product_pair>
 		::between<Tom::preferred_fruit_list>(Tom::disliked_color_array)
 		.satisfies([] <typename FruitType>(auto&& color) { return FruitType::color == color; }),
 		"type wrapper and compile-time container: Tom's preferred fruits and disliked colors"
@@ -118,7 +118,7 @@ int main()
 	>;
 
 	static_assert(
-		rangewise<none_of, cartesian_pair>
+		rangewise<none_of, cartesian_product_pair>
 		::between<fruit_list>(Tom::disliked_color_array)
 		.satisfies([] <auto Fruit>(auto&& color) { return Fruit.color == color || Fruit.size == size_type::small; }),
 		"value wrapper and compile-time container: fruits Tom won't dislike"
@@ -150,7 +150,7 @@ int main()
 	fruit_array[5] = watermelon{ size_type::big };
 
 	bool everyone_prefers_these_fruits =
-		rangewise<all_of, cartesian_pair>
+		rangewise<all_of, cartesian_product_pair>
 		::between<entity_list>(fruit_array)
 		.satisfies([] <typename Entity>(auto&& variant) {
 			return std::visit([] (auto fruit) {
@@ -220,7 +220,7 @@ int main()
 	>;
 
 	bool overall_requirements_complied =
-		rangewise<all_of, cartesian_pair>
+		rangewise<all_of, cartesian_product_pair>
 		::between<overall_requirement_list>(fruit_array)
 		.satisfies([] <auto Requirement>(auto&& variant) { return std::visit(Requirement, variant); });
 

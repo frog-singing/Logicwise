@@ -42,15 +42,15 @@ int main()
 	static constexpr Extent2D extent{ 3, 4 };
 	// try to replace extent with other non-negative integer pairs
 
-	using forward_index_sequence_for_cartesian_pair = index_sequencer<
-		arrangement::cartesian_pair,
-		arrangement::cartesian_pair::forward_index_traverser,
+	using forward_index_sequence_for_cartesian_product_pair = index_sequencer<
+		arrangement::cartesian_product_pair,
+		arrangement::cartesian_product_pair::forward_index_traverser,
 		extent
 	>::index_sequence;
 
-	using reverse_index_sequence_for_cartesian_pair = index_sequencer<
-		arrangement::cartesian_pair,
-		arrangement::cartesian_pair::reverse_index_traverser,
+	using reverse_index_sequence_for_cartesian_product_pair = index_sequencer<
+		arrangement::cartesian_product_pair,
+		arrangement::cartesian_product_pair::reverse_index_traverser,
 		extent
 	>::index_sequence;
 
@@ -71,10 +71,10 @@ int main()
 	std::cout << "Extent: (" << extent.i() << ", " << extent.j() << ")" << std::endl;
 
 	std::cout << std::endl << "Forward index sequence for cartesian pair: " << std::endl;
-	print<forward_index_sequence_for_cartesian_pair>();
+	print<forward_index_sequence_for_cartesian_product_pair>();
 
 	std::cout << std::endl << "Reverse index sequence for cartesian pair: " << std::endl;
-	print<reverse_index_sequence_for_cartesian_pair>();
+	print<reverse_index_sequence_for_cartesian_product_pair>();
 
 	std::cout << std::endl << "Forward index sequence for zip pair truncation: " << std::endl;
 	print<forward_index_sequence_for_zip_pair_truncation>();

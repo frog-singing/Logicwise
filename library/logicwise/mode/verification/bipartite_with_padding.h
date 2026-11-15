@@ -127,13 +127,13 @@ namespace logicwise::detail
 					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
-							constexpr auto padding_state{ Index.padding_state };
+							constexpr auto should_pad{ Index.should_pad };
 
 							return verifier.template operator() <
 								typename template_element_padder::template actual_type
-								<padding_state[0], PaddingTypeI, ListA, component[0]>,
+								<should_pad[0], PaddingTypeI, ListA, component[0]>,
 								typename template_element_padder::template actual_type
-								<padding_state[1], PaddingTypeJ, ListB, component[1]>
+								<should_pad[1], PaddingTypeJ, ListB, component[1]>
 							> ();
 						});
 				}
@@ -148,13 +148,13 @@ namespace logicwise::detail
 					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
-							constexpr auto padding_state{ Index.padding_state };
+							constexpr auto should_pad{ Index.should_pad };
 
 							return PredicateSolver.template operator() < Verifier<
 								typename template_element_padder::template actual_type
-								<padding_state[0], PaddingTypeI, ListA, component[0]>,
+								<should_pad[0], PaddingTypeI, ListA, component[0]>,
 								typename template_element_padder::template actual_type
-								<padding_state[1], PaddingTypeJ, ListB, component[1]>
+								<should_pad[1], PaddingTypeJ, ListB, component[1]>
 							> > ();
 						});
 				}
@@ -210,13 +210,13 @@ namespace logicwise::detail
 					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
-							constexpr auto padding_state{ Index.padding_state };
+							constexpr auto should_pad{ Index.should_pad };
 							
 							return verifier.template operator() <
 								template_element_padder::template actual_value
-								<padding_state[0], PaddingValueI, ListA, component[0]>,
+								<should_pad[0], PaddingValueI, ListA, component[0]>,
 								template_element_padder::template actual_value
-								<padding_state[1], PaddingValueJ, ListB, component[1]>
+								<should_pad[1], PaddingValueJ, ListB, component[1]>
 							> ();
 						});
 				}
@@ -231,13 +231,13 @@ namespace logicwise::detail
 					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
-							constexpr auto padding_state{ Index.padding_state };
+							constexpr auto should_pad{ Index.should_pad };
 
 							return PredicateSolver.template operator() < Verifier<
 								template_element_padder::template actual_value
-								<padding_state[0], PaddingValueI, ListA, component[0]>,
+								<should_pad[0], PaddingValueI, ListA, component[0]>,
 								template_element_padder::template actual_value
-								<padding_state[1], PaddingValueJ, ListB, component[1]>
+								<should_pad[1], PaddingValueJ, ListB, component[1]>
 							> > ();
 						});
 				}
@@ -293,13 +293,13 @@ namespace logicwise::detail
 					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
-							constexpr auto padding_state{ Index.padding_state };
+							constexpr auto should_pad{ Index.should_pad };
 
 							return verifier.template operator() <
 								typename template_element_padder::template actual_type
-								<padding_state[0], PaddingTypeI, ListA, component[0]>,
+								<should_pad[0], PaddingTypeI, ListA, component[0]>,
 								template_element_padder::template actual_value
-								<padding_state[1], PaddingValueJ, ListB, component[1]>
+								<should_pad[1], PaddingValueJ, ListB, component[1]>
 							> ();
 						});
 				}
@@ -314,13 +314,13 @@ namespace logicwise::detail
 					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
-							constexpr auto padding_state{ Index.padding_state };
+							constexpr auto should_pad{ Index.should_pad };
 
 							return PredicateSolver.template operator() < Verifier<
 								typename template_element_padder::template actual_type
-								<padding_state[0], PaddingTypeI, ListA, component[0]>,
+								<should_pad[0], PaddingTypeI, ListA, component[0]>,
 								template_element_padder::template actual_value
-								<padding_state[1], PaddingValueJ, ListB, component[1]>
+								<should_pad[1], PaddingValueJ, ListB, component[1]>
 							> > ();
 						});
 				}
@@ -376,13 +376,13 @@ namespace logicwise::detail
 					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
-							constexpr auto padding_state{ Index.padding_state };
+							constexpr auto should_pad{ Index.should_pad };
 
 							return verifier.template operator() <
 								template_element_padder::template actual_value
-								<padding_state[0], PaddingValueI, ListA, component[0]>,
+								<should_pad[0], PaddingValueI, ListA, component[0]>,
 								typename template_element_padder::template actual_type
-								<padding_state[1], PaddingTypeJ, ListB, component[1]>
+								<should_pad[1], PaddingTypeJ, ListB, component[1]>
 							> ();
 						});
 				}
@@ -397,13 +397,13 @@ namespace logicwise::detail
 					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
-							constexpr auto padding_state{ Index.padding_state };
+							constexpr auto should_pad{ Index.should_pad };
 
 							return PredicateSolver.template operator() < Verifier<
 								template_element_padder::template actual_value
-								<padding_state[0], PaddingValueI, ListA, component[0]>,
+								<should_pad[0], PaddingValueI, ListA, component[0]>,
 								typename template_element_padder::template actual_type
-								<padding_state[1], PaddingTypeJ, ListB, component[1]>
+								<should_pad[1], PaddingTypeJ, ListB, component[1]>
 							> > ();
 						});
 				}
@@ -573,11 +573,11 @@ namespace logicwise::detail
 
 					return instance_verification_loop::satisfies<Quantifier, Arrangement>(extent,
 						[&] (auto&& index) {
-							auto&& [component, padding_state] = index;
+							auto&& [component, should_pad] = index;
 
 							return std::invoke(verifier,
-								padding_state[0] ? padding_instance_I : containerA[component[0]],
-								padding_state[1] ? padding_instance_J : containerB[component[1]]);
+								should_pad[0] ? padding_instance_I : containerA[component[0]],
+								should_pad[1] ? padding_instance_J : containerB[component[1]]);
 						});
 				}
 
@@ -711,14 +711,14 @@ namespace logicwise::detail
 					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
-							constexpr auto padding_state{ Index.padding_state };
+							constexpr auto should_pad{ Index.should_pad };
 
 							return verifier.template operator()
 								<
 									typename template_element_padder::template actual_type
-									<padding_state[0], PaddingTypeI, List, component[0]>
+									<should_pad[0], PaddingTypeI, List, component[0]>
 								>
-								(padding_state[1] ? padding_instance_J : container[component[1]]);
+								(should_pad[1] ? padding_instance_J : container[component[1]]);
 						});
 				}
 
@@ -850,14 +850,14 @@ namespace logicwise::detail
 					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
 						([&] <auto Index> {
 							constexpr auto component{ Index.component };
-							constexpr auto padding_state{ Index.padding_state };
+							constexpr auto should_pad{ Index.should_pad };
 
 							return verifier.template operator()
 								<
 									template_element_padder::template actual_value
-									<padding_state[0], PaddingValueI, List, component[0]>
+									<should_pad[0], PaddingValueI, List, component[0]>
 								>
-								(padding_state[1] ? padding_instance_J : container[component[1]]);
+								(should_pad[1] ? padding_instance_J : container[component[1]]);
 						});
 				}
 

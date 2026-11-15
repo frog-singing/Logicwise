@@ -6,6 +6,7 @@
 #include <logicwise/external_detail/exosuit.h>
 #include <logicwise/external_detail/list.h>
 #include <logicwise/external_detail/vector_like.h>
+#include <logicwise/semantics/list_batch.h>
 #include <logicwise/semantics/material/multipartite/type_list/query_protocol.h>
 #include <logicwise/semantics/material/multipartite/value_list/query_protocol.h>
 
@@ -106,12 +107,8 @@ namespace logicwise::detail
 			return false;
 		}
 
-		template<typewise::List WrapperInstanceBatch>
-			requires (as_type_list<WrapperInstanceBatch>::size > 0) &&
-		(as_type_list<WrapperInstanceBatch>::invoke([] <typename... WrapperInstance> {
-			return (... && typewise::List<WrapperInstance>);
-		}))
-			static constexpr auto in_batch()
+		template<typewise::ListBatch WrapperInstanceBatch>
+		static constexpr auto in_batch()
 		{
 			using Batch = as_type_list<WrapperInstanceBatch>;
 			constexpr std::size_t Arity{ Batch::size };
@@ -127,12 +124,8 @@ namespace logicwise::detail
 			>::query{};
 		}
 
-		template<typewise::List WrapperInstanceBatch>
-			requires (as_type_list<WrapperInstanceBatch>::size > 0) &&
-		(as_type_list<WrapperInstanceBatch>::invoke([] <typename... WrapperInstance> {
-			return (... && valuewise::List<WrapperInstance>);
-		}))
-			static constexpr auto in_batch()
+		template<valuewise::ListBatch WrapperInstanceBatch>
+		static constexpr auto in_batch()
 		{
 			using Batch = as_type_list<WrapperInstanceBatch>;
 			constexpr std::size_t Arity{ Batch::size };
