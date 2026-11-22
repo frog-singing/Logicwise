@@ -104,8 +104,8 @@ else()
         "${CMAKE_CURRENT_SOURCE_DIR}/library/logicwise/mode.h"
         "${CMAKE_CURRENT_SOURCE_DIR}/library/logicwise/arrangement.h"
         "${CMAKE_CURRENT_SOURCE_DIR}/library/logicwise/wrapper.h"
-        "${CMAKE_CURRENT_SOURCE_DIR}/library/logicwise/container.h"
         "${CMAKE_CURRENT_SOURCE_DIR}/library/logicwise/relation.h"
+        "${CMAKE_CURRENT_SOURCE_DIR}/library/logicwise/toolbox.h"
     )
 
     # 将接口头文件列表注入目标，使得IDE可见。不影响编译

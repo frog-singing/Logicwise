@@ -107,7 +107,7 @@ namespace logicwise::detail
 				index_type index{};
 				index.component.fill(static_cast<std::size_t>(uniform_index));
 				
-				//index.should_pad 默认初始化为全 false
+				// index.should_pad 默认初始化为全 false
 				if (uniform_index < min_extent) { return index; }
 
 				auto& should_pad{ index.should_pad };
@@ -159,7 +159,7 @@ namespace logicwise::detail
 				index_type index{};
 				index.component.fill(static_cast<std::size_t>(uniform_index));
 
-				//index.should_pad 默认初始化为全 false
+				// index.should_pad 默认初始化为全 false
 				if (uniform_index < min_extent) { return index; }
 
 				auto& should_pad{ index.should_pad };

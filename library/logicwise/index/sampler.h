@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/external_detail/exosuit.h>
 #include "valid_extent.h"
 #include <cstddef> //用于 std::size_t
 #include <variant> //用于 std::monostate

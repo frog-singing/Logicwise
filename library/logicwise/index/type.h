@@ -58,7 +58,7 @@ namespace logicwise::detail
 
 	//标量索引特征
 	struct IndexTraitScalar : IndexProtocol<
-		std::size_t //index_type
+		std::size_t // index_type
 	>{};
 
 	//索引特征
@@ -69,7 +69,7 @@ namespace logicwise::detail
 
 	template<std::size_t Dimension>
 	struct IndexTrait : IndexProtocol<
-		std::array<std::size_t, Dimension> //index_type
+		std::array<std::size_t, Dimension> // index_type
 	>{ static constexpr std::size_t dimension{ Dimension }; };
 
 	//带填充索引特征
@@ -83,7 +83,7 @@ namespace logicwise::detail
 		static constexpr std::size_t dimension{ Dimension };
 
 		std::array<std::size_t, dimension> component{}; //分量
-		std::array<bool, dimension> should_pad{}; //true 表示填充
+		std::array<bool, dimension> should_pad{}; // true 表示填充
 
 		[[nodiscard]] bool operator==(const IndexPadding&) const = default;
 		[[nodiscard]] constexpr std::size_t operator[](std::size_t i) const noexcept { return component[i]; }
@@ -91,7 +91,7 @@ namespace logicwise::detail
 
 	template<std::size_t Dimension>
 	struct IndexTraitPadding : IndexProtocol<
-		IndexPadding<Dimension> //index_type
+		IndexPadding<Dimension> // index_type
 	>{ static constexpr std::size_t dimension{ Dimension }; };
 
 	//规模结构体
@@ -113,8 +113,8 @@ namespace logicwise::detail
 		[[nodiscard]] constexpr std::size_t& j() noexcept requires (dimension >= 2) { return component[1]; }
 		[[nodiscard]] constexpr std::size_t j() const noexcept requires (dimension >= 2) { return component[1]; }
 
-		[[nodiscard]] constexpr std::size_t& k() noexcept requires (dimension >= 3) { return component[2]; }
-		[[nodiscard]] constexpr std::size_t k() const noexcept requires (dimension >= 3) { return component[2]; }
+		//[[nodiscard]] constexpr std::size_t& k() noexcept requires (dimension >= 3) { return component[2]; }
+		//[[nodiscard]] constexpr std::size_t k() const noexcept requires (dimension >= 3) { return component[2]; }
 
 
 		[[nodiscard]] bool operator==(const Extent&) const = default;

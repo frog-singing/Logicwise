@@ -13,7 +13,7 @@
 //逻辑维度::细节
 namespace logicwise::detail
 {
-    //细节 detail================================================================================
+    //语义::守卫 semantics::guard================================================================================
 
     template<std::integral Target, std::integral Source>
     [[nodiscard]] constexpr Target safe_integer_cast(Source value) noexcept

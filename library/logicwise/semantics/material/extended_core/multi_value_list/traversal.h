@@ -9,7 +9,7 @@
 //逻辑维度::细节
 namespace logicwise::detail
 {
-	//语义::扩展核心 semantics::extended core================================================================================
+	//物料::扩展核心 material::extended core================================================================================
 
 	template<typename TraversalWorkshop>
 	struct multi_value_list_traversal_extended_core

@@ -10,7 +10,7 @@
 //逻辑维度::细节
 namespace logicwise::detail
 {
-	//语义::报错器 semantics::error reporter================================================================================
+	//物料::报错器 material::error reporter================================================================================
 
 	template<typename MaterialAgent>
 	struct multi_wrapper_error_reporter

@@ -11,7 +11,7 @@
 //逻辑维度::细节
 namespace logicwise::detail
 {
-	//语义::扩展核心 semantics::extended core================================================================================
+	//物料::扩展核心 material::extended core================================================================================
 
 	template<typename QueryWorkshop>
 	struct multi_type_list_query_extended_core

@@ -43,7 +43,7 @@ namespace logicwise::detail
 		{
 			assert(scalar_index < index_count(extent) && "[logicwise] Scalar index out of range.");
 
-			std::size_t extent_j{ extent.j() };
+			const std::size_t extent_j{ extent.j() };
 
 			return index_type
 			{

@@ -27,7 +27,7 @@ namespace logicwise::detail
 
 		static constexpr std::size_t index_count(extent_type extent) noexcept
 		{
-			std::size_t extent_i{ extent.i() };
+			const std::size_t extent_i{ extent.i() };
 			return extent_i < 2 ? 0 : extent_i * (extent_i - 1) / 2;
 		}
 
@@ -37,28 +37,30 @@ namespace logicwise::detail
 
 			const std::size_t extent_i{ extent.i() };
 
-			//index_i 属于左闭右开区间 [low, high)
-			std::size_t index_i{ 0 };
+			// index_i 属于左闭右开区间 [low, high)
+			std::size_t index_i{};
 			std::size_t low{ 0 };
-			std::size_t high{ extent_i - 1 };
+			std::size_t high{ extent_i - 1 }; // extent_i - 1 > 0 即 high > low
+
+			std::size_t row_start_scalar_index{};
 
 			while (low < high)
 			{
-				std::size_t middle{ low + (high - low) / 2 };
-				std::size_t row_start_scalar_index{ middle * (2 * extent_i - middle - 1) / 2 };
+				std::size_t middle{ low + (high - low) / 2 }; //向下取整
+				std::size_t min_scalar_index{ middle * (2 * extent_i - middle - 1) / 2 };
 
-				if (row_start_scalar_index > scalar_index)
+				if (min_scalar_index > scalar_index)
 				{
 					high = middle;
 				}
 				else
 				{
 					index_i = middle;
+					row_start_scalar_index = min_scalar_index;
 					low = middle + 1;
 				}
 			}
 
-			std::size_t row_start_scalar_index{ index_i * (2 * extent_i - index_i - 1) / 2 };
 			std::size_t index_j{ scalar_index - row_start_scalar_index + index_i + 1 };
 
 			return index_type{ index_i, index_j };
@@ -66,7 +68,7 @@ namespace logicwise::detail
 
 		static constexpr bool valid_index(extent_type extent, index_type index) noexcept
 		{
-			std::size_t index_i{ index[0] }, index_j{ index[1] };
+			const std::size_t index_i{ index[0] }, index_j{ index[1] };
 
 			return index_j < extent.i() &&
 				index_i < index_j;
@@ -112,14 +114,14 @@ namespace logicwise::detail
 		struct reverse_index_traverser
 		{
 			const index_integer_type max_index;
-			index_integer_type index_j, index_i;
+			index_integer_type index_i, index_j;
 
 			reverse_index_traverser() = delete; //禁用默认构造函数
 
 			explicit constexpr reverse_index_traverser(extent_type extent) noexcept
 				: max_index{ safe_integer_cast<index_integer_type>(extent.i()) - 1 }
+				, index_i{ max_index - 1 }
 				, index_j{ max_index }
-				, index_i{ index_j - 1 }
 			{}
 
 			constexpr bool done() const noexcept { return index_i < 0; }

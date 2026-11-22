@@ -127,6 +127,7 @@ namespace logicwise::detail
 
 		using fast_index_traverser = reverse_index_traverser;
 		using light_index_traverser = reverse_index_traverser;
+
 	};
 
 	template<> struct zip_tuple_truncation_impl<0> { using type = multipartite_void; };

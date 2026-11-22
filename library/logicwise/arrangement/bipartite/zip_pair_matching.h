@@ -72,7 +72,7 @@ namespace logicwise::detail
 		{
 			assert(valid_extent(extent) && "[logicwise] Extent component mismatch.");
 
-			std::size_t index_i{ index[0] }, index_j{ index[1] };
+			const std::size_t index_i{ index[0] }, index_j{ index[1] };
 			return index_i < extent.i() && index_i == index_j;
 		}
 

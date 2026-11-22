@@ -11,7 +11,6 @@
 #include <logicwise/arrangement/elementwise/element.h>
 #include <logicwise/arrangement/pairwise/combination_pair.h>
 #include <cstddef> //用于 std::size_t
-#include <algorithm> //用于 std::min, std::max
 #include <cassert> //用于 assert
 #include <concepts> //用于 std::integral，C++20标准
 
@@ -54,15 +53,15 @@ namespace logicwise::detail
 
             for (std::size_t i{ 0 }; i < arity; ++i)
             {
-				const std::size_t current_sample_size{ arity - i }; //arity > i
+				const std::size_t current_sample_size{ arity - i };
 
-                //index_current 属于左闭右开区间 [low, high)
+                // index_current 属于左闭右开区间 [low, high)
                 std::size_t index_current{};
                 std::size_t high{ extent_i - current_sample_size + 1 };
 
                 while (low < high)
 				{
-					std::size_t middle{ low + (high - low) / 2 };
+					std::size_t middle{ low + (high - low) / 2 }; //向下取整
                     std::size_t max_reverse_index_count{ combination(extent_i - middle, current_sample_size) };
 
                     if (max_reverse_index_count < reverse_index_count)
@@ -73,9 +72,10 @@ namespace logicwise::detail
 					{
 						index_current = middle;
 
+                        //已命中 index
                         if (max_reverse_index_count == reverse_index_count)
                         {
-                            //已命中 index，直接消耗剩余的 i
+                            //直接消耗剩余的 i
                             while (i < arity)
                             {
                                 index[i] = index_current;
@@ -111,9 +111,7 @@ namespace logicwise::detail
                 index_current = index_next;
 			}
 
-			if (index_current >= extent.i()) { return false; }
-
-            return true;
+            return index_current < extent.i();
         }
 
 		struct forward_index_traverser
@@ -128,8 +126,8 @@ namespace logicwise::detail
                 : max_index{ safe_integer_cast<index_integer_type>(extent.i()) - 1 }
                 , index_tail{ SampleSize - 1 }
             {
-                //if constexpr (arity == 0) { index_tail = max_index + 1; return; }
-				//index_tail = SampleSize - 1;
+                // if constexpr (arity == 0) { index_tail = max_index + 1; return; }
+				// index_tail = SampleSize - 1;
 
                 for (std::size_t i{ 0 }; i < arity; ++i)
                 {
@@ -146,7 +144,7 @@ namespace logicwise::detail
                 return index;
             }
 
-			constexpr void step() noexcept //requires (arity >= 2)
+			constexpr void step() noexcept // requires (arity >= 2)
             {
 				//不要用 index_tail < max_index，否则处于非法索引时 step 会导致非法状态不能被 if 快速捕获，导致无效开销
 				if (index_tail != max_index)
@@ -171,7 +169,7 @@ namespace logicwise::detail
 					index[i] = index_current;
                 }
 
-                //index_current 最大为 max_index + 1，该值最大为 std::numeric_limits<index_integer_type>::max()
+                // index_current 最大为 max_index + 1，该值最大为 std::numeric_limits<index_integer_type>::max()
                 //不会导致 static_cast 溢出
 				index_tail = static_cast<index_integer_type>(index_current);
             }
@@ -189,8 +187,8 @@ namespace logicwise::detail
                 : max_index{ extent.i() - 1 }
                 , index_head{ safe_integer_cast<index_integer_type>(extent.i()) - SampleSize }
             {
-                //if constexpr (arity == 0) { index_head = -1; return; }
-                //index_head = safe_integer_cast<index_integer_type>(extent.i()) - SampleSize;
+                // if constexpr (arity == 0) { index_head = -1; return; }
+                // index_head = safe_integer_cast<index_integer_type>(extent.i()) - SampleSize;
 
                 std::size_t index_current{ static_cast<std::size_t>(index_head) };
 
@@ -210,7 +208,7 @@ namespace logicwise::detail
                 return index;
             }
 
-            constexpr void step() noexcept //requires (arity >= 1)
+            constexpr void step() noexcept // requires (arity >= 1)
             {
                 std::size_t position{ arity - 1 };
 

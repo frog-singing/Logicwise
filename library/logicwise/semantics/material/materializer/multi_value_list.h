@@ -18,7 +18,7 @@
 //逻辑维度::细节
 namespace logicwise::detail
 {
-	//语义::物化器 semantics::materializer================================================================================
+	//物料::物化器 material::materializer================================================================================
 
 	template<typename MaterialAgent, auto Data>
 	struct multi_value_list_materializer

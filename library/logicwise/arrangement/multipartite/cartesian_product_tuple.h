@@ -5,7 +5,6 @@
 #pragma once
 #include <logicwise/arrangement/type.h>
 #include <logicwise/index/type.h>
-#include <logicwise/semantics/guard/safe_integer_cast.h>
 #include <logicwise/arrangement/nullwise/null.h>
 #include <logicwise/arrangement/elementwise/element.h>
 #include <logicwise/arrangement/bipartite/cartesian_product_pair.h>
@@ -41,7 +40,7 @@ namespace logicwise::detail
 		using index_trait = IndexTrait<arity>;
 		using index_type = typename index_trait::index_type;
 
-		static constexpr std::size_t MaxPosition{ arity - 1 }; //arity >= 1
+		static constexpr std::size_t MaxPosition{ arity - 1 }; // arity >= 1
 
 		static constexpr std::size_t index_count(const extent_type& extent) noexcept
 		{
@@ -54,13 +53,12 @@ namespace logicwise::detail
 
 			index_type index{};
 			std::size_t remaining_index_count{ scalar_index };
-			std::size_t position{ arity };
 
-			for (std::size_t i{ 0 }; i < arity; ++i)
+			for (std::size_t i{ arity }; i > 0;)
 			{
-				--position;
-				std::size_t extent_current{ extent[position] };
-				index[position] = remaining_index_count % extent_current;
+				--i;
+				std::size_t extent_current{ extent[i] };
+				index[i] = remaining_index_count % extent_current;
 				remaining_index_count /= extent_current;
 			}
 
@@ -79,9 +77,9 @@ namespace logicwise::detail
 
 		struct forward_index_traverser
 		{
-			index_type index_closed_bound{}; //const
-			std::size_t max_steppable_position{ arity }; //arity >= 1
-			std::size_t position{ arity };
+			index_type closed_index_bound{}; //const
+			std::size_t max_steppable_position{ arity };
+			std::size_t step_position{ arity };
 			index_type index{};
 
 			forward_index_traverser() = delete; //禁用默认构造函数
@@ -92,23 +90,23 @@ namespace logicwise::detail
 				{
 					if (extent[i] == 0) { return; }
 
-					index_closed_bound[i] = extent[i] - 1;
+					closed_index_bound[i] = extent[i] - 1;
 				}
 
-				max_steppable_position = 0; //当前 index 有效
+				max_steppable_position = 0; //当前 index 有效，arity >= 1
 
 				for (std::size_t i{ 0 }; i < arity; ++i)
 				{
-					--position;
+					--step_position;
 
-					if(extent[position] > 1)
+					if(extent[step_position] > 1)
 					{
-						max_steppable_position = position;
+						max_steppable_position = step_position;
 						return;
 					}
 				}
 
-				position = arity; //当前 index 无后继
+				step_position = arity; //当前 index 无后继
 			}
 
 			constexpr bool done() const noexcept { return max_steppable_position > MaxPosition; }
@@ -122,42 +120,42 @@ namespace logicwise::detail
 
 			constexpr void step() noexcept
 			{
-				//position > MaxPosition 表示当前 index 无后继
-				//max_steppable_position > MaxPosition 表示当前 index 无效
-				if (position > MaxPosition) { max_steppable_position = arity; return; }
+				// step_position > MaxPosition 表示当前 index 无后继
+				// max_steppable_position > MaxPosition 表示当前 index 无效
+				if (step_position > MaxPosition) { max_steppable_position = arity; return; }
 
-				std::size_t& index_current{ index[position] };
-				++index_current;
+				std::size_t& index_step{ index[step_position] };
+				++index_step;
 
-				if (position < max_steppable_position)
+				if (step_position < max_steppable_position)
 				{
-					for (std::size_t i{ position + 1 }; i <= max_steppable_position; ++i)
+					for (std::size_t i{ step_position + 1 }; i <= max_steppable_position; ++i)
 					{
 						index[i] = 0;
 					}
 
-					position = max_steppable_position;
+					step_position = max_steppable_position;
 					return;
 				}
 
-				if (index_current < index_closed_bound[position]) { return; }
+				if (index_step < closed_index_bound[step_position]) { return; }
 
 				for (std::size_t i{ 0 }; i < max_steppable_position; ++i)
 				{
-					--position;
+					--step_position;
 
-					if (index[position] < index_closed_bound[position]) { return; }
+					if (index[step_position] < closed_index_bound[step_position]) { return; }
 				}
 
-				position = arity;
+				step_position = arity; //当前 index 无后继
 			}
 		};
 
 		struct reverse_index_traverser
 		{
-			index_type index_closed_bound{}; //const
-			std::size_t max_steppable_position{ arity }; //arity >= 1
-			std::size_t position{ arity };
+			index_type closed_index_bound{}; //const
+			std::size_t max_steppable_position{ arity };
+			std::size_t step_position{ arity };
 			index_type index{};
 
 			reverse_index_traverser() = delete; //禁用默认构造函数
@@ -169,24 +167,24 @@ namespace logicwise::detail
 					if (extent[i] == 0) { return; }
 
 					std::size_t bound_current{ extent[i] - 1 };
-					index_closed_bound[i] = bound_current;
+					closed_index_bound[i] = bound_current;
 					index[i] = bound_current;
 				}
 
-				max_steppable_position = 0; //当前 index 有效
+				max_steppable_position = 0; //当前 index 有效，arity >= 1
 
 				for (std::size_t i{ 0 }; i < arity; ++i)
 				{
-					--position;
+					--step_position;
 
-					if (extent[position] > 1)
+					if (extent[step_position] > 1)
 					{
-						max_steppable_position = position;
+						max_steppable_position = step_position;
 						return;
 					}
 				}
 
-				position = arity; //当前 index 无后继
+				step_position = arity; //当前 index 无后继
 			}
 
 			constexpr bool done() const noexcept { return max_steppable_position > MaxPosition; }
@@ -200,34 +198,34 @@ namespace logicwise::detail
 
 			constexpr void step() noexcept
 			{
-				//position > MaxPosition 表示当前 index 无后继
-				//max_steppable_position > MaxPosition 表示当前 index 无效
-				if (position > MaxPosition) { max_steppable_position = arity; return; }
+				// step_position > MaxPosition 表示当前 index 无后继
+				// max_steppable_position > MaxPosition 表示当前 index 无效
+				if (step_position > MaxPosition) { max_steppable_position = arity; return; }
 
-				std::size_t& index_current{ index[position] };
-				--index_current;
+				std::size_t& index_step{ index[step_position] };
+				--index_step;
 
-				if (position < max_steppable_position)
+				if (step_position < max_steppable_position)
 				{
-					for (std::size_t i{ position + 1 }; i <= max_steppable_position; ++i)
+					for (std::size_t i{ step_position + 1 }; i <= max_steppable_position; ++i)
 					{
-						index[i] = index_closed_bound[i];
+						index[i] = closed_index_bound[i];
 					}
 
-					position = max_steppable_position;
+					step_position = max_steppable_position;
 					return;
 				}
 
-				if (index_current > 0) { return; }
+				if (index_step > 0) { return; }
 
 				for (std::size_t i{ 0 }; i < max_steppable_position; ++i)
 				{
-					--position;
+					--step_position;
 
-					if (index[position] > 0) { return; }
+					if (index[step_position] > 0) { return; }
 				}
 
-				position = arity;
+				step_position = arity; //当前 index 无后继
 			}
 		};
 

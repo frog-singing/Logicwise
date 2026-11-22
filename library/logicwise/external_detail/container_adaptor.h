@@ -3,14 +3,16 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
+#include <manipond/meta/algorithm/container/to_value_list.h>
 #include <manipond/meta/algorithm/container/to_variant_array.h>
 
 
 //逻辑维度::细节
 namespace logicwise::detail
 {
-	//变体数组化 to variant array================================================================================
+	//容器适配器 container adaptor================================================================================
 
+	using manipond::meta::container::to_value_list;
 	using manipond::meta::container::to_variant_array;
 
 }

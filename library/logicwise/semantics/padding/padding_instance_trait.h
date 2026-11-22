@@ -28,7 +28,7 @@ namespace logicwise::detail
         >;
 
         //接口
-        //convertible_to 禁止显式转换场景下的隐式转换
+        // convertible_to 禁止显式转换场景下的隐式转换
         template<typename TargetRawType>
         static constexpr bool is_compatible_type =
             std::convertible_to<stored_padding_instance_type, TargetRawType>;

@@ -102,7 +102,7 @@ int main()
 	using namespace logicwise::quantifier;
 	using namespace logicwise::arrangement; // check this out in logicwise/arrangement.h
 	using namespace logicwise::wrapper;
-	using namespace logicwise::container; // for to_variant_array
+	using namespace logicwise::toolbox; // for to_variant_array
 
 	using namespace logicwise::test;
 

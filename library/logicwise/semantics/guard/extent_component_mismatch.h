@@ -10,7 +10,7 @@
 //逻辑维度::细节
 namespace logicwise::detail
 {
-    //细节 detail================================================================================
+    //语义::守卫 semantics::guard================================================================================
 
     [[noreturn]] inline void extent_component_mismatch() noexcept
     {

@@ -23,7 +23,7 @@ namespace logicwise::test
 		int health{};
 	};
 
-	//a >= 0, b > 0
+	// a >= 0, b > 0
 	inline constexpr int ceiling_division(int a, int b) noexcept { return (a + b - 1) / b; }
 
 	inline constexpr auto adventurer_beats_monsters = [] (auto&& adventurer, auto&& monsters)

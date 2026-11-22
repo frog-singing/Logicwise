@@ -10,5 +10,5 @@
 #include <logicwise/mode.h>
 #include <logicwise/arrangement.h>
 #include <logicwise/wrapper.h>
-#include <logicwise/container.h>
 #include <logicwise/relation.h>
+#include <logicwise/toolbox.h>

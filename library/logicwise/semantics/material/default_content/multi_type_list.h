@@ -12,7 +12,7 @@
 //逻辑维度::细节
 namespace logicwise::detail
 {
-	//语义::默认内容 semantics::default content================================================================================
+	//物料::默认内容 material::default content================================================================================
 
 	struct multi_type_list_default_content
 	{

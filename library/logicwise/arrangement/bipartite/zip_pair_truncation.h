@@ -53,8 +53,8 @@ namespace logicwise::detail
 
 		static constexpr bool valid_index(extent_type extent, index_type index) noexcept
 		{
-			std::size_t min_extent{ index_count(extent) };
-			std::size_t index_i{ index[0] }, index_j{ index[1] };
+			const std::size_t min_extent{ index_count(extent) };
+			const std::size_t index_i{ index[0] }, index_j{ index[1] };
 			return index_i < min_extent && index_i == index_j;
 		}
 

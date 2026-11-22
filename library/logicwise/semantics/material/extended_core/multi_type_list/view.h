@@ -8,7 +8,7 @@
 //逻辑维度::细节
 namespace logicwise::detail
 {
-	//语义::扩展核心 semantics::extended core================================================================================
+	//物料::扩展核心 material::extended core================================================================================
 
 	template<typename ViewWorkshop>
 	struct multi_type_list_view_extended_core
