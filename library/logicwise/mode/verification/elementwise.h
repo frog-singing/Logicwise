@@ -23,7 +23,7 @@
 #include <ranges> //用于 std::ranges，C++20标准
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//模式::验证 mode::verification================================================================================

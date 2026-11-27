@@ -12,10 +12,11 @@
 #include <concepts> // std::same_as, std::integral
 #include <type_traits> // std::remove_cv_t, std::is_integral
 #include <utility> // std::move
+#include <cassert> // assert
 #include <iostream> // std::cout, std::boolalpha, std::endl
 
 
-// If this file compiles successfully, then all logical assertions have passed.
+// If this file compiles and runs without errors, then all logical assertions have passed.
 
 namespace logicwise::test
 {
@@ -208,6 +209,13 @@ int main()
 		.satisfies([] (MyIntegral auto v) { return v > 0; });
 
 	std::cout << "runtime span positivity: " << runtime_span_positivity << std::endl;
+
+	bool all_runtime_passed =
+		runtime_vector_positivity &&
+		runtime_span_positivity;
+
+	assert(all_runtime_passed);
+	if (!all_runtime_passed) { return 1; }
 
 	std::cout << std::endl << "Hello Logic!" << std::endl;
 }

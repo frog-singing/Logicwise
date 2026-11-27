@@ -5,18 +5,34 @@
 #pragma once
 #include <logicwise/external_detail/exosuit.h>
 #include "label.h"
+#include "multi_wrapper.h"
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//物料::报错器 material::error reporter================================================================================
 
 	template<typename MaterialAgent>
-	struct multi_wrapper_error_reporter
+	struct multi_value_list_error_reporter
 	{
-		using ContextIndexType = context_index_type<typename MaterialAgent::index_type>;
+		using index_type = typename MaterialAgent::index_type;
+
+		using ExpectedIndexType = expected_index_type<index_type>;
+		using ContextIndexType = context_index_type<index_type>;		
 		using ContextArity = context_arity<MaterialAgent::arity>;
+
+		template<
+			auto Index,
+			typename ExpectedIndexType = ExpectedIndexType,
+			typename CurrentIndex = current_index<Index>
+		>
+		static constexpr void incompatible_index(ExpectedIndexType = {}, CurrentIndex = {})
+		{
+			static_assert(dependent_false_v<ExpectedIndexType, CurrentIndex>,
+				"[logicwise] Error: Incompatible index type!\n"
+				"Expected: index of a compatible type or braced-init-list '{ ... }'.");
+		}
 
 		template<typename InitialAccumulatorOrCombinator>
 		static constexpr void unable_to_initiate_fold()
@@ -26,7 +42,7 @@ namespace logicwise::detail
 				"Check initial accumulator and combinator.");
 		}
 
-		struct rangewise
+		struct elementwise
 		{
 			//谓词 predicate--------------------------------------------------------------------------------
 
@@ -35,7 +51,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, Predicate>,
 					"[logicwise] Error: Incompatible predicate signature!\n"
-					"Expected non-capturing lambda: [] <auto View>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			template<typename PredicateType, typename ContextArity = ContextArity>
@@ -43,7 +60,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, PredicateType>,
 					"[logicwise] Error: Incompatible predicate signature!\n"
-					"Expected: [] <auto View>() -> bool { ... }");
+					"Expected: [] <auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			template<typename VerifierType, typename ContextArity = ContextArity>
@@ -51,7 +69,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, VerifierType>,
 					"[logicwise] Error: Incompatible verifier signature!\n"
-					"Expected: [] <auto View>() -> bool { ... }");
+					"Expected: [] <auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			//操作 operation--------------------------------------------------------------------------------
@@ -61,7 +80,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [&] <auto View>() { ... }");
+					"Expected: [&] <auto... Value>() { ... }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			template<typename OperationType, typename ContextArity = ContextArity>
@@ -69,7 +89,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [&] <auto View>() -> bool { ... }");
+					"Expected: [&] <auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			//映射 mapping--------------------------------------------------------------------------------
@@ -79,8 +100,9 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, Mapping>,
 					"[logicwise] Error: Incompatible mapping signature!\n"
-					"Expected non-capturing lambda: [] <auto View>()\n"
-					"{ ... return std::type_identity<TargetType>{}; }");
+					"Expected non-capturing lambda: [] <auto... Value>()\n"
+					"{ ... return std::type_identity<TargetType>{}; }\n"
+					"  where sizeof...(Type) == arity");
 			}
 
 			template<typename Mapping, typename ContextArity = ContextArity>
@@ -88,8 +110,9 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, Mapping>,
 					"[logicwise] Error: Incompatible mapping signature!\n"
-					"Expected non-capturing lambda: [] <auto View>()\n"
-					"{ ... return TargetValue; }");
+					"Expected non-capturing lambda: [] <auto... Value>()\n"
+					"{ ... return TargetValue; }\n"
+					"  where sizeof...(Type) == arity");
 			}
 
 			template<typename MappingType, typename ContextArity = ContextArity>
@@ -97,8 +120,9 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, MappingType>,
 					"[logicwise] Error: Incompatible mapping signature!\n"
-					"Expected: [] <auto View>()\n"
-					"{ ... return target_instance; }");
+					"Expected: [] <auto... Value>()\n"
+					"{ ... return target_instance; }\n"
+					"  where sizeof...(Type) == arity");
 			}
 
 			//组合子 combinator--------------------------------------------------------------------------------
@@ -110,8 +134,9 @@ namespace logicwise::detail
 
 				static_assert(dependent_false_v<ContextArity, Combinator>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
-					"Expected non-capturing lambda: [] <typename Accumulator, auto View>()\n"
-					"{ ... return std::type_identity<NextAccumulator>{}; }");
+					"Expected non-capturing lambda: [] <typename Accumulator, auto... Value>()\n"
+					"{ ... return std::type_identity<NextAccumulator>{}; }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			template<typename Combinator, typename ContextArity = ContextArity>
@@ -121,8 +146,9 @@ namespace logicwise::detail
 
 				static_assert(dependent_false_v<ContextArity, Combinator>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
-					"Expected non-capturing lambda: [] <auto Accumulator, auto View>()\n"
-					"{ ... return NextAccumulator; }");
+					"Expected non-capturing lambda: [] <auto Accumulator, auto... Value>()\n"
+					"{ ... return NextAccumulator; }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			template<typename CombinatorType, typename ContextArity = ContextArity>
@@ -132,8 +158,9 @@ namespace logicwise::detail
 
 				static_assert(dependent_false_v<ContextArity, CombinatorType>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
-					"Expected: [] <auto View>(auto&& accumulator)\n"
-					"{ ... return next_accumulator; }");
+					"Expected: [] <auto... Value>(auto&& accumulator)\n"
+					"{ ... return next_accumulator; }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			//同质关系 homogeneous relation--------------------------------------------------------------------------------
@@ -143,7 +170,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, AcyclicRelation>,
 					"[logicwise] Error: Incompatible acyclic relation signature!\n"
-					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == 2 * arity and (Value...) expands to (LHS..., RHS...)");
 			}
 
 			template<typename EquivalenceRelation, typename ContextArity = ContextArity>
@@ -151,7 +179,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, EquivalenceRelation>,
 					"[logicwise] Error: Incompatible equivalence relation signature!\n"
-					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == 2 * arity and (Value...) expands to (LHS..., RHS...)");
 			}
 
 			template<typename StrictWeakOrder, typename ContextArity = ContextArity>
@@ -159,7 +188,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, StrictWeakOrder>,
 					"[logicwise] Error: Incompatible strict weak order signature!\n"
-					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == 2 * arity and (Value...) expands to (LHS..., RHS...)");
 			}
 
 			template<typename PartialWeakOrder, typename ContextArity = ContextArity>
@@ -167,7 +197,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, PartialWeakOrder>,
 					"[logicwise] Error: Incompatible partial weak order signature!\n"
-					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == 2 * arity and (Value...) expands to (LHS..., RHS...)");
 			}
 
 			template<typename StrictPartialOrder, typename ContextArity = ContextArity>
@@ -175,7 +206,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, StrictPartialOrder>,
 					"[logicwise] Error: Incompatible strict partial order signature!\n"
-					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == 2 * arity and (Value...) expands to (LHS..., RHS...)");
 			}
 
 			template<typename PartialPartialOrder, typename ContextArity = ContextArity>
@@ -183,12 +215,13 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextArity, PartialPartialOrder>,
 					"[logicwise] Error: Incompatible partial partial order signature!\n"
-					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == 2 * arity and (Value...) expands to (LHS..., RHS...)");
 			}
 
 		};
 
-		struct rangewise_with_index
+		struct elementwise_with_index
 		{
 			//谓词 predicate--------------------------------------------------------------------------------
 
@@ -201,7 +234,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextIndexType, ContextArity, Predicate>,
 					"[logicwise] Error: Incompatible predicate signature!\n"
-					"Expected non-capturing lambda: [] <auto Index, auto View>() -> bool { ... }");
+					"Expected non-capturing lambda: [] <auto Index, auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			//操作 operation--------------------------------------------------------------------------------
@@ -215,7 +249,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextIndexType, ContextArity, OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [&] <auto Index, auto View>() { ... }");
+					"Expected: [&] <auto Index, auto... Value>() { ... }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			template<
@@ -227,7 +262,8 @@ namespace logicwise::detail
 			{
 				static_assert(dependent_false_v<ContextIndexType, ContextArity, OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [&] <auto Index, auto View>() -> bool { ... }");
+					"Expected: [&] <auto Index, auto... Value>() -> bool { ... }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			//组合子 combinator--------------------------------------------------------------------------------
@@ -243,8 +279,9 @@ namespace logicwise::detail
 
 				static_assert(dependent_false_v<ContextIndexType, ContextArity, Combinator>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
-					"Expected non-capturing lambda: [] <auto Index, typename Accumulator, auto View>()\n"
-					"{ ... return std::type_identity<NextAccumulator>{}; }");
+					"Expected non-capturing lambda: [] <auto Index, typename Accumulator, auto... Value>()\n"
+					"{ ... return std::type_identity<NextAccumulator>{}; }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			template<
@@ -258,8 +295,9 @@ namespace logicwise::detail
 
 				static_assert(dependent_false_v<ContextIndexType, ContextArity, Combinator>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
-					"Expected non-capturing lambda: [] <auto Index, auto Accumulator, auto View>()\n"
-					"{ ... return NextAccumulator; }");
+					"Expected non-capturing lambda: [] <auto Index, auto Accumulator, auto... Value>()\n"
+					"{ ... return NextAccumulator; }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 			template<
@@ -273,11 +311,18 @@ namespace logicwise::detail
 
 				static_assert(dependent_false_v<ContextIndexType, ContextArity, CombinatorType>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
-					"Expected: [] <auto Index, auto View>(auto&& accumulator)\n"
-					"{ ... return next_accumulator; }");
+					"Expected: [] <auto Index, auto... Value>(auto&& accumulator)\n"
+					"{ ... return next_accumulator; }\n"
+					"  where sizeof...(Value) == arity");
 			}
 
 		};
+
+		using rangewise =
+			multi_wrapper_error_reporter<MaterialAgent>::rangewise;
+
+		using rangewise_with_index =
+			multi_wrapper_error_reporter<MaterialAgent>::rangewise_with_index;
 
 	};
 

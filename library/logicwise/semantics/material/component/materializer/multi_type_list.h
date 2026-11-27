@@ -5,8 +5,8 @@
 #pragma once
 #include <logicwise/external_detail/exosuit.h>
 #include <logicwise/external_detail/list.h>
-#include <logicwise/semantics/material/materializer/default_container_type.h>
-#include <logicwise/semantics/material/error_reporter/multi_value_list.h>
+#include <logicwise/semantics/material/component/materializer/default_container_type.h>
+#include <logicwise/semantics/material/component/error_reporter/multi_type_list.h>
 #include "multi_wrapper.h"
 #include <concepts> //用于 std::same_as，C++20标准
 #include <utility> //用于 std::index_sequence, std::make_index_sequence
@@ -15,28 +15,28 @@
 #include <array> //用于 std::array
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//物料::物化器 material::materializer================================================================================
 
 	template<typename MaterialAgent, auto Data>
-	struct multi_value_list_materializer
+	struct multi_type_list_materializer
 	{
 		using unary_computation_primitive = typename MaterialAgent::unary_computation_primitive;
-		using error_reporter = multi_value_list_error_reporter<MaterialAgent>;
+		using error_reporter = multi_type_list_error_reporter<MaterialAgent>;
 
 		struct elementwise
 		{
 			template<
-				template<auto...> typename InnerValueWrapper = value_list,
+				template<typename...> typename InnerTypeWrapper = type_list,
 				template<typename...> typename OuterTypeWrapper = type_list
 			>
 			[[nodiscard]] static constexpr auto bake()
 			{
 				return [] <std::size_t... I> (std::index_sequence<I...>) {
 					return OuterTypeWrapper<
-						typename MaterialAgent::template apply_at<InnerValueWrapper, Data[I]>...
+						typename MaterialAgent::template apply_at<InnerTypeWrapper, Data[I]>...
 					>{};
 				}(std::make_index_sequence<Data.size>{});
 			}
@@ -44,14 +44,14 @@ namespace logicwise::detail
 			//只能用于 decltype
 			//for decltype only
 			template<
-				template<auto...> typename InnerValueWrapper = value_list,
+				template<typename...> typename InnerTypeWrapper = type_list,
 				template<typename...> typename OuterTypeWrapper = type_list
 			>
 			[[nodiscard]] static constexpr auto bake_for_decltype()
 			{
 				return [] <std::size_t... I> (std::index_sequence<I...>) ->
 					OuterTypeWrapper<
-						typename MaterialAgent::template apply_at<InnerValueWrapper, Data[I]>...
+						typename MaterialAgent::template apply_at<InnerTypeWrapper, Data[I]>...
 					>
 				{ /*不安全 unsafe*/ }(std::make_index_sequence<Data.size>{});
 			}
@@ -78,7 +78,7 @@ namespace logicwise::detail
 			}
 
 			template<
-				template<auto...> typename Mapping,
+				template<typename...> typename Mapping,
 				template<typename...> typename TypeWrapper = type_list
 			>
 			[[nodiscard]] static constexpr auto forge_into_type()
@@ -148,7 +148,7 @@ namespace logicwise::detail
 			}
 
 			template<
-				template<auto...> typename InnerValueWrapper,
+				template<typename...> typename InnerTypeWrapper,
 				template<typename...> typename OuterTypeWrapper,
 				typename MappingType
 			>
@@ -161,7 +161,7 @@ namespace logicwise::detail
 			{
 				return [&] <std::size_t... I> (std::index_sequence<I...>) {
 					return OuterTypeWrapper<
-						typename MaterialAgent::template apply_at<InnerValueWrapper, Data[I]>...
+						typename MaterialAgent::template apply_at<InnerTypeWrapper, Data[I]>...
 					>
 					{
 						unary_computation_primitive::elementwise
@@ -206,7 +206,7 @@ namespace logicwise::detail
 			}
 
 			template<
-				template<auto...> typename InnerValueWrapper,
+				template<typename...> typename InnerTypeWrapper,
 				template<typename...> typename OuterTypeWrapper,
 				typename MappingType
 			>

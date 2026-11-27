@@ -6,7 +6,7 @@
 #include <concepts> //用于 std::convertible_to，C++20标准
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//语义 semantics================================================================================

@@ -17,7 +17,7 @@
 
 //包装器::相容集 wrapper::tolerance set================================================================================
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	//确保 Range 和 TolerantOf 均为值维度
@@ -81,7 +81,7 @@ namespace logicwise::detail::valuewise
 }
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//值相容集工厂

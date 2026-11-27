@@ -9,7 +9,7 @@
 
 //包装器 wrapper================================================================================
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	template<typename Range, typename Wrapper>
@@ -47,7 +47,7 @@ namespace logicwise::detail
 }
 
 
-//逻辑维度::包装器
+//逻辑导向::包装器
 namespace logicwise::wrapper
 {
 	using detail::regard_as;

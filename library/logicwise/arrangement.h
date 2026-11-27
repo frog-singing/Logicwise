@@ -11,7 +11,7 @@
 #include "arrangement/multipartite.h"
 
 
-//逻辑维度::排布
+//逻辑导向::排布
 namespace logicwise::arrangement
 {
 	//排布::逐元素 arrangement::elementwise================================================================================

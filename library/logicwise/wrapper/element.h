@@ -6,7 +6,7 @@
 #include <logicwise/external_detail/element.h>
 
 
-//逻辑维度::包装器
+//逻辑导向::包装器
 namespace logicwise::wrapper
 {
 	//包装器::元素 wrapper::element================================================================================

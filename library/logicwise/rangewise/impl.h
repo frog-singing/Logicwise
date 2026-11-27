@@ -13,10 +13,10 @@
 #include <concepts> //用于 std::same_as，C++20标准
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
-	//范围维度 rangewise================================================================================
+	//范围域 rangewise================================================================================
 
 	template<typename ModeOption, typename Arrangement>
 	struct rangewise_impl

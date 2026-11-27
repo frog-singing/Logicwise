@@ -7,7 +7,7 @@
 #include <manipond/meta/algorithm/container/to_variant_array.h>
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//容器适配器 container adaptor================================================================================

@@ -11,9 +11,21 @@ on:
 
 jobs:
   specialize:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 经典版
+          - os: macos-15
+            cxx_compiler: clang++
+            display_name: "macOS / Apple Clang 16"
+          # 最新版
+          - os: macos-latest
+            cxx_compiler: clang++
+            display_name: "macOS / Apple Clang Latest"
+
     uses: ./.github/workflows/_compiler_template.yml
     with:
-      os: macos-latest
-      cxx_compiler: clang++
-      display_name: "macOS / Apple Clang"
-      
+      os: ${{ matrix.os }}
+      cxx_compiler: ${{ matrix.cxx_compiler }}
+      display_name: ${{ matrix.display_name }}

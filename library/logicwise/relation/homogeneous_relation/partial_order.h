@@ -8,7 +8,7 @@
 
 //同质关系::偏序 homogeneous relation::partial order================================================================================
 
-//逻辑维度::细节::类型维度
+//逻辑导向::细节::类型维度
 namespace logicwise::detail::typewise
 {
 	//默认的偏序关系
@@ -29,7 +29,7 @@ namespace logicwise::detail::typewise
 
 }
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	//默认的偏序关系
@@ -57,7 +57,7 @@ namespace logicwise::detail::valuewise
 }
 
 
-//逻辑维度::类型维度
+//逻辑导向::类型维度
 namespace logicwise::typewise
 {
 	//默认的偏序关系
@@ -76,7 +76,7 @@ namespace logicwise::typewise
 
 }
 
-//逻辑维度::值维度
+//逻辑导向::值维度
 namespace logicwise::valuewise
 {
 	//默认的偏序关系

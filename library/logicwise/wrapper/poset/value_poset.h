@@ -17,7 +17,7 @@
 
 //包装器::偏序集 wrapper::partially ordered set================================================================================
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	//确保 Range 和 PartialOrder 均为值维度
@@ -83,7 +83,7 @@ namespace logicwise::detail::valuewise
 }
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//值偏序集工厂

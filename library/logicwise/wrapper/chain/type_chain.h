@@ -17,7 +17,7 @@
 
 //包装器::链 wrapper::chain================================================================================
 
-//逻辑维度::细节::类型维度
+//逻辑导向::细节::类型维度
 namespace logicwise::detail::typewise
 {
 	//确保 Range 和 PartialOrder 均为类型维度
@@ -83,7 +83,7 @@ namespace logicwise::detail::typewise
 }
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//类型链工厂

@@ -6,13 +6,13 @@
 #include <utility> //用于 std::forward
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//物料::扩展核心 material::extended core================================================================================
 
 	template<typename VerificationWorkshop>
-	struct multi_value_list_verification_extended_core
+	struct multi_type_list_verification_extended_core
 	{
 		using basic_core = typename VerificationWorkshop::basic_core;
 		static constexpr bool default_verification_result = VerificationWorkshop::default_verification_result;
@@ -25,7 +25,7 @@ namespace logicwise::detail
 
 			//================================================================================
 
-			template<template<auto...> typename>
+			template<template<typename...> typename>
 			[[nodiscard]] static constexpr bool satisfies() noexcept { return default_verification_result; }
 
 		};
@@ -34,7 +34,7 @@ namespace logicwise::detail
 
 	template<typename VerificationWorkshop>
 		requires VerificationWorkshop::constraint::traversable_extent
-	struct multi_value_list_verification_extended_core<VerificationWorkshop>
+	struct multi_type_list_verification_extended_core<VerificationWorkshop>
 	{
 		using basic_core			= typename VerificationWorkshop::basic_core;
 		using material_agent		= typename VerificationWorkshop::material_agent;
@@ -59,7 +59,7 @@ namespace logicwise::detail
 
 			//================================================================================
 
-			template<template<auto...> typename Verifier>
+			template<template<typename...> typename Verifier>
 			[[nodiscard]] static constexpr bool satisfies()
 			{
 				return execute_verification< typename verification_executor::satisfies >

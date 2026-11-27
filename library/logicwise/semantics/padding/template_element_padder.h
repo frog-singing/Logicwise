@@ -6,7 +6,7 @@
 #include <cstddef> //用于 std::size_t
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
     //语义::填充 semantics::padding================================================================================

@@ -22,7 +22,7 @@ rangewise<all_of, cartesian_product_pair>
 
 翻译如下：
 
-> 按范围维度，范围 A 和范围 B 之间的所有笛卡尔积对都满足给定谓词 P。
+> 在范围域上，范围 A 和范围 B 之间的所有笛卡尔积对都满足给定谓词 P。
 > 
 > ∀x ∈ A, ∀y ∈ B, P(x, y)  
 
@@ -88,21 +88,21 @@ int main()
 		rangewise<none_of, element>
 		::in<type_list<double, void, int&, type_list<int>, double>>()
 		.satisfies([] <typename T> { return std::same_as<T, int>; }),
-		"按范围维度，类型列表中不存在元素满足“和 int 是相同类型”。"
+		"在范围域上，类型列表中不存在元素满足“和 int 是相同类型”。"
 	);
 
 	static_assert(
 		rangewise<any_of, combination_pair>
 		::in<value_list<1, 2, 3, 4>>()
 		.satisfies([] <auto V1, auto V2> { return (V1 + V2) == 5; }),
-		"按范围维度，值列表中存在组合对满足“两个值的和等于 5”。"
+		"在范围域上，值列表中存在组合对满足“两个值的和等于 5”。"
 	);
 
 	static_assert(
 		rangewise<exactly<9>, cartesian_product_pair>
 		::between<value_list<true, 2, 3.0>>(std::array{ 1, 2, 3, 4 })
 		.satisfies([] <auto V1>(auto&& v2) { return V1 != v2; }),
-		"按范围维度，值列表和数组之间恰好有 9 个笛卡尔积对满足“两个值不相等”。"
+		"在范围域上，值列表和数组之间恰好有 9 个笛卡尔积对满足“两个值不相等”。"
 	);
 
 	// 遍历模式 --------------------------------------------------------------------------------
@@ -118,7 +118,7 @@ int main()
 			return i;
 		}();
 
-	static_assert(count_1 == 2, "按范围维度，数组中有 2 个偶数。");
+	static_assert(count_1 == 2, "在范围域上，数组中有 2 个偶数。");
 
 	int count_2{ 0 };
 
@@ -177,9 +177,9 @@ int main()
 
 | 操作系统 \ 编译器	| GCC	| Clang	| MSVC	|
 | :---				| :---:	| :---:	| :---:	|
-| **Linux**		| [![GCC 14](https://github.com/frog-singing/Logicwise/actions/workflows/ci-linux-gcc.yml/badge.svg?branch=main)](https://github.com/frog-singing/Logicwise/actions) | [![Clang 19](https://github.com/frog-singing/Logicwise/actions/workflows/ci-linux-clang.yml/badge.svg?branch=main)](https://github.com/frog-singing/Logicwise/actions) | ![N/A](https://img.shields.io/badge/OS--Mismatch-grey?style=flat-square) |
-| **Windows**	| ![N/A](https://img.shields.io/badge/OS--Mismatch-grey?style=flat-square) | ![N/A](https://img.shields.io/badge/OS--Mismatch-grey?style=flat-square) | [![MSVC](https://github.com/frog-singing/Logicwise/actions/workflows/ci-windows-msvc.yml/badge.svg?branch=main)](https://github.com/frog-singing/Logicwise/actions) |
-| **macOS**		| ![N/A](https://img.shields.io/badge/OS--Mismatch-grey?style=flat-square) | [![Apple Clang](https://github.com/frog-singing/Logicwise/actions/workflows/ci-macos-clang.yml/badge.svg?branch=main)](https://github.com/frog-singing/Logicwise/actions) | ![N/A](https://img.shields.io/badge/OS--Mismatch-grey?style=flat-square) |
+| **Linux**		| [![Linux GCC](https://github.com/frog-singing/Logicwise/actions/workflows/ci-linux-gcc.yml/badge.svg?branch=main)](https://github.com/frog-singing/Logicwise/actions) | [![Linux Clang](https://github.com/frog-singing/Logicwise/actions/workflows/ci-linux-clang.yml/badge.svg?branch=main)](https://github.com/frog-singing/Logicwise/actions) | ![N/A](https://img.shields.io/badge/OS--Mismatch-grey?style=flat-square) |
+| **Windows**	| ![N/A](https://img.shields.io/badge/OS--Mismatch-grey?style=flat-square) | ![N/A](https://img.shields.io/badge/OS--Mismatch-grey?style=flat-square) | [![Windows MSVC](https://github.com/frog-singing/Logicwise/actions/workflows/ci-windows-msvc.yml/badge.svg?branch=main)](https://github.com/frog-singing/Logicwise/actions) |
+| **macOS**		| ![N/A](https://img.shields.io/badge/OS--Mismatch-grey?style=flat-square) | [![macOS AppleClang](https://github.com/frog-singing/Logicwise/actions/workflows/ci-macos-clang.yml/badge.svg?branch=main)](https://github.com/frog-singing/Logicwise/actions) | ![N/A](https://img.shields.io/badge/OS--Mismatch-grey?style=flat-square) |
 
 ### 仅头文件库
 

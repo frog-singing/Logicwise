@@ -6,7 +6,7 @@
 #include <logicwise/external_detail/container_adaptor.h>
 
 
-//逻辑维度::工具箱
+//逻辑导向::工具箱
 namespace logicwise::toolbox
 {
 	//工具箱::容器适配器 toolbox::container adaptor================================================================================

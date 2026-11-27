@@ -9,7 +9,7 @@
 
 //列表 list================================================================================
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	using manipond::meta::type_list;
@@ -27,14 +27,14 @@ namespace logicwise::detail
 
 }
 
-//逻辑维度::细节::类型维度
+//逻辑导向::细节::类型维度
 namespace logicwise::detail::typewise
 {
 	using manipond::meta::typewise::List;
 
 }
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	using manipond::meta::valuewise::List;

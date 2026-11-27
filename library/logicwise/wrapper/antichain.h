@@ -9,7 +9,7 @@
 
 //包装器::反链 wrapper::antichain================================================================================
 
-//逻辑维度::包装器
+//逻辑导向::包装器
 namespace logicwise::wrapper
 {
 	using detail::type_antichain;
@@ -18,7 +18,7 @@ namespace logicwise::wrapper
 
 }
 
-//逻辑维度::类型维度
+//逻辑导向::类型维度
 namespace logicwise::typewise
 {
 	using detail::typewise::antichain; //包装器 wrapper
@@ -26,7 +26,7 @@ namespace logicwise::typewise
 
 }
 
-//逻辑维度::值维度
+//逻辑导向::值维度
 namespace logicwise::valuewise
 {
 	using detail::valuewise::antichain; //包装器 wrapper

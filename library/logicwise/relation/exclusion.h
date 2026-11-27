@@ -13,7 +13,7 @@
 
 //关系::互斥 relation::exclusion================================================================================
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//不相关范围
@@ -25,7 +25,7 @@ namespace logicwise::detail
 
 }
 
-//逻辑维度::细节::类型维度
+//逻辑导向::细节::类型维度
 namespace logicwise::detail::typewise
 {
 	//不相交范围，A 和 B 均为类型范围
@@ -38,7 +38,7 @@ namespace logicwise::detail::typewise
 
 }
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	//不相交范围，A 和 B 均为值范围
@@ -52,7 +52,7 @@ namespace logicwise::detail::valuewise
 }
 
 
-//逻辑维度::类型维度
+//逻辑导向::类型维度
 namespace logicwise::typewise
 {
 	using detail::typewise::DisjointRangeFrom;
@@ -61,7 +61,7 @@ namespace logicwise::typewise
 
 }
 
-//逻辑维度::值维度
+//逻辑导向::值维度
 namespace logicwise::valuewise
 {
 	using detail::valuewise::DisjointRangeFrom;

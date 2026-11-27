@@ -7,7 +7,7 @@
 #include <algorithm> //用于 std::min, std::max
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//排布::算术 arrangement::arithmetic================================================================================

@@ -17,6 +17,7 @@ int main()
 	using namespace logicwise::quantifier; // check this out in logicwise/mode.h
 	using namespace logicwise::arrangement;
 	using namespace logicwise::wrapper;
+	using namespace logicwise::toolbox; // for scalar_index_sequence
 
 	// quantifier semantics --------------------------------------------------------------------------------
 
@@ -133,12 +134,7 @@ int main()
 	static constexpr std::size_t M{ 3 };
 	// try to replace M with other non-negative integers
 
-	// detail::IndexTraitScalar::index_sequence<0, 1, 2, ..., M - 1>
-	using natural_numbers = detail::index_sequencer<
-		arrangement::element,
-		arrangement::element::forward_index_traverser,
-		arrangement::element::extent_type{ M }
-	>::index_sequence;
+	using natural_numbers = scalar_index_sequence<M>; // value_list<0, 1, 2, ..., M - 1>
 
 	static_assert(
 		rangewise<quantifier::all_of, arrangement::element>

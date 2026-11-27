@@ -7,7 +7,7 @@
 #include <concepts> //用于 std::convertible_to, std::derived_from, std::same_as，C++20标准
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
     //语义::填充 semantics::padding================================================================================

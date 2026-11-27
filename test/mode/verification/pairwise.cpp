@@ -11,10 +11,11 @@
 #include <concepts> // std::same_as
 #include <type_traits> // std::is_same
 #include <utility> // std::move
+#include <cassert> // assert
 #include <iostream> // std::cout, std::boolalpha, std::endl
 
 
-// If this file compiles successfully, then all logical assertions have passed.
+// If this file compiles and runs without errors, then all logical assertions have passed.
 
 namespace logicwise::test
 {
@@ -290,6 +291,13 @@ int main()
 		});
 
 	std::cout << "no continuous easy challenges: " << no_continuous_easy_challenges << std::endl;
+
+	bool all_runtime_passed =
+		most_challenges_not_hard &&
+		no_continuous_easy_challenges;
+
+	assert(all_runtime_passed);
+	if (!all_runtime_passed) { return 1; }
 
 	std::cout << std::endl << "Hello Logic!" << std::endl;
 }

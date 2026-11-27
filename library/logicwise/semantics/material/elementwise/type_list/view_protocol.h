@@ -6,7 +6,7 @@
 #include <logicwise/external_detail/exosuit.h>
 #include <logicwise/external_detail/list.h>
 #include <logicwise/mode/view/template/adaptor.h>
-#include <logicwise/semantics/material/materializer/default_container_type.h>
+#include <logicwise/semantics/material/component/materializer/default_container_type.h>
 #include "agent.h"
 #include "error_reporter.h"
 #include <concepts> //用于 std::same_as，C++20标准
@@ -17,7 +17,7 @@
 #include <array> //用于 std::array
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//语义::物料 semantics::material================================================================================

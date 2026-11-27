@@ -6,7 +6,7 @@
 #include <concepts> //用于 std::derived_from，C++20标准
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//排布 arrangement================================================================================

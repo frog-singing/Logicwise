@@ -9,7 +9,7 @@
 #include <logicwise/semantics/material/elementwise/value_list/view_protocol.h>
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//物料::默认内容 material::default content================================================================================

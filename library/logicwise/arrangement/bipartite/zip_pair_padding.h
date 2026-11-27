@@ -20,7 +20,7 @@ namespace logicwise::detail
 }
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//排布::二部 arrangement::bipartite================================================================================

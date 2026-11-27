@@ -21,7 +21,7 @@ namespace logicwise::detail
 }
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//排布::虚空维度 arrangement::voidwise================================================================================
@@ -41,6 +41,8 @@ namespace logicwise::detail
 		{
 			return 0;
 		}
+
+		//不存在合法 index，不提供 unrank 方法
 
 		static constexpr bool valid_index(const extent_type&, index_type) noexcept
 		{

@@ -8,7 +8,7 @@
 
 //语义 semantics================================================================================
 
-//逻辑维度::细节::类型维度
+//逻辑导向::细节::类型维度
 namespace logicwise::detail::typewise
 {
 	template<typename TargetListBatch>
@@ -20,7 +20,7 @@ namespace logicwise::detail::typewise
 
 }
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	template<typename TargetListBatch>

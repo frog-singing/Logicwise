@@ -13,7 +13,7 @@
 #include <concepts> //用于 std::integral，C++20标准
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//排布::逐多元组 arrangement::multipletwise================================================================================

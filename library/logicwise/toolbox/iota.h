@@ -10,7 +10,7 @@
 
 //工具箱::数值序列 toolbox::iota================================================================================
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	template<typename IndexSequence> struct iota_impl;
@@ -40,7 +40,7 @@ namespace logicwise::detail
 }
 
 
-//逻辑维度::工具箱
+//逻辑导向::工具箱
 namespace logicwise::toolbox
 {
 	using detail::iota;

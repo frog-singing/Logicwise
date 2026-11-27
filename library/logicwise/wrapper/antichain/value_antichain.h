@@ -17,7 +17,7 @@
 
 //包装器::反链 wrapper::antichain================================================================================
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	//确保 Range 和 PartialOrder 均为值维度
@@ -82,7 +82,7 @@ namespace logicwise::detail::valuewise
 }
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//值反链工厂

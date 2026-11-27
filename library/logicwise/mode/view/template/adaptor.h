@@ -14,7 +14,7 @@
 #include <ranges> //用于 std::views，C++20标准
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//模式::视图 mode::view================================================================================
@@ -1740,6 +1740,11 @@ namespace logicwise::detail
 
 				while (sorted_count < Size)
 				{
+					if (processed_count >= sorted_count) [[unlikely]]
+					{
+						cycle_detected_in_graph();
+					}
+
 					const auto current_element{ processing_queue[processed_count] };
 					const auto& current_relation_matrix_row{ relation_matrix[current_element] };
 
@@ -1760,11 +1765,6 @@ namespace logicwise::detail
 					}
 
 					++processed_count;
-
-					if (processed_count >= sorted_count) [[unlikely]]
-					{
-						cycle_detected_in_graph();
-					}
 				}
 
 				return ViewData{ sorted_index_array, 0, Size };
@@ -1923,6 +1923,11 @@ namespace logicwise::detail
 
 				while (sorted_count < representative_size)
 				{
+					if (processed_count >= sorted_count) [[unlikely]]
+					{
+						cycle_detected_in_graph();
+					}
+
 					const auto current_representative{ processing_queue[processed_count] };
 					const auto& current_relation_matrix_row{ relation_matrix[current_representative] };
 
@@ -1944,11 +1949,6 @@ namespace logicwise::detail
 					}
 
 					++processed_count;
-
-					if (processed_count >= sorted_count) [[unlikely]]
-					{
-						cycle_detected_in_graph();
-					}
 				}
 
 				auto sorted_index_array{ Data.template make_index_array<Size>() };

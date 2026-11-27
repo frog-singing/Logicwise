@@ -6,7 +6,7 @@
 #include <logicwise/semantics/tag.h>
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//语义 semantics================================================================================

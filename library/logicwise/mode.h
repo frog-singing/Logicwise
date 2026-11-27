@@ -8,7 +8,7 @@
 
 //模式选项 mode option================================================================================
 
-//逻辑维度::量词
+//逻辑导向::量词
 namespace logicwise::quantifier
 {
 	//验证 verify
@@ -32,7 +32,7 @@ namespace logicwise::quantifier
 
 }
 
-//逻辑维度::模式
+//逻辑导向::模式
 namespace logicwise::mode
 {
 	//遍历 traverse

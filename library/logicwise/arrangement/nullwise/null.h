@@ -26,7 +26,7 @@ namespace logicwise::detail
 }
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//排布::空元维度 arrangement::nullwise================================================================================
@@ -114,9 +114,9 @@ namespace logicwise::detail
 			return index_type{};
 		}
 
-		static constexpr bool valid_index(const extent_type&, index_type) noexcept
+		static constexpr bool valid_index(const extent_type& extent, index_type) noexcept
 		{
-			return true;
+			return extent.i() > 0;
 		}
 
 		struct default_index_traverser

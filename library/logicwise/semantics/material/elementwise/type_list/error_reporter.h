@@ -4,11 +4,11 @@
 
 #pragma once
 #include <logicwise/external_detail/exosuit.h>
-#include <logicwise/semantics/material/error_reporter/label.h>
+#include <logicwise/semantics/material/component/error_reporter/label.h>
 #include <cstddef> //用于 std::size_t
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//语义::物料 semantics::material================================================================================

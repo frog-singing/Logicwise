@@ -8,13 +8,13 @@
 #include <cassert> //用于 assert
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//索引 index================================================================================
 
 	template<typename Arrangement>
-	constexpr std::size_t rank(const typename Arrangement::extent_type& extent, const typename Arrangement::index_type& index)
+	constexpr std::size_t rank(typename Arrangement::extent_type const& extent, typename Arrangement::index_type const& index)
 	{
 		if constexpr (requires{ Arrangement::rank(extent, index); })
 		{
@@ -50,7 +50,7 @@ namespace logicwise::detail
 	}
 
 	template<typename Arrangement>
-	constexpr typename Arrangement::index_type unrank(const typename Arrangement::extent_type& extent, std::size_t scalar_index)
+	constexpr typename Arrangement::index_type unrank(typename Arrangement::extent_type const& extent, std::size_t scalar_index)
 	{
 		if constexpr (requires{ Arrangement::unrank(extent, scalar_index); })
 		{

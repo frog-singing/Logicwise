@@ -9,10 +9,11 @@
 #include <ranges> // std::ranges
 
 #include <algorithm> // std::max
+#include <cassert> // assert
 #include <iostream> // std::cout, std::boolalpha, std::endl
 
 
-// If this file compiles successfully, then all logical assertions have passed.
+// If this file compiles and runs without errors, then all logical assertions have passed.
 
 namespace logicwise::test
 {
@@ -213,6 +214,15 @@ int main()
 
 	std::cout << "adventurer party A wins twice in the second battle: "
 		<< adventurer_party_A_wins_twice_in_the_second_battle << std::endl;
+
+	bool all_runtime_passed =
+		adventurer_party_A_clears_dungeon_X &&
+		adventurer_party_A_clears_dungeon_Y &&
+		adventurer_party_A_wins_once_in_the_first_battle &&
+		adventurer_party_A_wins_twice_in_the_second_battle;
+
+	assert(all_runtime_passed);
+	if (!all_runtime_passed) { return 1; }
 
 	std::cout << std::endl << "Hello Logic!" << std::endl;
 }

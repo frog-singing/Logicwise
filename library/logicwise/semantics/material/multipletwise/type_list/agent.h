@@ -23,7 +23,7 @@
 #include <utility> //用于 std::index_sequence, std::make_index_sequence, std::forward
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//语义::物料 semantics::material================================================================================

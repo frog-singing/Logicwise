@@ -17,7 +17,7 @@
 
 //包装器::集合 wrapper::set================================================================================
 
-//逻辑维度::细节::类型维度
+//逻辑导向::细节::类型维度
 namespace logicwise::detail::typewise
 {
 	//确保 Range 和 SameAs 均为类型维度
@@ -82,7 +82,7 @@ namespace logicwise::detail::typewise
 }
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//类型集合工厂

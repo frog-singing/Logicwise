@@ -9,10 +9,11 @@
 #include <array> // std::array
 
 #include <concepts> // std::same_as
+#include <cassert> // assert
 #include <iostream> // std::cout, std::boolalpha, std::endl
 
 
-// If this file compiles successfully, then all logical assertions have passed.
+// If this file compiles and runs without errors, then all logical assertions have passed.
 
 namespace logicwise::test
 {
@@ -30,8 +31,8 @@ namespace logicwise::test
 		size_type size{ size_type::medium };
 	};
 
-	struct apple		: fruit<color_type::red>		{};
-	struct strawberry	: fruit<color_type::red>		{};
+	struct apple		: fruit<color_type::red>	{};
+	struct strawberry	: fruit<color_type::red>	{};
 	struct orange		: fruit<color_type::orange>	{};
 	struct banana		: fruit<color_type::yellow>	{};
 	struct mango		: fruit<color_type::yellow>	{};
@@ -159,7 +160,7 @@ int main()
 		});
 
 	std::cout << "at first, everyone prefers these fruits: " << everyone_prefers_these_fruits << std::endl;
-	
+
 
 	static constexpr auto entity_prefers_fruit = [] <typename Entity>(auto&& variant) {
 			return std::visit([] (auto fruit) {
@@ -225,7 +226,7 @@ int main()
 		.satisfies([] <auto Requirement>(auto&& variant) { return std::visit(Requirement, variant); });
 
 	std::cout << "overall requirements complied: " << overall_requirements_complied << std::endl;
-	
+
 
 	static constexpr auto the_first_fruit_should_be_blueberry = [] (auto fruit) {
 			return std::same_as<decltype(fruit), blueberry>;
@@ -257,6 +258,16 @@ int main()
 		.satisfies([] <auto Requirement>(auto&& variant) { return std::visit(Requirement, variant); });
 
 	std::cout << "orderwise requirements complied: " << orderwise_requirements_complied << std::endl;
+
+	bool all_runtime_passed =
+		everyone_prefers_these_fruits &&
+		not_everyone_prefers_their_distributed_fruit &&
+		everyone_prefers_their_distributed_fruit_and_the_fruit_company_takes_the_rest &&
+		overall_requirements_complied &&
+		orderwise_requirements_complied;
+
+	assert(all_runtime_passed);
+	if (!all_runtime_passed) { return 1; }
 
 	std::cout << std::endl << "Hello Logic!" << std::endl;
 }

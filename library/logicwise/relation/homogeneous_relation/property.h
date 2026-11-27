@@ -9,7 +9,7 @@
 
 //同质关系::性质 homogeneous relation::property================================================================================
 
-//逻辑维度::类型维度
+//逻辑导向::类型维度
 namespace logicwise::typewise
 {
 	using detail::typewise::reflexivity;		//自反性		<all_of, element>
@@ -28,7 +28,7 @@ namespace logicwise::typewise
 
 }
 
-//逻辑维度::值维度
+//逻辑导向::值维度
 namespace logicwise::valuewise
 {
 	using detail::valuewise::reflexivity;		//自反性		<all_of, element>

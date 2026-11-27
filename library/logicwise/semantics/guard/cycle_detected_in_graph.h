@@ -7,7 +7,7 @@
 #include <exception> //用于 std::terminate
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
     //语义::守卫 semantics::guard================================================================================

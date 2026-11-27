@@ -8,14 +8,14 @@
 
 //等价 equivalence================================================================================
 
-//逻辑维度::细节::类型维度
+//逻辑导向::细节::类型维度
 namespace logicwise::detail::typewise
 {
 	using manipond::meta::typewise::same_as;
 
 }
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	using manipond::meta::valuewise::same_as;

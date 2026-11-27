@@ -5,54 +5,87 @@
 #pragma once
 #include <logicwise/external_detail/exosuit.h>
 #include <logicwise/external_detail/list.h>
-#include <logicwise/semantics/material/materializer/default_container_type.h>
-#include <logicwise/semantics/material/error_reporter/multi_wrapper.h>
+#include <logicwise/semantics/material/component/materializer/default_container_type.h>
+#include <logicwise/semantics/material/component/error_reporter/multi_value_list.h>
+#include "multi_wrapper.h"
 #include <concepts> //用于 std::same_as，C++20标准
 #include <utility> //用于 std::index_sequence, std::make_index_sequence
 #include <cstddef> //用于 std::size_t
+#include <variant> //用于 std::monostate
+#include <array> //用于 std::array
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//物料::物化器 material::materializer================================================================================
 
 	template<typename MaterialAgent, auto Data>
-	struct multi_wrapper_materializer
+	struct multi_value_list_materializer
 	{
 		using unary_computation_primitive = typename MaterialAgent::unary_computation_primitive;
-		using error_reporter = multi_wrapper_error_reporter<MaterialAgent>;
+		using error_reporter = multi_value_list_error_reporter<MaterialAgent>;
 
-		struct rangewise
+		struct elementwise
 		{
+			template<
+				template<auto...> typename InnerValueWrapper = value_list,
+				template<typename...> typename OuterTypeWrapper = type_list
+			>
+			[[nodiscard]] static constexpr auto bake()
+			{
+				return [] <std::size_t... I> (std::index_sequence<I...>) {
+					return OuterTypeWrapper<
+						typename MaterialAgent::template apply_at<InnerValueWrapper, Data[I]>...
+					>{};
+				}(std::make_index_sequence<Data.size>{});
+			}
+
+			//只能用于 decltype
+			//for decltype only
+			template<
+				template<auto...> typename InnerValueWrapper = value_list,
+				template<typename...> typename OuterTypeWrapper = type_list
+			>
+			[[nodiscard]] static constexpr auto bake_for_decltype()
+			{
+				return [] <std::size_t... I> (std::index_sequence<I...>) ->
+					OuterTypeWrapper<
+						typename MaterialAgent::template apply_at<InnerValueWrapper, Data[I]>...
+					>
+				{ /*不安全 unsafe*/ }(std::make_index_sequence<Data.size>{});
+			}
+
+			//--------------------------------------------------------------------------------
+
 			template<
 				template<typename...> typename TypeWrapper = type_list,
 				typename Mapping
 			>
 				requires (Data.size == 0) || requires
 			{
-				typename decltype(unary_computation_primitive::rangewise
+				typename decltype(unary_computation_primitive::elementwise
 					::template invoke_at<Mapping, Data[0]>())::type;
 			}
-			[[nodiscard]] static constexpr auto rangewise_forge_into_type(Mapping&&)
+			[[nodiscard]] static constexpr auto forge_into_type(Mapping&&)
 			{
 				return [] <std::size_t... I> (std::index_sequence<I...>) {
 					return TypeWrapper<
-						typename decltype(unary_computation_primitive::rangewise
+						typename decltype(unary_computation_primitive::elementwise
 							::template invoke_at<Mapping, Data[I]>())::type...
 					>{};
 				}(std::make_index_sequence<Data.size>{});
 			}
 
 			template<
-				template<auto View> typename Mapping,
+				template<auto...> typename Mapping,
 				template<typename...> typename TypeWrapper = type_list
 			>
-			[[nodiscard]] static constexpr auto rangewise_forge_into_type()
+			[[nodiscard]] static constexpr auto forge_into_type()
 			{
 				return [] <std::size_t... I> (std::index_sequence<I...>) {
 					return TypeWrapper<
-						Mapping< MaterialAgent::template lookup<Data[I]>() >...
+						typename MaterialAgent::template apply_at<Mapping, Data[I]>...
 					>{};
 				}(std::make_index_sequence<Data.size>{});
 			}
@@ -63,14 +96,14 @@ namespace logicwise::detail
 			>
 				requires (Data.size == 0) || requires
 			{
-				unary_computation_primitive::rangewise
+				unary_computation_primitive::elementwise
 					::template invoke_at<Mapping, Data[0]>();
 			}
-			[[nodiscard]] static constexpr auto rangewise_forge_into_value(Mapping&&)
+			[[nodiscard]] static constexpr auto forge_into_value(Mapping&&)
 			{
 				return [] <std::size_t... I> (std::index_sequence<I...>) {
 					return ValueWrapper<
-						unary_computation_primitive::rangewise
+						unary_computation_primitive::elementwise
 						::template invoke_at<Mapping, Data[I]>()...
 					>{};
 				}(std::make_index_sequence<Data.size>{});
@@ -82,10 +115,10 @@ namespace logicwise::detail
 			>
 				requires (Data.size == 0) || requires(MappingType & mapping)
 			{
-				unary_computation_primitive::rangewise
+				unary_computation_primitive::elementwise
 					::template invoke_at<Data[0]>(mapping);
 			}
-			[[nodiscard]] static constexpr auto rangewise_forge_into_instance(MappingType&& mapping)
+			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&& mapping)
 			{
 				if constexpr (std::same_as<ContainerType, default_container_type>)
 				{
@@ -97,7 +130,7 @@ namespace logicwise::detail
 					{
 						return [&] <std::size_t... I> (std::index_sequence<I...>) {
 							return std::array{
-								unary_computation_primitive::rangewise
+								unary_computation_primitive::elementwise
 								::template invoke_at<Data[I]>(mapping)...
 							};
 						}(std::make_index_sequence<Data.size>{});
@@ -107,7 +140,7 @@ namespace logicwise::detail
 				{
 					return [&] <std::size_t... I> (std::index_sequence<I...>) {
 						return ContainerType{
-							unary_computation_primitive::rangewise
+							unary_computation_primitive::elementwise
 							::template invoke_at<Data[I]>(mapping)...
 						};
 					}(std::make_index_sequence<Data.size>{});
@@ -115,22 +148,23 @@ namespace logicwise::detail
 			}
 
 			template<
-				template<auto... View> typename ViewWrapper,
+				template<auto...> typename InnerValueWrapper,
+				template<typename...> typename OuterTypeWrapper,
 				typename MappingType
 			>
 				requires (Data.size == 0) || requires(MappingType & mapping)
 			{
-				unary_computation_primitive::rangewise
+				unary_computation_primitive::elementwise
 					::template invoke_at<Data[0]>(mapping);
 			}
-			[[nodiscard]] static constexpr auto rangewise_forge_into_instance(MappingType&& mapping)
+			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&& mapping)
 			{
 				return [&] <std::size_t... I> (std::index_sequence<I...>) {
-					return ViewWrapper<
-						MaterialAgent::template lookup<Data[I]>()...
+					return OuterTypeWrapper<
+						typename MaterialAgent::template apply_at<InnerValueWrapper, Data[I]>...
 					>
 					{
-						unary_computation_primitive::rangewise
+						unary_computation_primitive::elementwise
 							::template invoke_at<Data[I]>(mapping)...
 					};
 				}(std::make_index_sequence<Data.size>{});
@@ -142,9 +176,9 @@ namespace logicwise::detail
 				template<typename...> typename TypeWrapper = type_list,
 				typename Mapping
 			>
-			static constexpr auto rangewise_forge_into_type(Mapping&&)
+			static constexpr auto forge_into_type(Mapping&&)
 			{
-				error_reporter::rangewise::template incompatible_to_type_mapping<Mapping>();
+				error_reporter::elementwise::template incompatible_to_type_mapping<Mapping>();
 
 				return TypeWrapper<>{};
 			}
@@ -153,9 +187,9 @@ namespace logicwise::detail
 				template<auto...> typename ValueWrapper = value_list,
 				typename Mapping
 			>
-			static constexpr auto rangewise_forge_into_value(Mapping&&)
+			static constexpr auto forge_into_value(Mapping&&)
 			{
-				error_reporter::rangewise::template incompatible_to_value_mapping<Mapping>();
+				error_reporter::elementwise::template incompatible_to_value_mapping<Mapping>();
 
 				return ValueWrapper<>{};
 			}
@@ -164,25 +198,29 @@ namespace logicwise::detail
 				typename ContainerType = default_container_type,
 				typename MappingType
 			>
-			static constexpr auto rangewise_forge_into_instance(MappingType&&)
+			static constexpr auto forge_into_instance(MappingType&&)
 			{
-				error_reporter::rangewise::template incompatible_to_instance_mapping<MappingType>();
+				error_reporter::elementwise::template incompatible_to_instance_mapping<MappingType>();
 
 				return ContainerType{};
 			}
 
 			template<
-				template<auto... View> typename ViewWrapper,
+				template<auto...> typename InnerValueWrapper,
+				template<typename...> typename OuterTypeWrapper,
 				typename MappingType
 			>
-			static constexpr auto rangewise_forge_into_instance(MappingType&&)
+			static constexpr auto forge_into_instance(MappingType&&)
 			{
-				error_reporter::rangewise::template incompatible_to_instance_mapping<MappingType>();
+				error_reporter::elementwise::template incompatible_to_instance_mapping<MappingType>();
 
-				return ViewWrapper<>{};
+				return OuterTypeWrapper<>{};
 			}
 
 		};
+
+		using rangewise =
+			multi_wrapper_materializer<MaterialAgent, Data>::rangewise;
 
 	};
 

@@ -72,7 +72,7 @@ int main()
 		type_value_pair<int, 42>,
 		type_value_pair<A, A{42}>,
 		type_value_pair<A, nullptr>,
-		std::true_type // { std::integral_constant<bool, true>, true }
+		std::true_type // [ std::integral_constant<bool, true>, true ]
 	>;
 	// try to add more type-value pairs
 

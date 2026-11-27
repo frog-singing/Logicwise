@@ -11,8 +11,21 @@ on:
 
 jobs:
   specialize:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 经典版
+          - os: ubuntu-24.04
+            cxx_compiler: clang++-19
+            display_name: "Linux / Clang 19"
+          # 最新版
+          - os: ubuntu-latest
+            cxx_compiler: clang++
+            display_name: "Linux / Clang Latest"
+
     uses: ./.github/workflows/_compiler_template.yml
     with:
-      os: ubuntu-latest
-      cxx_compiler: clang++-19
-      display_name: "Linux / Clang 19"
+      os: ${{ matrix.os }}
+      cxx_compiler: ${{ matrix.cxx_compiler }}
+      display_name: ${{ matrix.display_name }}

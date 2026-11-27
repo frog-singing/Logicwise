@@ -7,7 +7,7 @@
 
 //同质关系::等价 homogeneous relation::equivalence================================================================================
 
-//逻辑维度::细节::类型维度
+//逻辑导向::细节::类型维度
 namespace logicwise::detail::typewise
 {
 	//等价关系诱导
@@ -23,7 +23,7 @@ namespace logicwise::detail::typewise
 
 }
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	//等价关系诱导

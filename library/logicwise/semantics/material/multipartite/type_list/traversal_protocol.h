@@ -4,12 +4,12 @@
 
 #pragma once
 #include <logicwise/mode/traversal/template/executor.h>
-#include <logicwise/semantics/material/error_reporter/multi_type_list.h>
-#include <logicwise/semantics/material/extended_core/multi_type_list/traversal.h>
+#include <logicwise/semantics/material/component/error_reporter/multi_type_list.h>
+#include <logicwise/semantics/material/component/extended_core/multi_type_list/traversal.h>
 #include "agent.h"
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//语义::物料 semantics::material================================================================================

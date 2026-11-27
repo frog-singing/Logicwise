@@ -30,7 +30,7 @@ namespace logicwise::detail
 }
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//索引 index================================================================================
@@ -85,7 +85,7 @@ namespace logicwise::detail
 		std::array<std::size_t, dimension> component{}; //分量
 		std::array<bool, dimension> should_pad{}; // true 表示填充
 
-		[[nodiscard]] bool operator==(const IndexPadding&) const = default;
+		[[nodiscard]] auto operator<=>(const IndexPadding&) const = default;
 		[[nodiscard]] constexpr std::size_t operator[](std::size_t i) const noexcept { return component[i]; }
 	};
 
@@ -94,7 +94,7 @@ namespace logicwise::detail
 		IndexPadding<Dimension> // index_type
 	>{ static constexpr std::size_t dimension{ Dimension }; };
 
-	//规模结构体
+	//规模
 	using Extent0D = Extent<0>;
 	using Extent1D = Extent<1>;
 	using Extent2D = Extent<2>;
@@ -141,6 +141,12 @@ namespace logicwise::detail
 		*/
 
 	};
+
+	template<std::convertible_to<std::size_t>... ComponentType>
+	Extent(ComponentType...) -> Extent<sizeof...(ComponentType)>;
+
+	template<std::size_t Dimension>
+	Extent(std::array<std::size_t, Dimension>) -> Extent<Dimension>;
 
 	//视图数据
 	template<typename IndexType, std::size_t MaxSize>

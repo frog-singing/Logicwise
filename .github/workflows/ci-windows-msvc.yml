@@ -8,12 +8,24 @@ on:
     branches: [ "main" ]
     paths: [ 'library/**', 'test/**', 'CMakeLists.txt' ]
   workflow_dispatch:
-
+  
 jobs:
   specialize:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 经典版
+          - os: windows-2022
+            cxx_compiler: cl
+            display_name: "Windows / MSVC v143"
+          # 最新版
+          - os: windows-latest
+            cxx_compiler: cl
+            display_name: "Windows / MSVC Latest"
+
     uses: ./.github/workflows/_compiler_template.yml
     with:
-      os: windows-latest
-      cxx_compiler: cl
-      display_name: "Windows / MSVC"
-  
+      os: ${{ matrix.os }}
+      cxx_compiler: ${{ matrix.cxx_compiler }}
+      display_name: ${{ matrix.display_name }}

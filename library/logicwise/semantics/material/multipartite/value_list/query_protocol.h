@@ -4,13 +4,13 @@
 
 #pragma once
 #include <logicwise/mode/query/template/executor.h>
-#include <logicwise/semantics/material/default_content/multi_value_list.h>
-#include <logicwise/semantics/material/error_reporter/multi_value_list.h>
-#include <logicwise/semantics/material/extended_core/multi_value_list/query.h>
+#include <logicwise/semantics/material/component/default_content/multi_value_list.h>
+#include <logicwise/semantics/material/component/error_reporter/multi_value_list.h>
+#include <logicwise/semantics/material/component/extended_core/multi_value_list/query.h>
 #include "agent.h"
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//语义::物料 semantics::material================================================================================

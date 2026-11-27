@@ -4,14 +4,14 @@
 
 #pragma once
 #include <logicwise/mode/view/template/adaptor.h>
-#include <logicwise/semantics/material/error_reporter/multi_value_list.h>
-#include <logicwise/semantics/material/extended_core/multi_value_list/view.h>
-#include <logicwise/semantics/material/materializer/multi_value_list.h>
+#include <logicwise/semantics/material/component/error_reporter/multi_value_list.h>
+#include <logicwise/semantics/material/component/extended_core/multi_value_list/view.h>
+#include <logicwise/semantics/material/component/materializer/multi_value_list.h>
 #include "agent.h"
 #include <cstddef> //用于 std::size_t
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//语义::物料 semantics::material================================================================================

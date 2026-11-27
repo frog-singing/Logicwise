@@ -8,7 +8,7 @@
 
 //同质关系::等价 homogeneous relation::equivalence================================================================================
 
-//逻辑维度::细节::类型维度
+//逻辑导向::细节::类型维度
 namespace logicwise::detail::typewise
 {
 	//默认的等价关系
@@ -24,7 +24,7 @@ namespace logicwise::detail::typewise
 
 }
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	//默认的等价关系
@@ -41,7 +41,7 @@ namespace logicwise::detail::valuewise
 }
 
 
-//逻辑维度::类型维度
+//逻辑导向::类型维度
 namespace logicwise::typewise
 {
 	using detail::typewise::same_as;
@@ -62,7 +62,7 @@ namespace logicwise::typewise
 
 }
 
-//逻辑维度::值维度
+//逻辑导向::值维度
 namespace logicwise::valuewise
 {
 	using detail::valuewise::same_as;

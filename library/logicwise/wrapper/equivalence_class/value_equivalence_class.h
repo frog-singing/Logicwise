@@ -17,7 +17,7 @@
 
 //包装器::等价类 wrapper::equivalence class================================================================================
 
-//逻辑维度::细节::值维度
+//逻辑导向::细节::值维度
 namespace logicwise::detail::valuewise
 {
 	//确保 Range 和 EqualTo 均为值维度
@@ -82,7 +82,7 @@ namespace logicwise::detail::valuewise
 }
 
 
-//逻辑维度::细节
+//逻辑导向::细节
 namespace logicwise::detail
 {
 	//值等价类工厂
