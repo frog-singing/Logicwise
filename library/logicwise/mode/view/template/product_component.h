@@ -224,9 +224,10 @@ namespace logicwise::detail
 
 			//--------------------------------------------------------------------------------
 
-			//部分弱序关系(Partial Weak Order)要求，当元素满足自反性(Reflexivity)时，
-			//需要同时满足传递性(Transitivity)和连通性(Connectedness)。
-			//sort_with_partial_weak_order 会把反自反(irreflexive)的元素按原顺序放在最后。
+			//部分弱序关系(Partial Weak Order)会根据元素是否满足自反性(Reflexivity)，
+			//把原始序列分为两个序列：自反序列(Reflexive Sequence)和反自反序列(Irreflexive Sequence)。
+			//自反序列中的元素除了满足自反性外，还需要满足传递性(Transitivity)和连通性(Connectedness)。
+			//自反序列中的元素会被排序，然后会按照原始顺序把反自反序列的元素放在最后。
 			template<typename PartialWeakOrder>
 				requires constraint::elementwise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto sort_with_partial_weak_order(PartialWeakOrder&&)
@@ -236,7 +237,7 @@ namespace logicwise::detail
 				> >{};
 			}
 
-			//unique_first_with_partial_weak_order 会忽略反自反(irreflexive)的元素。
+			//反自反(irreflexive)的元素不参与去重，并保留其在原始序列中的相对位置。
 			template<typename PartialWeakOrder>
 				requires constraint::elementwise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto unique_first_with_partial_weak_order(PartialWeakOrder&&)
@@ -246,7 +247,7 @@ namespace logicwise::detail
 				> >{};
 			}
 
-			//unique_last_with_partial_weak_order 会忽略反自反(irreflexive)的元素。
+			//反自反(irreflexive)的元素不参与去重，并保留其在原始序列中的相对位置。
 			template<typename PartialWeakOrder>
 				requires constraint::elementwise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto unique_last_with_partial_weak_order(PartialWeakOrder&&)
@@ -270,10 +271,11 @@ namespace logicwise::detail
 
 			//--------------------------------------------------------------------------------
 
-			//部分偏序关系(Partial Partial Order)要求，当元素满足自反性(Reflexivity)时，
-			//需要同时满足反对称性(Antisymmetry)和传递性(Transitivity)。
-			//sort_topologically_with_partial_partial_order 会把反自反(irreflexive)的元素按原顺序放在最后。
-			//实际上这里的关系，只需要当元素满足自反性时，满足反对称性即可，不需要满足传递性；
+			//部分偏序关系(Partial Partial Order)会根据元素是否满足自反性(Reflexivity)，
+			//把原始序列分为两个序列：自反序列(Reflexive Sequence)和反自反序列(Irreflexive Sequence)。
+			//自反序列中的元素除了满足自反性外，还需要满足反对称性(Antisymmetry)和传递性(Transitivity)。
+			//自反序列中的元素会被排序，然后会按照原始顺序把反自反序列的元素放在最后。
+			//实际上这里的关系，只需要自反序列中的元素满足反对称性即可，不需要满足传递性，如哈斯图(Hasse Diagram)；
 			//但是这种关系在学术和工程上的定义都不够直观，故而采用更严格的部分偏序关系来约束。
 			template<typename PartialPartialOrder>
 				requires constraint::elementwise::template valid_homogeneous_relation<PartialPartialOrder>
@@ -648,9 +650,10 @@ namespace logicwise::detail
 
 			//--------------------------------------------------------------------------------
 
-			//部分弱序关系(Partial Weak Order)要求，当元素满足自反性(Reflexivity)时，
-			//需要同时满足传递性(Transitivity)和连通性(Connectedness)。
-			//sort_with_partial_weak_order 会把反自反(irreflexive)的元素按原顺序放在最后。
+			//部分弱序关系(Partial Weak Order)会根据元素是否满足自反性(Reflexivity)，
+			//把原始序列分为两个序列：自反序列(Reflexive Sequence)和反自反序列(Irreflexive Sequence)。
+			//自反序列中的元素除了满足自反性外，还需要满足传递性(Transitivity)和连通性(Connectedness)。
+			//自反序列中的元素会被排序，然后会按照原始顺序把反自反序列的元素放在最后。
 			template<typename PartialWeakOrder>
 				requires constraint::rangewise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto rangewise_sort_with_partial_weak_order(PartialWeakOrder&&)
@@ -660,7 +663,7 @@ namespace logicwise::detail
 				> >{};
 			}
 
-			//unique_first_with_partial_weak_order 会忽略反自反(irreflexive)的元素。
+			//反自反(irreflexive)的元素不参与去重，并保留其在原始序列中的相对位置。
 			template<typename PartialWeakOrder>
 				requires constraint::rangewise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto rangewise_unique_first_with_partial_weak_order(PartialWeakOrder&&)
@@ -670,7 +673,7 @@ namespace logicwise::detail
 				> >{};
 			}
 
-			//unique_last_with_partial_weak_order 会忽略反自反(irreflexive)的元素。
+			//反自反(irreflexive)的元素不参与去重，并保留其在原始序列中的相对位置。
 			template<typename PartialWeakOrder>
 				requires constraint::rangewise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto rangewise_unique_last_with_partial_weak_order(PartialWeakOrder&&)
@@ -694,10 +697,11 @@ namespace logicwise::detail
 
 			//--------------------------------------------------------------------------------
 
-			//部分偏序关系(Partial Partial Order)要求，当元素满足自反性(Reflexivity)时，
-			//需要同时满足反对称性(Antisymmetry)和传递性(Transitivity)。
-			//sort_topologically_with_partial_partial_order 会把反自反(irreflexive)的元素按原顺序放在最后。
-			//实际上这里的关系，只需要当元素满足自反性时，满足反对称性即可，不需要满足传递性；
+			//部分偏序关系(Partial Partial Order)会根据元素是否满足自反性(Reflexivity)，
+			//把原始序列分为两个序列：自反序列(Reflexive Sequence)和反自反序列(Irreflexive Sequence)。
+			//自反序列中的元素除了满足自反性外，还需要满足反对称性(Antisymmetry)和传递性(Transitivity)。
+			//自反序列中的元素会被排序，然后会按照原始顺序把反自反序列的元素放在最后。
+			//实际上这里的关系，只需要自反序列中的元素满足反对称性即可，不需要满足传递性，如哈斯图(Hasse Diagram)；
 			//但是这种关系在学术和工程上的定义都不够直观，故而采用更严格的部分偏序关系来约束。
 			template<typename PartialPartialOrder>
 				requires constraint::rangewise::template valid_homogeneous_relation<PartialPartialOrder>

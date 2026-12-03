@@ -80,7 +80,7 @@ namespace logicwise::detail
         template<typename WrapperInstance>
         static constexpr auto in()
         {
-            static_assert(dependent_false_v<WrapperInstance>,
+            static_assert(typewise::error_context<WrapperInstance>,
                 "[logicwise] Error: Incompatible wrapper instance!\n"
                 "Expected: pure type list or pure value list.");
 
@@ -90,7 +90,7 @@ namespace logicwise::detail
         template<typename ContainerType>
         static constexpr auto in(ContainerType&&)
         {
-            static_assert(dependent_false_v<ContainerType>,
+            static_assert(typewise::error_context<ContainerType>,
                 "[logicwise] Error: Incompatible container!\n"
                 "Expected: vector-like container.");
 
@@ -229,7 +229,7 @@ namespace logicwise::detail
             template<typename PredicateType>
             static constexpr std::size_t count(PredicateType&&)
             {
-                static_assert(dependent_false_v<PredicateType>,
+                static_assert(typewise::error_context<PredicateType>,
                     "[logicwise] Error: Incompatible predicate signature!\n"
                     "Expected: [] (auto&& instance) -> bool { ... }");
 
@@ -239,7 +239,7 @@ namespace logicwise::detail
             template<typename PredicateType>
             static constexpr std::optional<index_type> find_first_index(PredicateType&&)
             {
-                static_assert(dependent_false_v<PredicateType>,
+                static_assert(typewise::error_context<PredicateType>,
                     "[logicwise] Error: Incompatible predicate signature!\n"
                     "Expected: [] (auto&& instance) -> bool { ... }");
 
@@ -249,7 +249,7 @@ namespace logicwise::detail
             template<typename PredicateType>
             static constexpr std::optional<index_type> find_last_index(PredicateType&&)
             {
-                static_assert(dependent_false_v<PredicateType>,
+                static_assert(typewise::error_context<PredicateType>,
                     "[logicwise] Error: Incompatible predicate signature!\n"
                     "Expected: [] (auto&& instance) -> bool { ... }");
 
@@ -259,7 +259,7 @@ namespace logicwise::detail
             template<typename PredicateType>
             static constexpr auto find_first(PredicateType&&)
             {
-                static_assert(dependent_false_v<PredicateType>,
+                static_assert(typewise::error_context<PredicateType>,
                     "[logicwise] Error: Incompatible predicate signature!\n"
                     "Expected: [] (auto&& instance) -> bool { ... }");
 
@@ -269,7 +269,7 @@ namespace logicwise::detail
             template<typename PredicateType>
             static constexpr auto find_last(PredicateType&&)
             {
-                static_assert(dependent_false_v<PredicateType>,
+                static_assert(typewise::error_context<PredicateType>,
                     "[logicwise] Error: Incompatible predicate signature!\n"
                     "Expected: [] (auto&& instance) -> bool { ... }");
 

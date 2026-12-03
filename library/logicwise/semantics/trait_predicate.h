@@ -23,7 +23,7 @@ namespace logicwise::detail
 
 		else
 		{
-			static_assert(dependent_false_v<TraitCertificate>,
+			static_assert(typewise::error_context<TraitCertificate>,
 				"[logicwise] Error: Unsupported trait predicate!\n"
 				"Certificate must provide '::value' or be convertible to bool via construction.");
 

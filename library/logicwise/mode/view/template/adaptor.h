@@ -7,7 +7,6 @@
 #include <logicwise/external_detail/cxx_standard.h>
 
 #include <logicwise/index/type.h>
-#include <logicwise/semantics/guard/cycle_detected_in_graph.h>
 #include <utility> //用于 std::index_sequence, std::make_index_sequence
 #include <cstddef> //用于 std::size_t
 #include <array> //用于 std::array
@@ -1198,10 +1197,10 @@ namespace logicwise::detail
 			struct position_data_sorter
 			{
 				template<auto PositionData> requires (PositionData.size == 0)
-				static constexpr auto merge_sort() { return ViewData<std::size_t, 0>{ {}, 0, 0 }; }
+				static constexpr auto merge_sort() { return PositionData.template make_view_data<0>({}, 0, 0); }
 
 				template<auto PositionData> requires (PositionData.size == 1)
-				static constexpr auto merge_sort() { return ViewData<std::size_t, 1>{ { PositionData[0] }, 0, 1 }; }
+				static constexpr auto merge_sort() { return PositionData.template make_view_data<1>({ PositionData[0] }, 0, 1); }
 
 				template<auto PositionData> requires (PositionData.size == 2)
 				static constexpr auto merge_sort()
@@ -1209,11 +1208,11 @@ namespace logicwise::detail
 					if constexpr (PartialWeakOrderSolver
 						::template solve<Data[PositionData[0]], Data[PositionData[1]]>())
 					{
-						return ViewData<std::size_t, 2>{ { PositionData[0], PositionData[1] }, 0, 2 };
+						return PositionData.template make_view_data<2>({ PositionData[0], PositionData[1] }, 0, 2);
 					}
 					else
 					{
-						return ViewData<std::size_t, 2>{ { PositionData[1], PositionData[0] }, 0, 2 };
+						return PositionData.template make_view_data<2>({ PositionData[1], PositionData[0] }, 0, 2);
 					}
 				}
 
@@ -1345,12 +1344,7 @@ namespace logicwise::detail
 
 				if constexpr (ReflexiveSize == 0) { return Data; }
 
-				std::array<bool, Size> should_collect_map{};
-
-				for (std::size_t i{ 0 }; i < Size; ++i)
-				{
-					should_collect_map[i] = false;
-				}
+				std::array<bool, Size> should_collect_map{}; //初始化为全 false
 
 #if defined(__cpp_expansion_statements) && LOGICWISE_CXX_STANDARD >= LOGICWISE_CXX_26
 				//C++26
@@ -1438,21 +1432,21 @@ namespace logicwise::detail
 			struct position_data_sorter
 			{
 				template<auto PositionData> requires (PositionData.size == 0)
-				static constexpr auto merge_sort() { return ViewData<std::size_t, 0>{ {}, 0, 0 }; }
+				static constexpr auto merge_sort() { return PositionData.template make_view_data<0>({}, 0, 0); }
 
 				template<auto PositionData> requires (PositionData.size == 1)
-				static constexpr auto merge_sort() { return ViewData<std::size_t, 1>{ { PositionData[0] }, 0, 1 }; }
+				static constexpr auto merge_sort() { return PositionData.template make_view_data<1>({ PositionData[0] }, 0, 1); }
 
 				template<auto PositionData> requires (PositionData.size == 2)
 				static constexpr auto merge_sort()
 				{
 					if constexpr (PartialWeakOrderSolver::template solve<Data[PositionData[0]], Data[PositionData[1]]>())
 					{
-						return ViewData<std::size_t, 2>{ { PositionData[0], PositionData[1] }, 0, 2 };
+						return PositionData.template make_view_data<2>({ PositionData[0], PositionData[1] }, 0, 2);
 					}
 					else
 					{
-						return ViewData<std::size_t, 2>{ { PositionData[1], PositionData[0] }, 0, 2 };
+						return PositionData.template make_view_data<2>({ PositionData[1], PositionData[0] }, 0, 2);
 					}
 				}
 
@@ -1584,12 +1578,7 @@ namespace logicwise::detail
 
 				if constexpr (ReflexiveSize == 0) { return Data; }
 
-				std::array<bool, Size> should_collect_map{};
-
-				for (std::size_t i{ 0 }; i < Size; ++i)
-				{
-					should_collect_map[i] = false;
-				}
+				std::array<bool, Size> should_collect_map{}; //初始化为全 false
 
 #if defined(__cpp_expansion_statements) && LOGICWISE_CXX_STANDARD >= LOGICWISE_CXX_26
 				//C++26
@@ -1742,7 +1731,7 @@ namespace logicwise::detail
 				{
 					if (processed_count >= sorted_count) [[unlikely]]
 					{
-						cycle_detected_in_graph();
+						return Data.template make_view_data<Size>({}, 1, 0); //检测到环，用 offset == 1 表示
 					}
 
 					const auto current_element{ processing_queue[processed_count] };
@@ -1773,7 +1762,12 @@ namespace logicwise::detail
 			template<auto Data>
 			static constexpr auto adapt()
 			{
-				return kahn_topological_sort<Data>();
+				constexpr auto SortedData{ kahn_topological_sort<Data>() };
+
+				static_assert(SortedData.offset != 1, // offset == 1 表示检测到环
+					"[logicwise] Cycle detected in the graph during 'sort_topologically'.");
+
+				return SortedData;
 			}
 		};
 
@@ -1925,7 +1919,7 @@ namespace logicwise::detail
 				{
 					if (processed_count >= sorted_count) [[unlikely]]
 					{
-						cycle_detected_in_graph();
+						return Data.template make_view_data<Size>({}, 1, 0); //检测到环，用 offset == 1 表示
 					}
 
 					const auto current_representative{ processing_queue[processed_count] };
@@ -2041,6 +2035,9 @@ namespace logicwise::detail
 #endif
 
 				constexpr auto SortedReflexiveData{ kahn_topological_sort<ReflexiveData>() };
+
+				static_assert(SortedReflexiveData.offset != 1, // offset == 1 表示检测到环
+					"[logicwise] Cycle detected in the graph during 'sort_topologically_with_partial_partial_order'.");
 
 				for (std::size_t i{ 0 }; i < ReflexiveSize; ++i)
 				{

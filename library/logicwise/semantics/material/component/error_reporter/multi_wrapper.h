@@ -21,7 +21,7 @@ namespace logicwise::detail
 		template<typename InitialAccumulatorOrCombinator>
 		static constexpr void unable_to_initiate_fold()
 		{
-			static_assert(dependent_false_v<InitialAccumulatorOrCombinator>,
+			static_assert(typewise::error_context<InitialAccumulatorOrCombinator>,
 				"[logicwise] Error: Unable to initiate fold!\n"
 				"Check initial accumulator and combinator.");
 		}
@@ -33,7 +33,7 @@ namespace logicwise::detail
 			template<typename Predicate, typename ContextArity = ContextArity>
 			static constexpr void incompatible_non_capturing_predicate(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, Predicate>,
+				static_assert(typewise::error_context<ContextArity, Predicate>,
 					"[logicwise] Error: Incompatible predicate signature!\n"
 					"Expected non-capturing lambda: [] <auto View>() -> bool { ... }");
 			}
@@ -41,7 +41,7 @@ namespace logicwise::detail
 			template<typename PredicateType, typename ContextArity = ContextArity>
 			static constexpr void incompatible_predicate(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, PredicateType>,
+				static_assert(typewise::error_context<ContextArity, PredicateType>,
 					"[logicwise] Error: Incompatible predicate signature!\n"
 					"Expected: [] <auto View>() -> bool { ... }");
 			}
@@ -49,7 +49,7 @@ namespace logicwise::detail
 			template<typename VerifierType, typename ContextArity = ContextArity>
 			static constexpr void incompatible_verifier(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, VerifierType>,
+				static_assert(typewise::error_context<ContextArity, VerifierType>,
 					"[logicwise] Error: Incompatible verifier signature!\n"
 					"Expected: [] <auto View>() -> bool { ... }");
 			}
@@ -59,7 +59,7 @@ namespace logicwise::detail
 			template<typename OperationType, typename ContextArity = ContextArity>
 			static constexpr void incompatible_operation(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, OperationType>,
+				static_assert(typewise::error_context<ContextArity, OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [&] <auto View>() { ... }");
 			}
@@ -67,7 +67,7 @@ namespace logicwise::detail
 			template<typename OperationType, typename ContextArity = ContextArity>
 			static constexpr void incompatible_predicate_operation(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, OperationType>,
+				static_assert(typewise::error_context<ContextArity, OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [&] <auto View>() -> bool { ... }");
 			}
@@ -77,7 +77,7 @@ namespace logicwise::detail
 			template<typename Mapping, typename ContextArity = ContextArity>
 			static constexpr void incompatible_to_type_mapping(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, Mapping>,
+				static_assert(typewise::error_context<ContextArity, Mapping>,
 					"[logicwise] Error: Incompatible mapping signature!\n"
 					"Expected non-capturing lambda: [] <auto View>()\n"
 					"{ ... return std::type_identity<TargetType>{}; }");
@@ -86,7 +86,7 @@ namespace logicwise::detail
 			template<typename Mapping, typename ContextArity = ContextArity>
 			static constexpr void incompatible_to_value_mapping(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, Mapping>,
+				static_assert(typewise::error_context<ContextArity, Mapping>,
 					"[logicwise] Error: Incompatible mapping signature!\n"
 					"Expected non-capturing lambda: [] <auto View>()\n"
 					"{ ... return TargetValue; }");
@@ -95,7 +95,7 @@ namespace logicwise::detail
 			template<typename MappingType, typename ContextArity = ContextArity>
 			static constexpr void incompatible_to_instance_mapping(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, MappingType>,
+				static_assert(typewise::error_context<ContextArity, MappingType>,
 					"[logicwise] Error: Incompatible mapping signature!\n"
 					"Expected: [] <auto View>()\n"
 					"{ ... return target_instance; }");
@@ -108,7 +108,7 @@ namespace logicwise::detail
 			{
 				unable_to_initiate_fold<Combinator>();
 
-				static_assert(dependent_false_v<ContextArity, Combinator>,
+				static_assert(typewise::error_context<ContextArity, Combinator>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
 					"Expected non-capturing lambda: [] <typename Accumulator, auto View>()\n"
 					"{ ... return std::type_identity<NextAccumulator>{}; }");
@@ -119,7 +119,7 @@ namespace logicwise::detail
 			{
 				unable_to_initiate_fold<Combinator>();
 
-				static_assert(dependent_false_v<ContextArity, Combinator>,
+				static_assert(typewise::error_context<ContextArity, Combinator>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
 					"Expected non-capturing lambda: [] <auto Accumulator, auto View>()\n"
 					"{ ... return NextAccumulator; }");
@@ -130,7 +130,7 @@ namespace logicwise::detail
 			{
 				unable_to_initiate_fold<CombinatorType>();
 
-				static_assert(dependent_false_v<ContextArity, CombinatorType>,
+				static_assert(typewise::error_context<ContextArity, CombinatorType>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
 					"Expected: [] <auto View>(auto&& accumulator)\n"
 					"{ ... return next_accumulator; }");
@@ -141,7 +141,7 @@ namespace logicwise::detail
 			template<typename AcyclicRelation, typename ContextArity = ContextArity>
 			static constexpr void incompatible_non_capturing_acyclic_relation(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, AcyclicRelation>,
+				static_assert(typewise::error_context<ContextArity, AcyclicRelation>,
 					"[logicwise] Error: Incompatible acyclic relation signature!\n"
 					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
 			}
@@ -149,7 +149,7 @@ namespace logicwise::detail
 			template<typename EquivalenceRelation, typename ContextArity = ContextArity>
 			static constexpr void incompatible_non_capturing_equivalence_relation(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, EquivalenceRelation>,
+				static_assert(typewise::error_context<ContextArity, EquivalenceRelation>,
 					"[logicwise] Error: Incompatible equivalence relation signature!\n"
 					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
 			}
@@ -157,7 +157,7 @@ namespace logicwise::detail
 			template<typename StrictWeakOrder, typename ContextArity = ContextArity>
 			static constexpr void incompatible_non_capturing_strict_weak_order(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, StrictWeakOrder>,
+				static_assert(typewise::error_context<ContextArity, StrictWeakOrder>,
 					"[logicwise] Error: Incompatible strict weak order signature!\n"
 					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
 			}
@@ -165,7 +165,7 @@ namespace logicwise::detail
 			template<typename PartialWeakOrder, typename ContextArity = ContextArity>
 			static constexpr void incompatible_non_capturing_partial_weak_order(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, PartialWeakOrder>,
+				static_assert(typewise::error_context<ContextArity, PartialWeakOrder>,
 					"[logicwise] Error: Incompatible partial weak order signature!\n"
 					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
 			}
@@ -173,7 +173,7 @@ namespace logicwise::detail
 			template<typename StrictPartialOrder, typename ContextArity = ContextArity>
 			static constexpr void incompatible_non_capturing_strict_partial_order(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, StrictPartialOrder>,
+				static_assert(typewise::error_context<ContextArity, StrictPartialOrder>,
 					"[logicwise] Error: Incompatible strict partial order signature!\n"
 					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
 			}
@@ -181,7 +181,7 @@ namespace logicwise::detail
 			template<typename PartialPartialOrder, typename ContextArity = ContextArity>
 			static constexpr void incompatible_non_capturing_partial_partial_order(ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextArity, PartialPartialOrder>,
+				static_assert(typewise::error_context<ContextArity, PartialPartialOrder>,
 					"[logicwise] Error: Incompatible partial partial order signature!\n"
 					"Expected non-capturing lambda: [] <auto LeftView, auto RightView>() -> bool { ... }");
 			}
@@ -199,7 +199,7 @@ namespace logicwise::detail
 			>
 			static constexpr void incompatible_non_capturing_predicate(ContextIndexType = {}, ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextIndexType, ContextArity, Predicate>,
+				static_assert(typewise::error_context<ContextIndexType, ContextArity, Predicate>,
 					"[logicwise] Error: Incompatible predicate signature!\n"
 					"Expected non-capturing lambda: [] <auto Index, auto View>() -> bool { ... }");
 			}
@@ -213,7 +213,7 @@ namespace logicwise::detail
 			>
 			static constexpr void incompatible_operation(ContextIndexType = {}, ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextIndexType, ContextArity, OperationType>,
+				static_assert(typewise::error_context<ContextIndexType, ContextArity, OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [&] <auto Index, auto View>() { ... }");
 			}
@@ -225,7 +225,7 @@ namespace logicwise::detail
 			>
 			static constexpr void incompatible_predicate_operation(ContextIndexType = {}, ContextArity = {})
 			{
-				static_assert(dependent_false_v<ContextIndexType, ContextArity, OperationType>,
+				static_assert(typewise::error_context<ContextIndexType, ContextArity, OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [&] <auto Index, auto View>() -> bool { ... }");
 			}
@@ -241,7 +241,7 @@ namespace logicwise::detail
 			{
 				unable_to_initiate_fold<Combinator>();
 
-				static_assert(dependent_false_v<ContextIndexType, ContextArity, Combinator>,
+				static_assert(typewise::error_context<ContextIndexType, ContextArity, Combinator>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
 					"Expected non-capturing lambda: [] <auto Index, typename Accumulator, auto View>()\n"
 					"{ ... return std::type_identity<NextAccumulator>{}; }");
@@ -256,7 +256,7 @@ namespace logicwise::detail
 			{
 				unable_to_initiate_fold<Combinator>();
 
-				static_assert(dependent_false_v<ContextIndexType, ContextArity, Combinator>,
+				static_assert(typewise::error_context<ContextIndexType, ContextArity, Combinator>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
 					"Expected non-capturing lambda: [] <auto Index, auto Accumulator, auto View>()\n"
 					"{ ... return NextAccumulator; }");
@@ -271,7 +271,7 @@ namespace logicwise::detail
 			{
 				unable_to_initiate_fold<CombinatorType>();
 
-				static_assert(dependent_false_v<ContextIndexType, ContextArity, CombinatorType>,
+				static_assert(typewise::error_context<ContextIndexType, ContextArity, CombinatorType>,
 					"[logicwise] Error: Incompatible combinator signature!\n"
 					"Expected: [] <auto Index, auto View>(auto&& accumulator)\n"
 					"{ ... return next_accumulator; }");

@@ -39,7 +39,7 @@ namespace logicwise::detail
 
 		else
 		{
-			static_assert(dependent_false_v<RawType>,
+			static_assert(typewise::error_context<RawType>,
 				"[logicwise] Requires static size for container.");
 
 			return 0;

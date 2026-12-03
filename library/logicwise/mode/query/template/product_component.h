@@ -42,7 +42,7 @@ namespace logicwise::detail
 			template<std::size_t ScalarIndex>
 			static constexpr auto at()
 			{
-				static_assert(valuewise_dependent_false_v<ScalarIndex>, "[logicwise] Scalar index out of range.");
+				static_assert(valuewise::error_context<ScalarIndex>, "[logicwise] Scalar index out of range.");
 
 				return null_object;
 			}
@@ -50,8 +50,6 @@ namespace logicwise::detail
 			//--------------------------------------------------------------------------------
 
 			[[nodiscard]] static constexpr std::size_t count(auto&&) noexcept { return 0; }
-			[[nodiscard]] static constexpr std::optional<index_type> find_first_index(auto&&) noexcept { return {}; }
-			[[nodiscard]] static constexpr std::optional<index_type> find_last_index(auto&&) noexcept { return {}; }
 			[[nodiscard]] static constexpr auto find_first(auto&&) noexcept { return null_object; }
 			[[nodiscard]] static constexpr auto find_last(auto&&) noexcept { return null_object; }
 
@@ -62,7 +60,7 @@ namespace logicwise::detail
 			template<std::size_t ScalarIndex>
 			static constexpr index_type index_at()
 			{
-				static_assert(valuewise_dependent_false_v<ScalarIndex>, "[logicwise] Scalar index out of range.");
+				static_assert(valuewise::error_context<ScalarIndex>, "[logicwise] Scalar index out of range.");
 
 				return {};
 			}
@@ -72,10 +70,15 @@ namespace logicwise::detail
 			template<index_type Index>
 			static constexpr auto try_lookup()
 			{
-				static_assert(valuewise_dependent_false_v<Index>, "[logicwise] Index out of bounds.");
+				static_assert(valuewise::error_context<Index>, "[logicwise] Index out of bounds.");
 
 				return null_object;
 			}
+
+			//--------------------------------------------------------------------------------
+			
+			[[nodiscard]] static constexpr std::optional<index_type> find_first_index(auto&&) noexcept { return {}; }
+			[[nodiscard]] static constexpr std::optional<index_type> find_last_index(auto&&) noexcept { return {}; }
 
 			//================================================================================
 
@@ -93,14 +96,17 @@ namespace logicwise::detail
 		struct rangewise
 		{
 			[[nodiscard]] static constexpr std::size_t rangewise_count(auto&&) noexcept { return 0; }
-			[[nodiscard]] static constexpr std::optional<index_type> rangewise_find_first_index(auto&&) noexcept { return {}; }
-			[[nodiscard]] static constexpr std::optional<index_type> rangewise_find_last_index(auto&&) noexcept { return {}; }
 			[[nodiscard]] static constexpr auto rangewise_find_first(auto&&) noexcept { return null_object; }
 			[[nodiscard]] static constexpr auto rangewise_find_last(auto&&) noexcept { return null_object; }
 
 		};
 
-		struct rangewise_with_index {};
+		struct rangewise_with_index
+		{
+			[[nodiscard]] static constexpr std::optional<index_type> rangewise_find_first_index(auto&&) noexcept { return {}; }
+			[[nodiscard]] static constexpr std::optional<index_type> rangewise_find_last_index(auto&&) noexcept { return {}; }
+
+		};
 
 	};
 
@@ -161,22 +167,6 @@ namespace logicwise::detail
 					(typename computation_operator::elementwise::instance_predicate_solver{ predicate });
 			}
 
-			template<typename PredicateType>
-				requires constraint::elementwise::template valid_instance_predicate<PredicateType>
-			[[nodiscard]] static constexpr std::optional<index_type> find_first_index(PredicateType&& predicate)
-			{
-				return execute_query< typename query_executor::find_first_index >
-					(typename computation_operator::elementwise::instance_predicate_solver{ predicate });
-			}
-
-			template<typename PredicateType>
-				requires constraint::elementwise::template valid_instance_predicate<PredicateType>
-			[[nodiscard]] static constexpr std::optional<index_type> find_last_index(PredicateType&& predicate)
-			{
-				return execute_query< typename query_executor::find_last_index >
-					(typename computation_operator::elementwise::instance_predicate_solver{ predicate });
-			}
-
 			template<typename Predicate>
 				requires constraint::elementwise::template valid_type_predicate<Predicate>
 			[[nodiscard]] static constexpr auto find_first(Predicate&&)
@@ -205,22 +195,6 @@ namespace logicwise::detail
 				error_reporter::elementwise::template incompatible_predicate<PredicateType>();
 
 				return 0;
-			}
-
-			template<typename PredicateType>
-			static constexpr std::optional<index_type> find_first_index(PredicateType&&)
-			{
-				error_reporter::elementwise::template incompatible_predicate<PredicateType>();
-
-				return {};
-			}
-
-			template<typename PredicateType>
-			static constexpr std::optional<index_type> find_last_index(PredicateType&&)
-			{
-				error_reporter::elementwise::template incompatible_predicate<PredicateType>();
-
-				return {};
 			}
 
 			template<typename Predicate>
@@ -261,6 +235,24 @@ namespace logicwise::detail
 				return execute_query< typename query_executor::template try_lookup<Index> >();
 			}
 
+			//--------------------------------------------------------------------------------
+
+			template<typename PredicateType>
+				requires constraint::elementwise::template valid_instance_predicate<PredicateType>
+			[[nodiscard]] static constexpr std::optional<index_type> find_first_index(PredicateType&& predicate)
+			{
+				return execute_query< typename query_executor::find_first_index >
+					(typename computation_operator::elementwise::instance_predicate_solver{ predicate });
+			}
+
+			template<typename PredicateType>
+				requires constraint::elementwise::template valid_instance_predicate<PredicateType>
+			[[nodiscard]] static constexpr std::optional<index_type> find_last_index(PredicateType&& predicate)
+			{
+				return execute_query< typename query_executor::find_last_index >
+					(typename computation_operator::elementwise::instance_predicate_solver{ predicate });
+			}
+
 			//================================================================================
 
 			template<auto Index>
@@ -281,6 +273,24 @@ namespace logicwise::detail
 				return null_object;
 			}
 
+			//--------------------------------------------------------------------------------
+
+			template<typename PredicateType>
+			static constexpr std::optional<index_type> find_first_index(PredicateType&&)
+			{
+				error_reporter::elementwise::template incompatible_predicate<PredicateType>();
+
+				return {};
+			}
+
+			template<typename PredicateType>
+			static constexpr std::optional<index_type> find_last_index(PredicateType&&)
+			{
+				error_reporter::elementwise::template incompatible_predicate<PredicateType>();
+
+				return {};
+			}
+
 		};
 
 		struct rangewise
@@ -290,22 +300,6 @@ namespace logicwise::detail
 			[[nodiscard]] static constexpr std::size_t rangewise_count(PredicateType&& predicate)
 			{
 				return execute_query< typename query_executor::count >
-					(typename computation_operator::rangewise::instance_predicate_solver{ predicate });
-			}
-
-			template<typename PredicateType>
-				requires constraint::rangewise::template valid_instance_predicate<PredicateType>
-			[[nodiscard]] static constexpr std::optional<index_type> rangewise_find_first_index(PredicateType&& predicate)
-			{
-				return execute_query< typename query_executor::find_first_index >
-					(typename computation_operator::rangewise::instance_predicate_solver{ predicate });
-			}
-
-			template<typename PredicateType>
-				requires constraint::rangewise::template valid_instance_predicate<PredicateType>
-			[[nodiscard]] static constexpr std::optional<index_type> rangewise_find_last_index(PredicateType&& predicate)
-			{
-				return execute_query< typename query_executor::find_last_index >
 					(typename computation_operator::rangewise::instance_predicate_solver{ predicate });
 			}
 
@@ -339,22 +333,6 @@ namespace logicwise::detail
 				return 0;
 			}
 
-			template<typename PredicateType>
-			static constexpr std::optional<index_type> rangewise_find_first_index(PredicateType&&)
-			{
-				error_reporter::rangewise::template incompatible_predicate<PredicateType>();
-
-				return {};
-			}
-
-			template<typename PredicateType>
-			static constexpr std::optional<index_type> rangewise_find_last_index(PredicateType&&)
-			{
-				error_reporter::rangewise::template incompatible_predicate<PredicateType>();
-
-				return {};
-			}
-
 			template<typename Predicate>
 			static constexpr auto rangewise_find_first(Predicate&&)
 			{
@@ -373,7 +351,43 @@ namespace logicwise::detail
 
 		};
 
-		struct rangewise_with_index {};
+		struct rangewise_with_index
+		{
+			template<typename PredicateType>
+				requires constraint::rangewise::template valid_instance_predicate<PredicateType>
+			[[nodiscard]] static constexpr std::optional<index_type> rangewise_find_first_index(PredicateType&& predicate)
+			{
+				return execute_query< typename query_executor::find_first_index >
+					(typename computation_operator::rangewise::instance_predicate_solver{ predicate });
+			}
+
+			template<typename PredicateType>
+				requires constraint::rangewise::template valid_instance_predicate<PredicateType>
+			[[nodiscard]] static constexpr std::optional<index_type> rangewise_find_last_index(PredicateType&& predicate)
+			{
+				return execute_query< typename query_executor::find_last_index >
+					(typename computation_operator::rangewise::instance_predicate_solver{ predicate });
+			}
+
+			//================================================================================
+
+			template<typename PredicateType>
+			static constexpr std::optional<index_type> rangewise_find_first_index(PredicateType&&)
+			{
+				error_reporter::rangewise::template incompatible_predicate<PredicateType>();
+
+				return {};
+			}
+
+			template<typename PredicateType>
+			static constexpr std::optional<index_type> rangewise_find_last_index(PredicateType&&)
+			{
+				error_reporter::rangewise::template incompatible_predicate<PredicateType>();
+
+				return {};
+			}
+
+		};
 
 	};
 

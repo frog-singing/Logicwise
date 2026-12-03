@@ -21,7 +21,7 @@ namespace logicwise::detail
 	template<typename ModeOption, typename Arrangement>
 	struct rangewise_impl
 	{
-		static_assert(dependent_false_v<ModeOption>, "[logicwise] Invalid ModeOption.");
+		static_assert(typewise::error_context<ModeOption>, "[logicwise] Invalid ModeOption.");
 	};
 
 	template<Quantifier ModeOption, typename Arrangement>

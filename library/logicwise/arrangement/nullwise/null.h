@@ -36,7 +36,7 @@ namespace logicwise::detail
 	struct base_null
 	{
 		static_assert(Dimension <= ExtentType::dimension, "[logicwise] Incompatible dimensions.");
-		static_assert(dependent_false_v<base_null>, "[logicwise] Unsupported base_null specialization.");
+		static_assert(typewise::error_context<base_null>, "[logicwise] Unsupported base_null specialization.");
 	};
 
 	//0维基础空元

@@ -82,7 +82,7 @@ namespace logicwise::detail
 		template<typename... WrapperInstance>
 		static constexpr auto among()
 		{
-			static_assert(dependent_false_v<WrapperInstance...>,
+			static_assert(typewise::error_context<WrapperInstance...>,
 				"[logicwise] Error: Incompatible wrapper instance pack!\n"
 				"Expected: a pack of pure type lists or a pack of pure value lists.");
 
@@ -92,7 +92,7 @@ namespace logicwise::detail
 		template<typename... ContainerType>
 		static constexpr auto among(ContainerType&&...)
 		{
-			static_assert(dependent_false_v<ContainerType...>,
+			static_assert(typewise::error_context<ContainerType...>,
 				"[logicwise] Error: Incompatible container pack!\n"
 				"Expected: a pack of vector-like containers.");
 
@@ -103,7 +103,7 @@ namespace logicwise::detail
 			requires (sizeof...(Emptiness) == 0)
 		static constexpr auto among()
 		{
-			static_assert(dependent_false_v<Emptiness...>,
+			static_assert(typewise::error_context<Emptiness...>,
 				"[logicwise] Error: Too few arguments!\n"
 				"Expected: at least one argument (type list, value list, or vector-like container).");
 
@@ -149,7 +149,7 @@ namespace logicwise::detail
 		template<typename WrapperInstanceBatch>
 		static constexpr auto in_batch()
 		{
-			static_assert(dependent_false_v<WrapperInstanceBatch>,
+			static_assert(typewise::error_context<WrapperInstanceBatch>,
 				"[logicwise] Error: Incompatible wrapper instance batch!\n"
 				"Expected: a batch of pure type lists or a batch of pure value lists.");
 
@@ -160,7 +160,7 @@ namespace logicwise::detail
 			requires (as_type_list<WrapperInstanceBatch>::size == 0)
 		static constexpr auto in_batch()
 		{
-			static_assert(dependent_false_v<WrapperInstanceBatch>,
+			static_assert(typewise::error_context<WrapperInstanceBatch>,
 				"[logicwise] Error: Too few wrapper instances in batch!\n"
 				"Expected: a batch of at least one wrapper instance (type list or value list).");
 
@@ -170,7 +170,7 @@ namespace logicwise::detail
 		template<typename ContainerBatchType>
 		static constexpr auto in_batch(ContainerBatchType&&)
 		{
-			static_assert(dependent_false_v<ContainerBatchType>,
+			static_assert(typewise::error_context<ContainerBatchType>,
 				"[logicwise] Container batch not supported.\n"
 				"Hint: use 'among(c1, c2, c3, ...)' to pass containers elementwise instead.");
 

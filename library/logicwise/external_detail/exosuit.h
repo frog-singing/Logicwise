@@ -3,19 +3,29 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <manipond/exosuit/error/dependent_false.h>
+#include <manipond/exosuit/error/error_context.h>
 #include <manipond/exosuit/work_in_progress/area_ahead.h>
 
+
+//外装件 exosuit================================================================================
+
+//逻辑导向::细节::类型维度
+namespace logicwise::detail::typewise
+{
+	using manipond::exosuit::typewise::error_context;
+
+}
+
+//逻辑导向::细节::值维度
+namespace logicwise::detail::valuewise
+{
+	using manipond::exosuit::valuewise::error_context;
+
+}
 
 //逻辑导向::细节
 namespace logicwise::detail
 {
-	//外装件 exosuit================================================================================
-
-	//模板依赖静态断言组件，用于报错
-	using manipond::exosuit::dependent_false_v;
-	using manipond::exosuit::valuewise_dependent_false_v;
-
 	using manipond::exosuit::area_ahead;
 	using manipond::exosuit::explore_later;
 

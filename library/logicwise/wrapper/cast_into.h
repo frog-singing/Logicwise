@@ -15,7 +15,7 @@ namespace logicwise::detail
 	template<typename Range, typename Wrapper>
 	struct cast_into_impl
 	{
-		static_assert(dependent_false_v<Range>,
+		static_assert(typewise::error_context<Range>,
 			"[logicwise] Error: Incompatible Range!\n"
 			"Expected: pure type list or pure value list.");
 	};

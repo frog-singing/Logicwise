@@ -80,7 +80,7 @@ namespace logicwise::detail
         template<typename WrapperInstance>
         static constexpr auto in()
         {
-            static_assert(dependent_false_v<WrapperInstance>,
+            static_assert(typewise::error_context<WrapperInstance>,
                 "[logicwise] Error: Incompatible wrapper instance!\n"
                 "Expected: pure type list or pure value list.");
 
@@ -90,7 +90,7 @@ namespace logicwise::detail
         template<typename ContainerType>
         static constexpr auto in(ContainerType&&)
         {
-            static_assert(dependent_false_v<ContainerType>,
+            static_assert(typewise::error_context<ContainerType>,
                 "[logicwise] Error: Incompatible container!\n"
                 "Expected: vector-like container.");
 
@@ -135,7 +135,7 @@ namespace logicwise::detail
             template<typename VerifierType>
             static constexpr bool satisfies(VerifierType&&)
             {
-                static_assert(dependent_false_v<VerifierType>,
+                static_assert(typewise::error_context<VerifierType>,
                     "[logicwise] Error: Incompatible verifier signature!\n"
                     "Expected: [] (auto&& instance) -> bool { ... }");
 

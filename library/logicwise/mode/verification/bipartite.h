@@ -59,7 +59,7 @@ namespace logicwise::detail
 		template<typename WrapperInstanceA, typename WrapperInstanceB>
 		static constexpr auto between()
 		{
-			static_assert(dependent_false_v<WrapperInstanceA, WrapperInstanceB>,
+			static_assert(typewise::error_context<WrapperInstanceA, WrapperInstanceB>,
 				"[logicwise] Error: Incompatible wrapper instance!\n"
 				"Expected: pure type list or pure value list.");
 
@@ -69,7 +69,7 @@ namespace logicwise::detail
 		template<typename ContainerTypeA, typename ContainerTypeB>
 		static constexpr auto between(ContainerTypeA&&, ContainerTypeB&&)
 		{
-			static_assert(dependent_false_v<ContainerTypeA, ContainerTypeB>,
+			static_assert(typewise::error_context<ContainerTypeA, ContainerTypeB>,
 				"[logicwise] Error: Incompatible container!\n"
 				"Expected: vector-like container.");
 
@@ -79,7 +79,7 @@ namespace logicwise::detail
 		template<typename WrapperInstance, typename ContainerType>
 		static constexpr auto between(ContainerType&&)
 		{
-			static_assert(dependent_false_v<WrapperInstance, ContainerType>,
+			static_assert(typewise::error_context<WrapperInstance, ContainerType>,
 				"[logicwise] Error: Incompatible wrapper instance or container!\n"
 				"Expected wrapper instance: pure type list or pure value list.\n"
 				"Expected container: vector-like container.");
@@ -162,7 +162,7 @@ namespace logicwise::detail
 			template<typename VerifierType>
 			static constexpr bool satisfies(VerifierType&&)
 			{
-				static_assert(dependent_false_v<VerifierType>,
+				static_assert(typewise::error_context<VerifierType>,
 					"[logicwise] Error: Incompatible verifier signature!\n"
 					"Expected: [] <typename TypeI, typename TypeJ>() -> bool { ... }");
 
@@ -221,7 +221,7 @@ namespace logicwise::detail
 			template<typename VerifierType>
 			static constexpr bool satisfies(VerifierType&&)
 			{
-				static_assert(dependent_false_v<VerifierType>,
+				static_assert(typewise::error_context<VerifierType>,
 					"[logicwise] Error: Incompatible verifier signature!\n"
 					"Expected: [] <auto ValueI, auto ValueJ>() -> bool { ... }");
 
@@ -280,7 +280,7 @@ namespace logicwise::detail
 			template<typename VerifierType>
 			static constexpr bool satisfies(VerifierType&&)
 			{
-				static_assert(dependent_false_v<VerifierType>,
+				static_assert(typewise::error_context<VerifierType>,
 					"[logicwise] Error: Incompatible verifier signature!\n"
 					"Expected: [] <typename TypeI, auto ValueJ>() -> bool { ... }");
 
@@ -339,7 +339,7 @@ namespace logicwise::detail
 			template<typename VerifierType>
 			static constexpr bool satisfies(VerifierType&&)
 			{
-				static_assert(dependent_false_v<VerifierType>,
+				static_assert(typewise::error_context<VerifierType>,
 					"[logicwise] Error: Incompatible verifier signature!\n"
 					"Expected: [] <auto ValueI, typename TypeJ>() -> bool { ... }");
 
@@ -395,7 +395,7 @@ namespace logicwise::detail
 			template<typename VerifierType>
 			static constexpr bool satisfies(VerifierType&&)
 			{
-				static_assert(dependent_false_v<VerifierType>,
+				static_assert(typewise::error_context<VerifierType>,
 					"[logicwise] Error: Incompatible verifier signature!\n"
 					"Expected: [] (auto&& instance_i, auto&& instance_j) -> bool { ... }");
 
@@ -462,7 +462,7 @@ namespace logicwise::detail
 			template<typename VerifierType>
 			static constexpr bool satisfies(VerifierType&&)
 			{
-				static_assert(dependent_false_v<VerifierType>,
+				static_assert(typewise::error_context<VerifierType>,
 					"[logicwise] Error: Incompatible verifier signature!\n"
 					"Expected: [] <typename TypeI>(auto&& instance_j) -> bool { ... }");
 
@@ -516,7 +516,7 @@ namespace logicwise::detail
 			template<typename VerifierType>
 			static constexpr bool satisfies(VerifierType&&)
 			{
-				static_assert(dependent_false_v<VerifierType>,
+				static_assert(typewise::error_context<VerifierType>,
 					"[logicwise] Error: Incompatible verifier signature!\n"
 					"Expected: [] <auto ValueI>(auto&& instance_j) -> bool { ... }");
 

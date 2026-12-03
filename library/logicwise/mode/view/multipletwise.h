@@ -58,7 +58,7 @@ namespace logicwise::detail
 		template<typename WrapperInstance>
 		static constexpr auto in()
 		{
-			static_assert(dependent_false_v<WrapperInstance>,
+			static_assert(typewise::error_context<WrapperInstance>,
 				"[logicwise] Error: Incompatible wrapper instance!\n"
 				"Expected: pure type list or pure value list.");
 
@@ -68,7 +68,7 @@ namespace logicwise::detail
 		template<typename ContainerType>
 		static constexpr auto in(ContainerType&&)
 		{
-			static_assert(dependent_false_v<ContainerType>,
+			static_assert(typewise::error_context<ContainerType>,
 				"[logicwise] Instance view not supported.\n"
 				"Hint: try 'to_value_list<Container>' to treat a contianer as a value list,\n"
 				"  where <Container> must be an NTTP (non-type template parameter).");

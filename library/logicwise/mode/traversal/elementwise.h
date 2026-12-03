@@ -79,7 +79,7 @@ namespace logicwise::detail
 		template<typename WrapperInstance>
 		static constexpr auto in()
 		{
-			static_assert(dependent_false_v<WrapperInstance>,
+			static_assert(typewise::error_context<WrapperInstance>,
 				"[logicwise] Error: Incompatible wrapper instance!\n"
 				"Expected: pure type list or pure value list.");
 
@@ -89,7 +89,7 @@ namespace logicwise::detail
 		template<typename ContainerType>
 		static constexpr auto in(ContainerType&&)
 		{
-			static_assert(dependent_false_v<ContainerType>,
+			static_assert(typewise::error_context<ContainerType>,
 				"[logicwise] Error: Incompatible container!\n"
 				"Expected: vector-like container.");
 
@@ -214,7 +214,7 @@ namespace logicwise::detail
 			template<typename OperationType>
 			static constexpr void execute(OperationType&&)
 			{
-				static_assert(dependent_false_v<OperationType>,
+				static_assert(typewise::error_context<OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [] (auto&& instance) { ... }");
 			}
@@ -222,7 +222,7 @@ namespace logicwise::detail
 			template<typename OperationType>
 			static constexpr void execute_with_index(OperationType&&)
 			{
-				static_assert(dependent_false_v<OperationType>,
+				static_assert(typewise::error_context<OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [] (auto&& index, auto&& instance) { ... }");
 			}
@@ -230,7 +230,7 @@ namespace logicwise::detail
 			template<typename OperationType>
 			static constexpr void execute_until(OperationType&&)
 			{
-				static_assert(dependent_false_v<OperationType>,
+				static_assert(typewise::error_context<OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [] (auto&& instance) -> bool { ... }");
 			}
@@ -238,7 +238,7 @@ namespace logicwise::detail
 			template<typename OperationType>
 			static constexpr void execute_until_with_index(OperationType&&)
 			{
-				static_assert(dependent_false_v<OperationType>,
+				static_assert(typewise::error_context<OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [] (auto&& index, auto&& instance) -> bool { ... }");
 			}
@@ -246,7 +246,7 @@ namespace logicwise::detail
 			template<typename OperationType>
 			static constexpr void execute_while(OperationType&&)
 			{
-				static_assert(dependent_false_v<OperationType>,
+				static_assert(typewise::error_context<OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [] (auto&& instance) -> bool { ... }");
 			}
@@ -254,7 +254,7 @@ namespace logicwise::detail
 			template<typename OperationType>
 			static constexpr void execute_while_with_index(OperationType&&)
 			{
-				static_assert(dependent_false_v<OperationType>,
+				static_assert(typewise::error_context<OperationType>,
 					"[logicwise] Error: Incompatible operation signature!\n"
 					"Expected: [] (auto&& index, auto&& instance) -> bool { ... }");
 			}
