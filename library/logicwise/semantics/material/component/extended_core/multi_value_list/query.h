@@ -16,9 +16,9 @@ namespace logicwise::detail
 	template<typename QueryWorkshop>
 	struct multi_value_list_query_extended_core
 	{
-		using basic_core		= typename QueryWorkshop::basic_core;
-		using material_agent	= typename QueryWorkshop::material_agent;
-		using default_content	= typename QueryWorkshop::default_content;
+		using basic_core_component	= typename QueryWorkshop::basic_core_component;
+		using material_agent		= typename QueryWorkshop::material_agent;
+		using default_content		= typename QueryWorkshop::default_content;
 
 		//--------------------------------------------------------------------------------
 
@@ -27,24 +27,16 @@ namespace logicwise::detail
 
 		//================================================================================
 
-		struct core : basic_core
+		struct elementwise : basic_core_component::elementwise
 		{
-			using basic_core::count;
-			using basic_core::find_first_index;
-			using basic_core::find_last_index;
-			using basic_core::find_first;
-			using basic_core::find_last;
+			using basic_core_component::elementwise::count;
+			using basic_core_component::elementwise::find_first;
+			using basic_core_component::elementwise::find_last;
 
 			//================================================================================
 
 			template<template<auto...> typename>
 			[[nodiscard]] static constexpr std::size_t count() noexcept { return 0; }
-
-			template<template<auto...> typename>
-			[[nodiscard]] static constexpr std::optional<index_type> find_first_index() noexcept { return {}; }
-
-			template<template<auto...> typename>
-			[[nodiscard]] static constexpr std::optional<index_type> find_last_index() noexcept { return {}; }
 
 			template<template<auto...> typename>
 			[[nodiscard]] static constexpr auto find_first() noexcept { return null_object; }
@@ -54,17 +46,36 @@ namespace logicwise::detail
 
 		};
 
+		struct elementwise_with_index : basic_core_component::elementwise_with_index
+		{
+			using basic_core_component::elementwise_with_index::find_first_index;
+			using basic_core_component::elementwise_with_index::find_last_index;
+
+			//================================================================================
+
+			template<template<auto...> typename>
+			[[nodiscard]] static constexpr std::optional<index_type> find_first_index() noexcept { return {}; }
+
+			template<template<auto...> typename>
+			[[nodiscard]] static constexpr std::optional<index_type> find_last_index() noexcept { return {}; }
+
+		};
+
+		struct rangewise : basic_core_component::rangewise {};
+
+		struct rangewise_with_index : basic_core_component::rangewise_with_index {};
+
 	};
 
 	template<typename QueryWorkshop>
 		requires QueryWorkshop::constraint::traversable_extent
 	struct multi_value_list_query_extended_core<QueryWorkshop>
 	{
-		using basic_core		= typename QueryWorkshop::basic_core;
-		using material_agent	= typename QueryWorkshop::material_agent;
-		using query_executor	= typename QueryWorkshop::query_executor;
-		using default_content	= typename QueryWorkshop::default_content;
-		using extent_trait		= typename QueryWorkshop::extent_trait;
+		using basic_core_component	= typename QueryWorkshop::basic_core_component;
+		using material_agent		= typename QueryWorkshop::material_agent;
+		using query_executor		= typename QueryWorkshop::query_executor;
+		using default_content		= typename QueryWorkshop::default_content;
+		using extent_trait			= typename QueryWorkshop::extent_trait;
 
 		template<typename Executor, typename... Argument>
 		static constexpr auto execute_query(Argument&&... argument)
@@ -85,13 +96,11 @@ namespace logicwise::detail
 
 		//================================================================================
 
-		struct core : basic_core
+		struct elementwise : basic_core_component::elementwise
 		{
-			using basic_core::count;
-			using basic_core::find_first_index;
-			using basic_core::find_last_index;
-			using basic_core::find_first;
-			using basic_core::find_last;
+			using basic_core_component::elementwise::count;
+			using basic_core_component::elementwise::find_first;
+			using basic_core_component::elementwise::find_last;
 
 			//================================================================================
 
@@ -99,20 +108,6 @@ namespace logicwise::detail
 			[[nodiscard]] static constexpr std::size_t count()
 			{
 				return execute_query< typename query_executor::count >
-					(trait_predicate_solver<Predicate, probe_index>{});
-			}
-
-			template<template<auto...> typename Predicate>
-			[[nodiscard]] static constexpr std::optional<index_type> find_first_index()
-			{
-				return execute_query< typename query_executor::find_first_index >
-					(trait_predicate_solver<Predicate, probe_index>{});
-			}
-
-			template<template<auto...> typename Predicate>
-			[[nodiscard]] static constexpr std::optional<index_type> find_last_index()
-			{
-				return execute_query< typename query_executor::find_last_index >
 					(trait_predicate_solver<Predicate, probe_index>{});
 			}
 
@@ -133,6 +128,33 @@ namespace logicwise::detail
 			}
 
 		};
+
+		struct elementwise_with_index : basic_core_component::elementwise_with_index
+		{
+			using basic_core_component::elementwise_with_index::find_first_index;
+			using basic_core_component::elementwise_with_index::find_last_index;
+
+			//================================================================================
+
+			template<template<auto...> typename Predicate>
+			[[nodiscard]] static constexpr std::optional<index_type> find_first_index()
+			{
+				return execute_query< typename query_executor::find_first_index >
+					(trait_predicate_solver<Predicate, probe_index>{});
+			}
+
+			template<template<auto...> typename Predicate>
+			[[nodiscard]] static constexpr std::optional<index_type> find_last_index()
+			{
+				return execute_query< typename query_executor::find_last_index >
+					(trait_predicate_solver<Predicate, probe_index>{});
+			}
+
+		};
+
+		struct rangewise : basic_core_component::rangewise {};
+
+		struct rangewise_with_index : basic_core_component::rangewise_with_index {};
 
 	};
 

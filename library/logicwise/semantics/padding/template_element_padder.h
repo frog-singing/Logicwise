@@ -14,36 +14,36 @@ namespace logicwise::detail
     struct template_element_padder
     {
         //类型维度填充
-        template<bool ShouldPad, typename PaddingElement, typename TypeList, std::size_t ElementIndex>
+        template<bool ShouldPad, typename Pad, typename TypeList, std::size_t ScalarIndex>
         struct typewise_padding
         {
-			using element = PaddingElement;
+			using element = Pad;
         };
 
-        template<typename PaddingElement, typename TypeList, std::size_t ElementIndex>
-        struct typewise_padding<false, PaddingElement, TypeList, ElementIndex>
+        template<typename Pad, typename TypeList, std::size_t ScalarIndex>
+        struct typewise_padding<false, Pad, TypeList, ScalarIndex>
         {
-			using element = typename TypeList::template element<ElementIndex>;
+			using element = typename TypeList::template element<ScalarIndex>;
         };
 
-        template<bool ShouldPad, typename PaddingElement, typename TypeList, std::size_t ElementIndex>
-		using actual_type = typename typewise_padding<ShouldPad, PaddingElement, TypeList, ElementIndex>::element;
+        template<bool ShouldPad, typename Pad, typename TypeList, std::size_t ScalarIndex>
+		using actual_type = typename typewise_padding<ShouldPad, Pad, TypeList, ScalarIndex>::element;
 
 		//值维度填充
-		template<bool ShouldPad, auto PaddingElement, typename ValueList, std::size_t ElementIndex>
+		template<bool ShouldPad, auto Pad, typename ValueList, std::size_t ScalarIndex>
         struct valuewise_padding
         {
-			static constexpr auto element = PaddingElement;
+			static constexpr auto element = Pad;
         };
 
-        template<auto PaddingElement, typename ValueList, std::size_t ElementIndex>
-        struct valuewise_padding<false, PaddingElement, ValueList, ElementIndex>
+        template<auto Pad, typename ValueList, std::size_t ScalarIndex>
+        struct valuewise_padding<false, Pad, ValueList, ScalarIndex>
         {
-			static constexpr auto element = ValueList::template element<ElementIndex>;
+			static constexpr auto element = ValueList::template element<ScalarIndex>;
         };
 
-        template<bool ShouldPad, auto PaddingElement, typename ValueList, std::size_t ElementIndex>
-        static constexpr auto actual_value = valuewise_padding<ShouldPad, PaddingElement, ValueList, ElementIndex>::element;
+        template<bool ShouldPad, auto Pad, typename ValueList, std::size_t ScalarIndex>
+        static constexpr auto actual_value = valuewise_padding<ShouldPad, Pad, ValueList, ScalarIndex>::element;
 
     };
 

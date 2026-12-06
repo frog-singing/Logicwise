@@ -14,14 +14,14 @@ namespace logicwise::detail
 	template<typename VerificationWorkshop>
 	struct multi_type_list_verification_extended_core
 	{
-		using basic_core = typename VerificationWorkshop::basic_core;
+		using basic_core_component = typename VerificationWorkshop::basic_core_component;
 		static constexpr bool default_verification_result = VerificationWorkshop::default_verification_result;
 
 		//================================================================================
 
-		struct core : basic_core
+		struct elementwise : basic_core_component::elementwise
 		{
-			using basic_core::satisfies;
+			using basic_core_component::elementwise::satisfies;
 
 			//================================================================================
 
@@ -30,13 +30,19 @@ namespace logicwise::detail
 
 		};
 
+		struct elementwise_with_index : basic_core_component::elementwise_with_index {};
+
+		struct rangewise : basic_core_component::rangewise {};
+
+		struct rangewise_with_index : basic_core_component::rangewise_with_index {};
+
 	};
 
 	template<typename VerificationWorkshop>
 		requires VerificationWorkshop::constraint::traversable_extent
 	struct multi_type_list_verification_extended_core<VerificationWorkshop>
 	{
-		using basic_core			= typename VerificationWorkshop::basic_core;
+		using basic_core_component	= typename VerificationWorkshop::basic_core_component;
 		using material_agent		= typename VerificationWorkshop::material_agent;
 		using verification_executor	= typename VerificationWorkshop::verification_executor;
 		using extent_trait			= typename VerificationWorkshop::extent_trait;
@@ -53,9 +59,9 @@ namespace logicwise::detail
 
 		//================================================================================
 
-		struct core : basic_core
+		struct elementwise : basic_core_component::elementwise
 		{
-			using basic_core::satisfies;
+			using basic_core_component::elementwise::satisfies;
 
 			//================================================================================
 
@@ -67,6 +73,12 @@ namespace logicwise::detail
 			}
 
 		};
+
+		struct elementwise_with_index : basic_core_component::elementwise_with_index {};
+
+		struct rangewise : basic_core_component::rangewise {};
+
+		struct rangewise_with_index : basic_core_component::rangewise_with_index {};
 
 	};
 

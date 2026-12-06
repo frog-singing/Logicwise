@@ -13,10 +13,10 @@ namespace logicwise::detail
 	template<typename ViewWorkshop>
 	struct multi_type_list_view_extended_core
 	{
-		using basic_core		= typename ViewWorkshop::basic_core;
-		using material_agent	= typename ViewWorkshop::material_agent;
-		using view_adaptor		= typename ViewWorkshop::view_adaptor;
-		using extent_trait		= typename ViewWorkshop::extent_trait;
+		using basic_core_component	= typename ViewWorkshop::basic_core_component;
+		using material_agent		= typename ViewWorkshop::material_agent;
+		using view_adaptor			= typename ViewWorkshop::view_adaptor;
+		using extent_trait			= typename ViewWorkshop::extent_trait;
 
 		template<typename Adaptor>
 		using new_view = typename ViewWorkshop::template new_view<Adaptor>;
@@ -36,34 +36,34 @@ namespace logicwise::detail
 
 		//================================================================================
 
-		struct core : basic_core
+		struct elementwise : basic_core_component::elementwise
 		{
-			using basic_core::take_while;
-			using basic_core::take_until;
-			using basic_core::drop_while;
-			using basic_core::drop_until;
-			using basic_core::take_last_while;
-			using basic_core::take_last_until;
-			using basic_core::drop_last_while;
-			using basic_core::drop_last_until;
+			using basic_core_component::elementwise::take_while;
+			using basic_core_component::elementwise::take_until;
+			using basic_core_component::elementwise::drop_while;
+			using basic_core_component::elementwise::drop_until;
+			using basic_core_component::elementwise::take_last_while;
+			using basic_core_component::elementwise::take_last_until;
+			using basic_core_component::elementwise::drop_last_while;
+			using basic_core_component::elementwise::drop_last_until;
 
-			using basic_core::select;
-			using basic_core::remove;
+			using basic_core_component::elementwise::select;
+			using basic_core_component::elementwise::remove;
 
-			using basic_core::unique_first;
-			using basic_core::unique_last;
-			using basic_core::unique_adjacent_first;
-			using basic_core::unique_adjacent_last;
+			using basic_core_component::elementwise::unique_first;
+			using basic_core_component::elementwise::unique_last;
+			using basic_core_component::elementwise::unique_adjacent_first;
+			using basic_core_component::elementwise::unique_adjacent_last;
 
-			using basic_core::sort;
+			using basic_core_component::elementwise::sort;
 
-			using basic_core::sort_with_partial_weak_order;
-			using basic_core::unique_first_with_partial_weak_order;
-			using basic_core::unique_last_with_partial_weak_order;
+			using basic_core_component::elementwise::sort_with_partial_weak_order;
+			using basic_core_component::elementwise::unique_first_with_partial_weak_order;
+			using basic_core_component::elementwise::unique_last_with_partial_weak_order;
 
-			using basic_core::sort_topologically;
+			using basic_core_component::elementwise::sort_topologically;
 
-			using basic_core::sort_topologically_with_partial_partial_order;
+			using basic_core_component::elementwise::sort_topologically_with_partial_partial_order;
 
 			//================================================================================
 
@@ -240,6 +240,12 @@ namespace logicwise::detail
 			}
 
 		};
+
+		struct elementwise_with_index : basic_core_component::elementwise_with_index {};
+
+		struct rangewise : basic_core_component::rangewise {};
+
+		struct rangewise_with_index : basic_core_component::rangewise_with_index {};
 
 	};
 

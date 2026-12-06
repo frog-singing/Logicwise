@@ -29,12 +29,12 @@ namespace logicwise::detail
 {
 	//语义::物料 semantics::material================================================================================
 
-	//确保 List 能够被 ElementResolver 解析
+	//确保 List 能够被 Translation 解析
 	template<typename... List>
 	struct virtual_multipartite_value_list_agent
 	{
-		template<template<std::size_t Arity> typename ElementResolver>
-		struct with_element_resolver
+		template<template<std::size_t Arity> typename Translation>
+		struct with_translation
 		{
 			using role_tag				= material_agent_role_tag;
 			using material_domain_tag	= value_material_domain_tag;
@@ -43,11 +43,11 @@ namespace logicwise::detail
 
 			//--------------------------------------------------------------------------------
 
-			using material_agent = with_element_resolver;
+			using material_agent = with_translation;
 			static constexpr std::size_t arity{ sizeof...(List) };
 
-			using element_resolver = ElementResolver<arity>;
-			using index_type = typename element_resolver::index_type;
+			using translation = Translation<arity>;
+			using index_type = typename translation::index_type;
 
 			using extent_type = Extent<arity>;
 			static constexpr extent_type extent{ List::size... };
@@ -55,6 +55,11 @@ namespace logicwise::detail
 			template<MultipartiteArrangement Arrangement,
 				typename IndexTraverserType = typename Arrangement::light_index_traverser>
 			using extent_trait = arrangement_extent_trait<Arrangement, extent, IndexTraverserType>;
+
+			//--------------------------------------------------------------------------------
+
+			template<template<typename...> typename Wrapper>
+			using apply = Wrapper<List...>;
 
 			//基本计算原语 basic computation primitive================================================================================
 
@@ -64,7 +69,7 @@ namespace logicwise::detail
 			{
 				template<template<auto...> typename Wrapper, index_type Index>
 				using apply_at = Wrapper<
-					element_resolver::template element<List, Index, I>...
+					translation::template element<List, Index, I>...
 				>;
 			};
 
@@ -117,7 +122,7 @@ namespace logicwise::detail
 					template<typename Accumulator, index_type Index>
 					using fold = Combinator<
 						Accumulator,
-						element_resolver::template element<List, Index, I>...
+						translation::template element<List, Index, I>...
 					>;
 				};
 
@@ -144,7 +149,7 @@ namespace logicwise::detail
 					using fold = Combinator<
 						Index,
 						Accumulator,
-						element_resolver::template element<List, Index, I>...
+						translation::template element<List, Index, I>...
 					>;
 				};
 
@@ -206,8 +211,8 @@ namespace logicwise::detail
 				{
 					template<index_type Index1, index_type Index2>
 					using apply_at = HomogeneousRelation<
-						element_resolver::template element<List, Index1, I>...,
-						element_resolver::template element<List, Index2, I>...
+						translation::template element<List, Index1, I>...,
+						translation::template element<List, Index2, I>...
 					>;
 				};
 
@@ -251,7 +256,7 @@ namespace logicwise::detail
 						static constexpr decltype(auto) invoke_at(InvocableType&& invocable)
 						{
 							return std::forward<InvocableType>(invocable).template operator() <
-								element_resolver::template element<List, Index, I>...
+								translation::template element<List, Index, I>...
 							> ();
 						}
 					};
@@ -280,7 +285,7 @@ namespace logicwise::detail
 						{
 							return std::remove_reference_t<Combinator>{}.template operator() <
 								Accumulator,
-								element_resolver::template element<List, Index, I>...
+								translation::template element<List, Index, I>...
 							> ();
 						}
 					};
@@ -301,7 +306,7 @@ namespace logicwise::detail
 						{
 							return std::remove_reference_t<Combinator>{}.template operator() <
 								Accumulator,
-								element_resolver::template element<List, Index, I>...
+								translation::template element<List, Index, I>...
 							> ();
 						}
 					};
@@ -323,7 +328,7 @@ namespace logicwise::detail
 							CombinatorType&& combinator, AccumulatorType&& accumulator)
 						{
 							return std::forward<CombinatorType>(combinator).template operator() <
-								element_resolver::template element<List, Index, I>...
+								translation::template element<List, Index, I>...
 							> (std::forward<AccumulatorType>(accumulator));
 						}
 					};
@@ -354,7 +359,7 @@ namespace logicwise::detail
 						{
 							return std::forward<InvocableType>(invocable).template operator() <
 								Index,
-								element_resolver::template element<List, Index, I>...
+								translation::template element<List, Index, I>...
 							> ();
 						}
 					};
@@ -384,7 +389,7 @@ namespace logicwise::detail
 							return std::remove_reference_t<Combinator>{}.template operator() <
 								Index,
 								Accumulator,
-								element_resolver::template element<List, Index, I>...
+								translation::template element<List, Index, I>...
 							> ();
 						}
 					};
@@ -406,7 +411,7 @@ namespace logicwise::detail
 							return std::remove_reference_t<Combinator>{}.template operator() <
 								Index,
 								Accumulator,
-								element_resolver::template element<List, Index, I>...
+								translation::template element<List, Index, I>...
 							> ();
 						}
 					};
@@ -429,7 +434,7 @@ namespace logicwise::detail
 						{
 							return std::forward<CombinatorType>(combinator).template operator() <
 								Index,
-								element_resolver::template element<List, Index, I>...
+								translation::template element<List, Index, I>...
 							> (std::forward<AccumulatorType>(accumulator));
 						}
 					};
@@ -449,11 +454,11 @@ namespace logicwise::detail
 
 				//按范围
 				using rangewise =
-					template_unary_computation_primitive<material_agent>::rangewise;
+					typename template_unary_computation_primitive<material_agent>::rangewise;
 
 				//带索引按范围
 				using rangewise_with_index =
-					template_unary_computation_primitive<material_agent>::rangewise_with_index;
+					typename template_unary_computation_primitive<material_agent>::rangewise_with_index;
 
 			};
 
@@ -473,8 +478,8 @@ namespace logicwise::detail
 						static constexpr decltype(auto) invoke_at(InvocableType&& invocable)
 						{
 							return std::forward<InvocableType>(invocable).template operator() <
-								element_resolver::template element<List, Index1, I>...,
-								element_resolver::template element<List, Index2, I>...
+								translation::template element<List, Index1, I>...,
+								translation::template element<List, Index2, I>...
 							> ();
 						}
 					};
@@ -490,7 +495,7 @@ namespace logicwise::detail
 
 				//按范围
 				using rangewise =
-					template_binary_computation_primitive<material_agent>::rangewise;
+					typename template_binary_computation_primitive<material_agent>::rangewise;
 
 			};
 

@@ -10,7 +10,6 @@
 #include <logicwise/arrangement/elementwise/element.h>
 #include <logicwise/arrangement/bipartite/zip_pair_truncation.h>
 #include <cstddef> //用于 std::size_t
-#include <algorithm> //用于 std::min
 #include <cassert> //用于 assert
 
 
@@ -44,14 +43,7 @@ namespace logicwise::detail
 
 		static constexpr std::size_t index_count(const extent_type& extent) noexcept
 		{
-			std::size_t count{ extent.i() };
-
-			for (std::size_t i{ 1 }; i < arity; ++i)
-			{
-				count = (std::min)(count, extent[i]);
-			}
-
-			return count;
+			return extent.min();
 		}
 
 		static constexpr auto unrank(const extent_type& extent, std::size_t scalar_index) noexcept

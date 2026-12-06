@@ -5,8 +5,9 @@
 #pragma once
 #include <logicwise/mode/verification/template/executor.h>
 #include <logicwise/semantics/material/component/error_reporter/multi_type_list.h>
-//#include <logicwise/semantics/material/component/extended_core/multi_type_list/verification.h>
+#include <logicwise/semantics/material/component/extended_core/multi_type_list/verification.h>
 #include "agent.h"
+#include <cstddef> //用于 std::size_t
 
 
 //逻辑导向::细节
@@ -14,21 +15,21 @@ namespace logicwise::detail
 {
 	//语义::物料 semantics::material================================================================================
 
-	//确保 List 能够被 ElementResolver 解析
+	//确保 List 能够被 Translation 解析
 	template<typename... List>
 	struct virtual_multipartite_type_list_verification_protocol
 	{
-		template<template<std::size_t Arity> typename ElementResolver>
-		struct with_element_resolver
+		template<template<std::size_t Arity> typename Translation>
+		struct with_translation
 		{
 			using material_agent = typename virtual_multipartite_type_list_agent<List...>
-				::template with_element_resolver<ElementResolver>;
+				::template with_translation<Translation>;
 
-			using verification_executor = template_verification_executor<material_agent>;
+			using verification_executor	= template_verification_executor<material_agent>;
 			using error_reporter		= multi_type_list_error_reporter<material_agent>;
 
-			//template<typename VerificationWorkshop>
-			//using extended_core = multi_type_list_verification_extended_core<VerificationWorkshop>;
+			template<typename VerificationWorkshop>
+			using extended_core = multi_type_list_verification_extended_core<VerificationWorkshop>;
 
 		};
 

@@ -4,7 +4,8 @@
 
 #pragma once
 #include <logicwise/semantics/tag.h>
-#include <logicwise/semantics/resolve_core.h>
+#include <logicwise/semantics/assembly/resolve_module.h>
+#include <logicwise/semantics/assembly/resolve_core.h>
 #include "constraint.h"
 #include "product_component.h"
 #include <utility> //用于 std::forward
@@ -44,10 +45,8 @@ namespace logicwise::detail
 
 		//--------------------------------------------------------------------------------
 
-		using basic_core = resolve_basic_core<
-			material_agent,
-			template_verification_component<template_verification_workshop>
-		>;
+		using basic_core_component	= template_verification_component<template_verification_workshop>;
+		using basic_core			= resolve_module<material_agent, basic_core_component>;
 
 		//--------------------------------------------------------------------------------
 

@@ -449,11 +449,11 @@ namespace logicwise::detail
 
 			//按范围
 			using rangewise =
-				template_unary_computation_primitive<material_agent>::rangewise;
+				typename template_unary_computation_primitive<material_agent>::rangewise;
 
 			//带索引按范围
 			using rangewise_with_index =
-				template_unary_computation_primitive<material_agent>::rangewise_with_index;
+				typename template_unary_computation_primitive<material_agent>::rangewise_with_index;
 
 		};
 
@@ -490,7 +490,7 @@ namespace logicwise::detail
 
 			//按范围
 			using rangewise =
-				template_binary_computation_primitive<material_agent>::rangewise;
+				typename template_binary_computation_primitive<material_agent>::rangewise;
 
 		};
 

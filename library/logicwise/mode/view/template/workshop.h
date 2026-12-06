@@ -5,7 +5,9 @@
 #pragma once
 #include <logicwise/index/sampler.h>
 #include <logicwise/semantics/tag.h>
-#include <logicwise/semantics/resolve_core.h>
+#include <logicwise/semantics/assembly/resolve_module.h>
+#include <logicwise/semantics/assembly/resolve_core.h>
+#include <logicwise/semantics/assembly/resolve_shifter.h>
 #include "constraint.h"
 #include "product_component.h"
 
@@ -38,15 +40,14 @@ namespace logicwise::detail
 
 		//--------------------------------------------------------------------------------
 
-		using basic_core = resolve_basic_core<
-			material_agent,
-			template_view_component<template_view_workshop>
-		>;
+		using basic_core_component	= template_view_component<template_view_workshop>;
+		using basic_core			= resolve_module<material_agent, basic_core_component>;
 
 		//--------------------------------------------------------------------------------
 
 		struct [[nodiscard]] view
 			: resolve_core<ViewProtocol, template_view_workshop>
+			, resolve_shifter<ViewProtocol, Data>
 			, ViewProtocol::template materializer<Data>
 		{
 			using role_tag				= product_role_tag;

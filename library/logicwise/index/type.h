@@ -6,6 +6,7 @@
 #include <cstddef> //用于 std::size_t
 #include <utility> //用于 std::forward
 #include <array> //用于 std::array
+#include <algorithm> //用于 std::min, std::max
 #include <iterator> //用于 std::reverse_iterator
 
 
@@ -127,6 +128,30 @@ namespace logicwise::detail
 			return volume;
 		}
 
+		[[nodiscard]] constexpr std::size_t min() const noexcept requires (dimension >= 1) 
+		{
+			std::size_t min_component{ component[0] };
+
+			for (std::size_t i{ 1 }; i < dimension; ++i)
+			{
+				min_component = (std::min)(min_component, component[i]);
+			}
+
+			return min_component;
+		}
+
+		[[nodiscard]] constexpr std::size_t max() const noexcept requires (dimension >= 1) 
+		{
+			std::size_t max_component{ component[0] };
+
+			for (std::size_t i{ 1 }; i < dimension; ++i)
+			{
+				max_component = (std::max)(max_component, component[i]);
+			}
+
+			return max_component;
+		}
+
 		/*
 		[[nodiscard]] constexpr bool empty() const noexcept
 		{
@@ -182,7 +207,7 @@ namespace logicwise::detail
 		[[nodiscard]] static constexpr auto make_view_data(std::array<index_type, NewMaxSize> index_array,
 			std::size_t offset, std::size_t size) noexcept
 		{
-			return ViewData<index_type, NewMaxSize>{index_array, offset, size};
+			return ViewData<index_type, NewMaxSize>{ index_array, offset, size };
 		}
 	};
 

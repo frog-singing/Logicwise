@@ -1,0 +1,107 @@
+// Logicwise
+// Copyright (c) 2026 Frog Singing (@frog-singing)
+// SPDX-License-Identifier: MIT
+
+#pragma once
+#include <logicwise/external_detail/list.h>
+#include <logicwise/index/type.h>
+#include <cstddef> //用于 std::size_t
+#include <utility> //用于 std::index_sequence, std::make_index_sequence
+
+
+//逻辑导向::细节
+namespace logicwise::detail
+{
+	//语义::填充 semantics::padding================================================================================
+
+	//确保 PadList 是 value_list 的实例
+	template<typename PadList>
+	struct valuewise_aligning_padding_translation
+	{
+		template<std::size_t Arity>
+		struct with_arity
+		{
+			static_assert(PadList::size == Arity, "[logicwise] PadList size and Arity mismatch.");
+
+			using index_type = typename IndexTraitPadding<Arity>::index_type;
+			using embedded_index_type = typename IndexTrait<Arity>::index_type;
+
+			//确保 List 是 value_list 的实例
+			template<typename List, index_type Index, std::size_t Position>
+			struct element_impl
+			{
+				static_assert(Position < Arity, "[logicwise] Position out of digit range.");
+
+				static constexpr bool should_pad{ Index.should_pad[Position] };
+
+				template<bool ShouldPad, typename Dummy = void> //加入哑元参数避免内部类发生全特化
+				struct element_resolver
+				{
+					static constexpr auto element{ List::template element<Index[Position]> };
+				};
+
+				template<typename Dummy>
+				struct element_resolver<true, Dummy>
+				{
+					static constexpr auto element{ PadList::template element<Position> };
+				};
+
+				static constexpr auto element = element_resolver<should_pad>::element;
+			};
+
+			template<typename List, index_type Index, std::size_t Position>
+			static constexpr auto element = element_impl<List, Index, Position>::element;
+
+			//确保 List 是 value_list 的实例
+			template<typename... List>
+			struct material_shifter
+			{
+				static_assert(sizeof...(List) == Arity, "[logicwise] List count and Arity mismatch.");
+
+				static constexpr std::size_t max_extent{ Extent{ List::size... }.max() };
+
+				template<typename CurrentList, std::size_t CurrentColumn>
+				struct padded_list_impl
+				{
+					static constexpr auto pad{ PadList::template element<CurrentColumn> };
+
+					template<typename IndexSequence> struct append_padding_tail_impl;
+					template<std::size_t... PaddingRow> struct append_padding_tail_impl<std::index_sequence<PaddingRow...>>
+					{
+						template<auto... RawValue>
+						using append_padding_tail = value_list<RawValue..., ((void)PaddingRow, pad)...>;
+					};
+
+					template<auto... RawValue>
+					using append_padding_tail =
+						typename append_padding_tail_impl<std::make_index_sequence<max_extent - CurrentList::size>>
+						::template append_padding_tail<RawValue...>;
+
+					using padded_list = typename CurrentList::template apply<append_padding_tail>;
+				};
+
+				template<typename CurrentList, std::size_t CurrentColumn>
+				using padded_list = typename padded_list_impl<CurrentList, CurrentColumn>::padded_list;
+
+				template<typename IndexSequence> struct apply_impl;
+				template<std::size_t... Column> struct apply_impl<std::index_sequence<Column...>>
+				{
+					template<template<typename...> typename MaterialAgent>
+					using apply = MaterialAgent<padded_list<List, Column>...>;
+				};
+
+				template<template<typename...> typename MaterialAgent>
+				using apply = typename apply_impl<std::make_index_sequence<Arity>>
+					::template apply<MaterialAgent>;
+			};
+
+			static constexpr embedded_index_type project(const index_type& index) noexcept
+			{
+				return index.component;
+			}
+
+		};
+
+	};
+
+}

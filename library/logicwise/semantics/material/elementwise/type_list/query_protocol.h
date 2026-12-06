@@ -41,10 +41,10 @@ namespace logicwise::detail
 			struct core : basic_core
 			{
 				using basic_core::count;
-				using basic_core::find_first_index;
-				using basic_core::find_last_index;
 				using basic_core::find_first;
 				using basic_core::find_last;
+				using basic_core::find_first_index;
+				using basic_core::find_last_index;
 
 				//================================================================================
 
@@ -52,16 +52,16 @@ namespace logicwise::detail
 				[[nodiscard]] static constexpr std::size_t count() noexcept { return 0; }
 
 				template<template<typename> typename>
-				[[nodiscard]] static constexpr std::optional<index_type> find_first_index() noexcept { return {}; }
-
-				template<template<typename> typename>
-				[[nodiscard]] static constexpr std::optional<index_type> find_last_index() noexcept { return {}; }
-
-				template<template<typename> typename>
 				[[nodiscard]] static constexpr auto find_first() noexcept { return null_object; }
 
 				template<template<typename> typename>
 				[[nodiscard]] static constexpr auto find_last() noexcept { return null_object; }
+
+				template<template<typename> typename>
+				[[nodiscard]] static constexpr std::optional<index_type> find_first_index() noexcept { return {}; }
+
+				template<template<typename> typename>
+				[[nodiscard]] static constexpr std::optional<index_type> find_last_index() noexcept { return {}; }
 
 			};
 
@@ -98,10 +98,10 @@ namespace logicwise::detail
 			struct core : basic_core
 			{
 				using basic_core::count;
-				using basic_core::find_first_index;
-				using basic_core::find_last_index;
 				using basic_core::find_first;
 				using basic_core::find_last;
+				using basic_core::find_first_index;
+				using basic_core::find_last_index;
 
 				//================================================================================
 
@@ -109,20 +109,6 @@ namespace logicwise::detail
 				[[nodiscard]] static constexpr std::size_t count()
 				{
 					return execute_query< typename query_executor::count >
-						(trait_predicate_solver<Predicate, probe_index>{});
-				}
-
-				template<template<typename> typename Predicate>
-				[[nodiscard]] static constexpr std::optional<index_type> find_first_index()
-				{
-					return execute_query< typename query_executor::find_first_index >
-						(trait_predicate_solver<Predicate, probe_index>{});
-				}
-
-				template<template<typename> typename Predicate>
-				[[nodiscard]] static constexpr std::optional<index_type> find_last_index()
-				{
-					return execute_query< typename query_executor::find_last_index >
 						(trait_predicate_solver<Predicate, probe_index>{});
 				}
 
@@ -140,6 +126,20 @@ namespace logicwise::detail
 					return execute_query< typename query_executor::template find_last<
 						default_content, trait_predicate_solver<Predicate, probe_index>
 					> >();
+				}
+
+				template<template<typename> typename Predicate>
+				[[nodiscard]] static constexpr std::optional<index_type> find_first_index()
+				{
+					return execute_query< typename query_executor::find_first_index >
+						(trait_predicate_solver<Predicate, probe_index>{});
+				}
+
+				template<template<typename> typename Predicate>
+				[[nodiscard]] static constexpr std::optional<index_type> find_last_index()
+				{
+					return execute_query< typename query_executor::find_last_index >
+						(trait_predicate_solver<Predicate, probe_index>{});
 				}
 
 			};

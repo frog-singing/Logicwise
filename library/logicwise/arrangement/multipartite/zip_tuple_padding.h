@@ -45,14 +45,7 @@ namespace logicwise::detail
 
 		static constexpr std::size_t index_count(const extent_type& extent) noexcept
 		{
-			std::size_t count{ extent.i() };
-
-			for (std::size_t i{ 1 }; i < arity; ++i)
-			{
-				count = (std::max)(count, extent[i]);
-			}
-
-			return count;
+			return extent.max();
 		}
 
 		static constexpr auto unrank(const extent_type& extent, std::size_t scalar_index) noexcept

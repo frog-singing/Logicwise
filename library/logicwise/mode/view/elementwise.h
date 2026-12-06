@@ -66,7 +66,7 @@ namespace logicwise::detail
 		{
 			static_assert(typewise::error_context<ContainerType>,
 				"[logicwise] Instance view not supported.\n"
-				"Hint: try 'to_value_list<Container>' to treat a contianer as a value list,\n"
+				"Hint: try 'to_value_list<Container>' to treat a container as a value list,\n"
 				"  where <Container> must be an NTTP (non-type template parameter).");
 
 			return false;
