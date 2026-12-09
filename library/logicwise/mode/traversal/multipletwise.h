@@ -52,12 +52,13 @@ namespace logicwise::detail
             >::traversal{};
         }
 
-        /*
         template<VectorLike ContainerType>
         static constexpr auto in(ContainerType&& container)
         {
-            explore_later<ContainerType>();
+            detail::explore_later<ContainerType>();
+			return false;
 
+			/*
 			using TraversalProtocol =
                 multipletwise_vector_like_container_traversal_protocol<ContainerType, Arrangement::arity>;
 
@@ -66,9 +67,10 @@ namespace logicwise::detail
                 Arrangement,
                 typename ModeOption::template index_traverser<Arrangement>
             >::traversal{ std::forward<ContainerType>(container) };
-        }
-        */
+			*/
 
+        }
+        
         template<typename WrapperInstance>
         static constexpr auto in()
         {

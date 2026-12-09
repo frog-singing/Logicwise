@@ -5,6 +5,7 @@
 #pragma once
 #include <logicwise/external_detail/list.h>
 #include <logicwise/index/type.h>
+#include <logicwise/arrangement/view_arrangement/view_arrangement.h>
 #include <cstddef> //用于 std::size_t
 #include <utility> //用于 std::index_sequence, std::make_index_sequence
 
@@ -16,7 +17,7 @@ namespace logicwise::detail
 
 	//确保 PadList 是 value_list 的实例
 	template<typename PadList>
-	struct valuewise_aligning_padding_translation
+	struct value_list_aligning_padding_translation
 	{
 		template<std::size_t Arity>
 		struct with_arity
@@ -30,11 +31,12 @@ namespace logicwise::detail
 			template<typename List, index_type Index, std::size_t Position>
 			struct element_impl
 			{
-				static_assert(Position < Arity, "[logicwise] Position out of digit range.");
+				static_assert(Position < Arity, "[logicwise] Position out of Arity range.");
 
 				static constexpr bool should_pad{ Index.should_pad[Position] };
 
-				template<bool ShouldPad, typename Dummy = void> //加入哑元参数避免内部类发生全特化
+				//加入哑元参数避免内部类发生全特化
+				template<bool ShouldPad, typename Dummy = void>
 				struct element_resolver
 				{
 					static constexpr auto element{ List::template element<Index[Position]> };
@@ -58,7 +60,11 @@ namespace logicwise::detail
 			{
 				static_assert(sizeof...(List) == Arity, "[logicwise] List count and Arity mismatch.");
 
-				static constexpr std::size_t max_extent{ Extent{ List::size... }.max() };
+				//当 sizeof...(List) == 0 时，max_extent 不会被调用，但是需要一个默认值
+				static constexpr std::size_t max_extent = []{
+					if constexpr (sizeof...(List) == 0) { return 0; }
+					else { return Extent{ List::size... }.max(); }
+				}();
 
 				template<typename CurrentList, std::size_t CurrentColumn>
 				struct padded_list_impl
@@ -99,6 +105,9 @@ namespace logicwise::detail
 			{
 				return index.component;
 			}
+
+			template<Extent<Arity> ContextExtent>
+			using view_arrangement = multipartite_view_arrangement_with_padding<ContextExtent>;
 
 		};
 

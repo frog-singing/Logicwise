@@ -2,7 +2,7 @@
 
 # Logicwise
 
-*Factory for C++ Concepts*
+*A Concept Factory & Type-Relational Database for C++20*
 
 English | [简体中文](README.zh-Hans.md)
 

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include "rangewise/impl.h"
+#include "rangewise/rangewise.h"
 
 
 //逻辑导向

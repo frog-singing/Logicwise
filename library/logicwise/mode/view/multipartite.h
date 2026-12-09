@@ -7,8 +7,8 @@
 #include <logicwise/external_detail/list.h>
 #include <logicwise/index/initial_view_data.h>
 #include <logicwise/semantics/list_batch.h>
-#include <logicwise/semantics/material/multipartite/type_list/view_protocol.h>
-#include <logicwise/semantics/material/multipartite/value_list/view_protocol.h>
+#include <logicwise/semantics/material/multipartite/concrete/type_list/view_protocol.h>
+#include <logicwise/semantics/material/multipartite/concrete/value_list/view_protocol.h>
 #include "template/workshop.h"
 #include <cstddef> //用于 std::size_t
 

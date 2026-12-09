@@ -7,8 +7,8 @@
 #include <logicwise/external_detail/list.h>
 #include <logicwise/external_detail/vector_like.h>
 #include <logicwise/semantics/list_batch.h>
-#include <logicwise/semantics/material/multipartite/type_list/query_protocol.h>
-#include <logicwise/semantics/material/multipartite/value_list/query_protocol.h>
+#include <logicwise/semantics/material/multipartite/concrete/type_list/query_protocol.h>
+#include <logicwise/semantics/material/multipartite/concrete/value_list/query_protocol.h>
 
 #include "template/workshop.h"
 #include "instance/workshop.h"
@@ -56,13 +56,14 @@ namespace logicwise::detail
 			>::query{};
 		}
 
-		/*
 		template<VectorLike... ContainerType>
 			requires (sizeof...(ContainerType) > 0)
 		static constexpr auto among(ContainerType&&... container)
 		{
-			explore_later<ContainerType...>();
+			detail::explore_later<ContainerType...>();
+			return false;
 
+			/*
 			constexpr std::size_t Arity{ sizeof...(ContainerType) };
 			using ContextArrangement = typename Arrangement::template arrangement<Arity>;
 
@@ -73,8 +74,9 @@ namespace logicwise::detail
 				QueryProtocol,
 				ContextArrangement
 			>::query{ std::forward<ContainerType>(container)... };
+			*/
+
 		}
-		*/
 
 		template<typename... WrapperInstance>
 		static constexpr auto among()

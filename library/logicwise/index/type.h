@@ -26,7 +26,7 @@ namespace logicwise::detail
 	template<std::size_t Dimension>
 	struct Extent;
 
-	template<typename IndexType, std::size_t Size>
+	template<typename IndexType, std::size_t MaxSize>
 	struct ViewData;
 }
 

@@ -52,12 +52,13 @@ namespace logicwise::detail
 			>::verification{};
 		}
 
-		/*
 		template<VectorLike ContainerType>
 		static constexpr auto in(ContainerType&& container)
 		{
-			explore_later<ContainerType>();
+			detail::explore_later<ContainerType>();
+			return false;
 
+			/*
 			using VerificationProtocol =
 				multipletwise_vector_like_container_verification_protocol<ContainerType, Arrangement::arity>;
 
@@ -66,9 +67,10 @@ namespace logicwise::detail
 				Quantifier,
 				Arrangement
 			>::verification{ std::forward<ContainerType>(container) };
-		}
-		*/
+			*/
 
+		}
+		
 		template<typename WrapperInstance>
 		static constexpr auto in()
 		{

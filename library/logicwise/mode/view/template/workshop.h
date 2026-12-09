@@ -47,8 +47,8 @@ namespace logicwise::detail
 
 		struct [[nodiscard]] view
 			: resolve_core<ViewProtocol, template_view_workshop>
-			, resolve_shifter<ViewProtocol, Data>
 			, ViewProtocol::template materializer<Data>
+			, resolve_shifter<ViewProtocol, Data>
 		{
 			using role_tag				= product_role_tag;
 			using mode_tag				= view_mode_tag;
