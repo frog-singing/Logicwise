@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
+#include <logicwise/arrangement/view_arrangement/view_arrangement.h>
 #include <logicwise/mode/view/template/adaptor.h>
 #include <logicwise/semantics/material/component/error_reporter/multi_value_list.h>
 #include <logicwise/semantics/material/component/extended_core/multi_value_list/view.h>
@@ -32,6 +33,17 @@ namespace logicwise::detail
 			: multi_value_list_materializer<material_agent, Data>::elementwise
 			, multi_value_list_materializer<material_agent, Data>::rangewise
 		{};
+
+		template<auto Data>
+		struct shifter
+		{
+			[[nodiscard]] static constexpr auto to_arrangement()
+			{
+				return typename multipletwise_view_arrangement<material_agent::extent>
+					::template with_data<Data>{};
+			}
+
+		};
 
 	};
 

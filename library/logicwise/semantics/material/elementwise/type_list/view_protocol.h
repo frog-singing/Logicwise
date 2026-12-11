@@ -5,6 +5,7 @@
 #pragma once
 #include <logicwise/external_detail/exosuit.h>
 #include <logicwise/external_detail/list.h>
+#include <logicwise/arrangement/view_arrangement/view_arrangement.h>
 #include <logicwise/mode/view/template/adaptor.h>
 #include <logicwise/semantics/material/component/materializer/default_container_type.h>
 #include "agent.h"
@@ -445,6 +446,17 @@ namespace logicwise::detail
 				error_reporter::elementwise::template incompatible_to_instance_mapping<MappingType>();
 
 				return TypeWrapper<>{};
+			}
+
+		};
+
+		template<auto Data>
+		struct shifter
+		{
+			[[nodiscard]] static constexpr auto to_arrangement()
+			{
+				return typename elementwise_view_arrangement<material_agent::extent>
+					::template with_data<Data>{};
 			}
 
 		};
