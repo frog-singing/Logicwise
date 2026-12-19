@@ -3,28 +3,25 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
+#include <logicwise/external_detail/exosuit.h>
 #include <cstddef> //用于 std::size_t
-#include <utility> //用于 std::forward
+#include <utility> //用于 std::index_sequence, std::make_index_sequence, std::forward
 #include <array> //用于 std::array
+#include <concepts> //用于 std::same_as, std::convertible_to，C++20标准
 #include <algorithm> //用于 std::min, std::max
 #include <iterator> //用于 std::reverse_iterator
 
 
 namespace logicwise::detail
 {
+	template<std::size_t Dimension>
+	struct Extent;
+
 	template<typename IndexType>
 	struct IndexProtocol;
 
-	struct IndexTraitScalar;
-
-	template<std::size_t Dimension>
-	struct IndexTrait;
-
-	template<std::size_t Dimension>
-	struct IndexTraitPadding;
-
-	template<std::size_t Dimension>
-	struct Extent;
+	template<typename IndexType>
+	struct IndexTypeTrait;
 
 	template<typename IndexType, std::size_t MaxSize>
 	struct ViewData;
@@ -35,65 +32,6 @@ namespace logicwise::detail
 namespace logicwise::detail
 {
 	//索引 index================================================================================
-
-	//索引协议
-	template<typename IndexType>
-	struct IndexProtocol
-	{
-		using index_type = IndexType;
-
-		template<index_type... Index>
-		struct index_sequence
-		{
-			template<template<index_type...> typename Wrapper>
-			using apply = Wrapper<Index...>;
-
-			template<typename Invocable>
-			static constexpr decltype(auto) invoke(Invocable&& invocable)
-			{
-				return std::forward<Invocable>(invocable).template operator() < Index... > ();
-			}
-		};
-
-	};
-
-	//标量索引特征
-	struct IndexTraitScalar : IndexProtocol<
-		std::size_t // index_type
-	>{};
-
-	//索引特征
-	using IndexTrait0D = IndexTrait<0>;
-	using IndexTrait1D = IndexTrait<1>;
-	using IndexTrait2D = IndexTrait<2>;
-	//using IndexTrait3D = IndexTrait<3>;
-
-	template<std::size_t Dimension>
-	struct IndexTrait : IndexProtocol<
-		std::array<std::size_t, Dimension> // index_type
-	>{ static constexpr std::size_t dimension{ Dimension }; };
-
-	//带填充索引特征
-	using IndexTraitPadding0D = IndexTraitPadding<0>;
-	using IndexTraitPadding1D = IndexTraitPadding<1>;
-	using IndexTraitPadding2D = IndexTraitPadding<2>;
-
-	template<std::size_t Dimension>
-	struct [[nodiscard]] IndexPadding
-	{
-		static constexpr std::size_t dimension{ Dimension };
-
-		std::array<std::size_t, dimension> component{}; //分量
-		std::array<bool, dimension> should_pad{}; // true 表示填充
-
-		[[nodiscard]] auto operator<=>(const IndexPadding&) const = default;
-		[[nodiscard]] constexpr std::size_t operator[](std::size_t i) const noexcept { return component[i]; }
-	};
-
-	template<std::size_t Dimension>
-	struct IndexTraitPadding : IndexProtocol<
-		IndexPadding<Dimension> // index_type
-	>{ static constexpr std::size_t dimension{ Dimension }; };
 
 	//规模
 	using Extent0D = Extent<0>;
@@ -120,7 +58,7 @@ namespace logicwise::detail
 
 		[[nodiscard]] bool operator==(const Extent&) const = default;
 		[[nodiscard]] constexpr std::size_t operator[](std::size_t i) const noexcept { return component[i]; }
-		
+
 		[[nodiscard]] constexpr std::size_t volume() const noexcept
 		{
 			std::size_t volume{ 1 };
@@ -155,15 +93,29 @@ namespace logicwise::detail
 		/*
 		[[nodiscard]] constexpr bool empty() const noexcept
 		{
-			for (auto value : component) { if (!value) return true; }
-			return false;
+		for (auto value : component) { if (!value) return true; }
+		return false;
 		}
 
 		constexpr void zero() noexcept
 		{
-			component.fill(0);
+		component.fill(0);
 		}
 		*/
+
+		[[nodiscard]] constexpr auto push_front(std::size_t head) const noexcept
+		{
+			return [&] <std::size_t... I> (std::index_sequence<I...>) {
+				return Extent<dimension + 1>{ head, component[I]... };
+			}(std::make_index_sequence<dimension>{});
+		}
+
+		[[nodiscard]] constexpr auto push_back(std::size_t tail) const noexcept
+		{
+			return [&] <std::size_t... I> (std::index_sequence<I...>) {
+				return Extent<dimension + 1>{ component[I]..., tail };
+			}(std::make_index_sequence<dimension>{});
+		}
 
 	};
 
@@ -172,6 +124,96 @@ namespace logicwise::detail
 
 	template<std::size_t Dimension>
 	Extent(std::array<std::size_t, Dimension>) -> Extent<Dimension>;
+
+	//--------------------------------------------------------------------------------
+
+	//索引协议
+	template<typename IndexType>
+	struct IndexProtocol
+	{
+		using index_type = IndexType;
+
+		template<index_type... Index>
+		struct index_sequence
+		{
+			template<template<index_type...> typename Wrapper>
+			using apply = Wrapper<Index...>;
+
+			template<typename Invocable>
+			static constexpr decltype(auto) invoke(Invocable&& invocable)
+			{
+				return std::forward<Invocable>(invocable).template operator() < Index... > ();
+			}
+		};
+
+	};
+
+	//索引类型特征
+	template<typename IndexType>
+	struct IndexTypeTrait
+	{
+		static_assert(typewise::error_context<IndexType>, "[logicwise] Invalid index type.");
+	};
+
+	template<typename DecomposedIndexType, std::size_t Dimension>
+		requires requires { IndexTypeTrait<DecomposedIndexType>::index_extent; }
+	struct IndexTypeTrait<std::array<DecomposedIndexType, Dimension>>
+		: IndexProtocol<std::array<DecomposedIndexType, Dimension>>
+	{
+		static constexpr auto index_extent
+		{
+			IndexTypeTrait<DecomposedIndexType>::index_extent.push_front(Dimension)
+		};
+
+		using decomposed_index_type = DecomposedIndexType;
+	};
+
+	//标量索引特征
+	template<>
+	struct IndexTypeTrait<std::size_t> : IndexProtocol<std::size_t>
+	{
+		static constexpr Extent0D index_extent{};
+	};
+
+	using IndexTraitScalar = IndexTypeTrait<std::size_t>;
+
+	//索引特征
+	template<std::size_t Dimension>
+	using IndexTrait = IndexTypeTrait<std::array<std::size_t, Dimension>>;
+
+	using IndexTrait0D = IndexTrait<0>;
+	using IndexTrait1D = IndexTrait<1>;
+	using IndexTrait2D = IndexTrait<2>;
+	//using IndexTrait3D = IndexTrait<3>;
+
+	//带填充索引特征
+	template<std::size_t Dimension>
+	struct [[nodiscard]] IndexPadding
+	{
+		static constexpr std::size_t dimension{ Dimension };
+
+		std::array<std::size_t, dimension> component{}; //分量
+		std::array<bool, dimension> should_pad{}; // true 表示填充
+
+		[[nodiscard]] auto operator<=>(const IndexPadding&) const = default;
+		[[nodiscard]] constexpr std::size_t operator[](std::size_t i) const noexcept { return component[i]; }
+	};
+
+	template<std::size_t Dimension>
+	struct IndexTypeTrait<IndexPadding<Dimension>>
+		: IndexProtocol<IndexPadding<Dimension>>
+	{
+		static constexpr Extent1D index_extent{ Dimension };
+	};
+
+	template<std::size_t Dimension>
+	using IndexTraitPadding = IndexTypeTrait<IndexPadding<Dimension>>;
+
+	using IndexTraitPadding0D = IndexTraitPadding<0>;
+	using IndexTraitPadding1D = IndexTraitPadding<1>;
+	using IndexTraitPadding2D = IndexTraitPadding<2>;
+
+	//--------------------------------------------------------------------------------
 
 	//视图数据
 	template<typename IndexType, std::size_t MaxSize>

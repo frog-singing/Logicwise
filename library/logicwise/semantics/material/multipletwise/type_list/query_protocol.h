@@ -11,6 +11,13 @@
 #include <cstddef> //用于 std::size_t
 
 
+namespace logicwise::detail
+{
+	template<typename MaterialAgent>
+	struct multipletwise_type_list_query_protocol_ticket;
+}
+
+
 //逻辑导向::细节
 namespace logicwise::detail
 {
@@ -18,9 +25,15 @@ namespace logicwise::detail
 
 	//确保 List 是 type_list 的实例
 	template<typename List, std::size_t Arity>
-	struct multipletwise_type_list_query_protocol
+	using multipletwise_type_list_query_protocol =
+		multipletwise_type_list_query_protocol_ticket<
+			multipletwise_type_list_agent<List, Arity>
+		>;
+
+	template<typename MaterialAgent>
+	struct multipletwise_type_list_query_protocol_ticket
 	{
-		using material_agent	= multipletwise_type_list_agent<List, Arity>;
+		using material_agent	= MaterialAgent;
 		using query_executor	= template_query_executor<material_agent>;
 		using default_content	= multi_type_list_default_content;
 		using error_reporter	= multi_type_list_error_reporter<material_agent>;

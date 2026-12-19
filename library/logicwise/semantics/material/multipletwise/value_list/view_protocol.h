@@ -3,13 +3,25 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/arrangement/view_arrangement/view_arrangement.h>
 #include <logicwise/mode/view/template/adaptor.h>
 #include <logicwise/semantics/material/component/error_reporter/multi_value_list.h>
 #include <logicwise/semantics/material/component/extended_core/multi_value_list/view.h>
 #include <logicwise/semantics/material/component/materializer/multi_value_list.h>
+
+//用于 rearrange 组件
+#include <logicwise/semantics/assembly/resolve_module.h>
+#include <logicwise/semantics/material/multipletwise/extended_core/rearrange/component.h>
+
 #include "agent.h"
+#include "view_shifter.h"
 #include <cstddef> //用于 std::size_t
+
+
+namespace logicwise::detail
+{
+	template<typename MaterialAgent>
+	struct multipletwise_value_list_view_protocol_ticket;
+}
 
 
 //逻辑导向::细节
@@ -19,14 +31,28 @@ namespace logicwise::detail
 
 	//确保 List 是 value_list 的实例
 	template<typename List, std::size_t Arity>
-	struct multipletwise_value_list_view_protocol
+	using multipletwise_value_list_view_protocol =
+		multipletwise_value_list_view_protocol_ticket<
+			multipletwise_value_list_agent<List, Arity>
+		>;
+
+	template<typename MaterialAgent>
+	struct multipletwise_value_list_view_protocol_ticket
 	{
-		using material_agent	= multipletwise_value_list_agent<List, Arity>;
+		using material_agent	= MaterialAgent;
 		using view_adaptor		= template_view_adaptor;
 		using error_reporter	= multi_value_list_error_reporter<material_agent>;
 
-		template<typename TraversalWorkshop>
-		using extended_core = multi_value_list_view_extended_core<TraversalWorkshop>;
+		template<typename ViewWorkshop>
+		struct extended_core
+		{
+			using extended_core_module = multi_value_list_view_extended_core<ViewWorkshop>;
+
+			struct core
+				: resolve_module<material_agent, extended_core_module>
+				, rearrange_component<ViewWorkshop>::component
+			{};
+		};
 
 		template<auto Data>
 		struct materializer
@@ -35,15 +61,7 @@ namespace logicwise::detail
 		{};
 
 		template<auto Data>
-		struct shifter
-		{
-			[[nodiscard]] static constexpr auto to_arrangement()
-			{
-				return typename multipletwise_view_arrangement<material_agent::extent>
-					::template with_data<Data>{};
-			}
-
-		};
+		using shifter = typename multipletwise_value_list_view_shifter<material_agent, Data>::shifter;
 
 	};
 

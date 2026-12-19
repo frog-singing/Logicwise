@@ -11,6 +11,17 @@ namespace logicwise::detail
 {
 	//语义::计算 semantics::computation================================================================================
 
+	struct default_type_verifier_fn
+	{
+		template<typename>
+		constexpr bool operator()() const noexcept { return true; }
+
+		static constexpr bool is_default{ true };
+	};
+
+	inline constexpr default_type_verifier_fn default_type_verifier{};
+
+
 	template<typename ComputationPrimitive>
 	struct template_unary_computation_operator
 	{
@@ -89,6 +100,60 @@ namespace logicwise::detail
 				execute<Index>();
 			}
 
+		};
+
+		//函数 function================================================================================
+
+		template<typename Function>
+		struct type_function_evaluator
+		{
+			template<auto Index, auto TypeVerifier = default_type_verifier>
+			static constexpr bool evaluatable = requires
+			{
+				requires TypeVerifier.template operator()<
+					decltype(ComputationPrimitive::template invoke_at<Function, Index>())
+				>();
+			};
+
+			template<auto Index>
+			static constexpr decltype(auto) evaluate()
+			{
+				return ComputationPrimitive::template invoke_at<Function, Index>();
+			}
+
+			template<auto Index>
+			constexpr decltype(auto) operator()()
+			{
+				return evaluate<Index>();
+			}
+		};
+
+		//--------------------------------------------------------------------------------
+
+		template<typename FunctionType>
+		struct instance_function_evaluator
+		{
+			template<auto Index, auto TypeVerifier = default_type_verifier>
+			static constexpr bool evaluatable = requires(FunctionType& function)
+			{
+				requires TypeVerifier.template operator()<
+					decltype(ComputationPrimitive::template invoke_at<Index>(function))
+				>();
+			};
+
+			FunctionType& function;
+
+			template<auto Index>
+			constexpr decltype(auto) evaluate()
+			{
+				return ComputationPrimitive::template invoke_at<Index>(function);
+			}
+
+			template<auto Index>
+			constexpr decltype(auto) operator()()
+			{
+				return evaluate<Index>();
+			}
 		};
 
 		//组合子 combinator================================================================================

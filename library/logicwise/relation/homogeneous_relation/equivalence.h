@@ -15,7 +15,7 @@ namespace logicwise::detail::typewise
 	struct default_equivalence_relation_fn
 	{
 		template<typename T1, typename T2>
-		constexpr bool operator()() const { return typewise::same_as<T1, T2>; }
+		constexpr bool operator()() const noexcept { return typewise::same_as<T1, T2>; }
 
 		static constexpr bool is_default{ true };
 	};
@@ -31,7 +31,7 @@ namespace logicwise::detail::valuewise
 	struct default_equivalence_relation_fn
 	{
 		template<auto V1, auto V2>
-		constexpr bool operator()() const { return valuewise::equal_to<V1, V2>; }
+		constexpr bool operator()() const noexcept { return valuewise::equal_to<V1, V2>; }
 
 		static constexpr bool is_default{ true };
 	};

@@ -126,7 +126,9 @@ namespace logicwise::detail
 	template<> struct zip_tuple_truncation_impl<1> { using type = multipartite_element; };
 	template<> struct zip_tuple_truncation_impl<2> { using type = multipartite_zip_pair_truncation; };
 
-	struct zip_tuple_truncation : multipartite_arrangement_tag
+	struct zip_tuple_truncation
+		: multipartite_arrangement_tag
+		, uninstantiated_arrangement_tag
 	{
 		template<std::size_t Arity>
 		using arrangement = zip_tuple_truncation_impl<Arity>::type;

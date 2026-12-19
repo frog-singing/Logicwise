@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/external_detail/quantifier.h>
 #include <logicwise/semantics/tag.h>
 #include <logicwise/index/index_traverser_selector.h>
 

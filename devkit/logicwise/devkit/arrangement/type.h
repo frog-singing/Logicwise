@@ -16,6 +16,7 @@ namespace logicwise::devkit::arrangement
 	using logicwise::detail::multipletwise_arrangement_tag;
 	using logicwise::detail::bipartite_arrangement_tag;
 	using logicwise::detail::multipartite_arrangement_tag;
+	using logicwise::detail::uninstantiated_arrangement_tag;
 	using logicwise::detail::arrangement_with_padding_tag;
 
 }
@@ -24,6 +25,11 @@ namespace logicwise::devkit::arrangement
 //逻辑导向::开发套件::索引
 namespace logicwise::devkit::index
 {
+	using logicwise::detail::Extent;
+	using logicwise::detail::Extent0D;
+	using logicwise::detail::Extent1D;
+	using logicwise::detail::Extent2D;
+
 	using logicwise::detail::IndexTraitScalar;
 
 	using logicwise::detail::IndexTrait;
@@ -36,10 +42,5 @@ namespace logicwise::devkit::index
 	using logicwise::detail::IndexTraitPadding0D;
 	using logicwise::detail::IndexTraitPadding1D;
 	using logicwise::detail::IndexTraitPadding2D;
-
-	using logicwise::detail::Extent;
-	using logicwise::detail::Extent0D;
-	using logicwise::detail::Extent1D;
-	using logicwise::detail::Extent2D;
 
 }

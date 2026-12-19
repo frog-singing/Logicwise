@@ -3,19 +3,21 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/external_detail/exosuit.h>
-#include <logicwise/external_detail/list.h>
-#include <logicwise/arrangement/view_arrangement/view_arrangement.h>
 #include <logicwise/mode/view/template/adaptor.h>
-#include <logicwise/semantics/material/component/materializer/default_container_type.h>
 #include "agent.h"
 #include "error_reporter.h"
-#include <concepts> //用于 std::same_as，C++20标准
-#include <utility> //用于 std::index_sequence, std::make_index_sequence
-#include <type_traits> //用于 std::remove_reference_t
-#include <cstddef> //用于 std::size_t
-#include <variant> //用于 std::monostate
-#include <array> //用于 std::array
+#include "materializer.h"
+#include "view_shifter.h"
+
+
+namespace logicwise::detail
+{
+	template<typename MaterialAgent>
+	struct value_list_view_protocol_ticket;
+
+	template<typename ViewWorkshop>
+	struct value_list_view_extended_core;
+}
 
 
 //逻辑导向::细节
@@ -25,438 +27,258 @@ namespace logicwise::detail
 	
 	//确保 List 是 value_list 的实例
 	template<typename List>
-	struct value_list_view_protocol
+	using value_list_view_protocol =
+		value_list_view_protocol_ticket<
+			value_list_agent<List>
+		>;
+
+	template<typename MaterialAgent>
+	struct value_list_view_protocol_ticket
 	{
-		using material_agent	= value_list_agent<List>;
+		using material_agent	= MaterialAgent;
 		using view_adaptor		= template_view_adaptor;
 		using error_reporter	= value_list_error_reporter;
 
 		template<typename ViewWorkshop>
-		struct extended_core
-		{
-			using index_type = typename material_agent::index_type;
+		using extended_core = value_list_view_extended_core<ViewWorkshop>;
 
-			template<template<auto> typename Predicate, index_type ProbeIndex>
-			using trait_predicate_solver = typename material_agent::template trait_predicate_solver<Predicate, ProbeIndex>;
-
-			template<template<auto, auto> typename HomogeneousRelation, index_type ProbeIndex1, index_type ProbeIndex2>
-			using trait_homogeneous_relation_solver =
-				typename material_agent::template trait_homogeneous_relation_solver<HomogeneousRelation, ProbeIndex1, ProbeIndex2>;
-
-			//--------------------------------------------------------------------------------
-
-			using basic_core	= typename ViewWorkshop::basic_core;
-			using extent_trait	= typename ViewWorkshop::extent_trait;
-
-			template<typename Adaptor>
-			using new_view = typename ViewWorkshop::template new_view<Adaptor>;
-			
-			//--------------------------------------------------------------------------------
-
-			static constexpr auto probe_index = extent_trait::probe_index;
-
-			//================================================================================
-
-			struct core : basic_core
-			{
-				using basic_core::take_while;
-				using basic_core::take_until;
-				using basic_core::drop_while;
-				using basic_core::drop_until;
-				using basic_core::take_last_while;
-				using basic_core::take_last_until;
-				using basic_core::drop_last_while;
-				using basic_core::drop_last_until;
-
-				using basic_core::select;
-				using basic_core::remove;
-
-				using basic_core::unique_first;
-				using basic_core::unique_last;
-				using basic_core::unique_adjacent_first;
-				using basic_core::unique_adjacent_last;
-
-				using basic_core::sort;
-
-				using basic_core::sort_with_partial_weak_order;
-				using basic_core::unique_first_with_partial_weak_order;
-				using basic_core::unique_last_with_partial_weak_order;
-
-				using basic_core::sort_topologically;
-
-				using basic_core::sort_topologically_with_partial_partial_order;
-
-				//================================================================================
-
-				template<template<auto> typename Predicate>
-				static constexpr auto take_while()
-				{
-					return new_view< typename view_adaptor::template take_while<
-						trait_predicate_solver<Predicate, probe_index>
-					> >{};
-				}
-
-				template<template<auto> typename Predicate>
-				static constexpr auto take_until()
-				{
-					return new_view< typename view_adaptor::template take_until<
-						trait_predicate_solver<Predicate, probe_index>
-					> >{};
-				}
-
-				template<template<auto> typename Predicate>
-				static constexpr auto drop_while()
-				{
-					return new_view< typename view_adaptor::template drop_while<
-						trait_predicate_solver<Predicate, probe_index>
-					> >{};
-				}
-
-				template<template<auto> typename Predicate>
-				static constexpr auto drop_until()
-				{
-					return new_view< typename view_adaptor::template drop_until<
-						trait_predicate_solver<Predicate, probe_index>
-					> >{};
-				}
-
-				template<template<auto> typename Predicate>
-				static constexpr auto take_last_while()
-				{
-					return new_view< typename view_adaptor::template take_last_while<
-						trait_predicate_solver<Predicate, probe_index>
-					> >{};
-				}
-
-				template<template<auto> typename Predicate>
-				static constexpr auto take_last_until()
-				{
-					return new_view< typename view_adaptor::template take_last_until<
-						trait_predicate_solver<Predicate, probe_index>
-					> >{};
-				}
-
-				template<template<auto> typename Predicate>
-				static constexpr auto drop_last_while()
-				{
-					return new_view< typename view_adaptor::template drop_last_while<
-						trait_predicate_solver<Predicate, probe_index>
-					> >{};
-				}
-
-				template<template<auto> typename Predicate>
-				static constexpr auto drop_last_until()
-				{
-					return new_view< typename view_adaptor::template drop_last_until<
-						trait_predicate_solver<Predicate, probe_index>
-					> >{};
-				}
-
-				//--------------------------------------------------------------------------------
-
-				template<template<auto> typename Predicate>
-				static constexpr auto select()
-				{
-					return new_view< typename view_adaptor::template select<
-						trait_predicate_solver<Predicate, probe_index>
-					> >{};
-				}
-
-				template<template<auto> typename Predicate>
-				static constexpr auto remove()
-				{
-					return new_view< typename view_adaptor::template remove<
-						trait_predicate_solver<Predicate, probe_index>
-					> >{};
-				}
-
-				//--------------------------------------------------------------------------------
-
-				template<template<auto, auto> typename EquivalenceRelation>
-				static constexpr auto unique_first()
-				{
-					return new_view< typename view_adaptor::template unique_first<
-						trait_homogeneous_relation_solver<EquivalenceRelation, probe_index, probe_index>
-					> >{};
-				}
-
-				template<template<auto, auto> typename EquivalenceRelation>
-				static constexpr auto unique_last()
-				{
-					return new_view< typename view_adaptor::template unique_last<
-						trait_homogeneous_relation_solver<EquivalenceRelation, probe_index, probe_index>
-					> >{};
-				}
-
-				template<template<auto, auto> typename EquivalenceRelation>
-				static constexpr auto unique_adjacent_first()
-				{
-					return new_view< typename view_adaptor::template unique_adjacent_first<
-						trait_homogeneous_relation_solver<EquivalenceRelation, probe_index, probe_index>
-					> >{};
-				}
-
-				template<template<auto, auto> typename EquivalenceRelation>
-				static constexpr auto unique_adjacent_last()
-				{
-					return new_view< typename view_adaptor::template unique_adjacent_last<
-						trait_homogeneous_relation_solver<EquivalenceRelation, probe_index, probe_index>
-					> >{};
-				}
-
-				//--------------------------------------------------------------------------------
-
-				template<template<auto, auto> typename StrictWeakOrder>
-				static constexpr auto sort()
-				{
-					return new_view< typename view_adaptor::template sort<
-						trait_homogeneous_relation_solver<StrictWeakOrder, probe_index, probe_index>
-					> >{};
-				}
-
-				//--------------------------------------------------------------------------------
-
-				template<template<auto, auto> typename PartialWeakOrder>
-				static constexpr auto sort_with_partial_weak_order()
-				{
-					return new_view< typename view_adaptor::template sort_with_partial_weak_order<
-						trait_homogeneous_relation_solver<PartialWeakOrder, probe_index, probe_index>
-					> >{};
-				}
-
-				template<template<auto, auto> typename PartialWeakOrder>
-				static constexpr auto unique_first_with_partial_weak_order()
-				{
-					return new_view< typename view_adaptor::template unique_first_with_partial_weak_order<
-						trait_homogeneous_relation_solver<PartialWeakOrder, probe_index, probe_index>
-					> >{};
-				}
-
-				template<template<auto, auto> typename PartialWeakOrder>
-				static constexpr auto unique_last_with_partial_weak_order()
-				{
-					return new_view< typename view_adaptor::template unique_last_with_partial_weak_order<
-						trait_homogeneous_relation_solver<PartialWeakOrder, probe_index, probe_index>
-					> >{};
-				}
-
-				//--------------------------------------------------------------------------------
-
-				template<template<auto, auto> typename AcyclicRelation>
-				static constexpr auto sort_topologically()
-				{
-					return new_view< typename view_adaptor::template sort_topologically<
-						trait_homogeneous_relation_solver<AcyclicRelation, probe_index, probe_index>
-					> >{};
-				}
-
-				//--------------------------------------------------------------------------------
-
-				template<template<auto, auto> typename PartialPartialOrder>
-				static constexpr auto sort_topologically_with_partial_partial_order()
-				{
-					return new_view< typename view_adaptor::template sort_topologically_with_partial_partial_order<
-						trait_homogeneous_relation_solver<PartialPartialOrder, probe_index, probe_index>
-					> >{};
-				}
-
-			};
-
-		};
-						
 		template<auto Data>
 		struct materializer
+			: value_list_materializer<material_agent, Data>::elementwise
+		{};
+
+		template<auto Data>
+		using shifter = typename value_list_view_shifter<material_agent, Data>::shifter;
+
+	};
+
+	template<typename ViewWorkshop>
+	struct value_list_view_extended_core
+	{
+		using basic_core		= typename ViewWorkshop::basic_core;
+		using material_agent	= typename ViewWorkshop::material_agent;
+		using view_adaptor		= typename ViewWorkshop::view_adaptor;
+		using extent_trait		= typename ViewWorkshop::extent_trait;
+
+		template<typename Adaptor>
+		using new_view = typename ViewWorkshop::template new_view<Adaptor>;
+
+		//--------------------------------------------------------------------------------
+
+		using index_type = typename material_agent::index_type;
+
+		template<template<auto> typename Predicate, index_type ProbeIndex>
+		using trait_predicate_solver = typename material_agent::template trait_predicate_solver<Predicate, ProbeIndex>;
+
+		template<template<auto, auto> typename HomogeneousRelation, index_type ProbeIndex1, index_type ProbeIndex2>
+		using trait_homogeneous_relation_solver =
+			typename material_agent::template trait_homogeneous_relation_solver<HomogeneousRelation, ProbeIndex1, ProbeIndex2>;
+
+		static constexpr auto probe_index = extent_trait::probe_index;
+
+		//================================================================================
+
+		struct core : basic_core
 		{
-			template<template<auto...> typename ValueWrapper = value_list>
-			[[nodiscard]] static constexpr auto bake()
+			using basic_core::take_while;
+			using basic_core::take_until;
+			using basic_core::drop_while;
+			using basic_core::drop_until;
+			using basic_core::take_last_while;
+			using basic_core::take_last_until;
+			using basic_core::drop_last_while;
+			using basic_core::drop_last_until;
+
+			using basic_core::select;
+			using basic_core::remove;
+
+			using basic_core::unique_first;
+			using basic_core::unique_last;
+			using basic_core::unique_adjacent_first;
+			using basic_core::unique_adjacent_last;
+
+			using basic_core::sort;
+
+			using basic_core::sort_with_partial_weak_order;
+			using basic_core::unique_first_with_partial_weak_order;
+			using basic_core::unique_last_with_partial_weak_order;
+
+			using basic_core::sort_topologically;
+
+			using basic_core::sort_topologically_with_partial_partial_order;
+
+			//================================================================================
+
+			template<template<auto> typename Predicate>
+			static constexpr auto take_while()
 			{
-				return [] <std::size_t... I> (std::index_sequence<I...>) {
-					return ValueWrapper<
-						List::template element<Data[I]>...
-					>{};
-				}(std::make_index_sequence<Data.size>{});
+				return new_view< typename view_adaptor::template take_while<
+					trait_predicate_solver<Predicate, probe_index>
+				> >{};
 			}
 
-			//只能用于 decltype
-			//for decltype only
-			template<template<auto...> typename ValueWrapper = value_list>
-			[[nodiscard]] static constexpr auto bake_for_decltype()
+			template<template<auto> typename Predicate>
+			static constexpr auto take_until()
 			{
-				return [] <std::size_t... I> (std::index_sequence<I...>) ->
-					ValueWrapper<
-						List::template element<Data[I]>...
-					>
-				{ /*不安全 unsafe*/ }(std::make_index_sequence<Data.size>{});
+				return new_view< typename view_adaptor::template take_until<
+					trait_predicate_solver<Predicate, probe_index>
+				> >{};
+			}
+
+			template<template<auto> typename Predicate>
+			static constexpr auto drop_while()
+			{
+				return new_view< typename view_adaptor::template drop_while<
+					trait_predicate_solver<Predicate, probe_index>
+				> >{};
+			}
+
+			template<template<auto> typename Predicate>
+			static constexpr auto drop_until()
+			{
+				return new_view< typename view_adaptor::template drop_until<
+					trait_predicate_solver<Predicate, probe_index>
+				> >{};
+			}
+
+			template<template<auto> typename Predicate>
+			static constexpr auto take_last_while()
+			{
+				return new_view< typename view_adaptor::template take_last_while<
+					trait_predicate_solver<Predicate, probe_index>
+				> >{};
+			}
+
+			template<template<auto> typename Predicate>
+			static constexpr auto take_last_until()
+			{
+				return new_view< typename view_adaptor::template take_last_until<
+					trait_predicate_solver<Predicate, probe_index>
+				> >{};
+			}
+
+			template<template<auto> typename Predicate>
+			static constexpr auto drop_last_while()
+			{
+				return new_view< typename view_adaptor::template drop_last_while<
+					trait_predicate_solver<Predicate, probe_index>
+				> >{};
+			}
+
+			template<template<auto> typename Predicate>
+			static constexpr auto drop_last_until()
+			{
+				return new_view< typename view_adaptor::template drop_last_until<
+					trait_predicate_solver<Predicate, probe_index>
+				> >{};
 			}
 
 			//--------------------------------------------------------------------------------
 
-			template<
-				template<typename...> typename TypeWrapper = type_list,
-				typename Mapping
-			>
-				requires (Data.size == 0) || requires
+			template<template<auto> typename Predicate>
+			static constexpr auto select()
 			{
-				typename decltype(material_agent::unary_computation_primitive::elementwise
-					::template invoke_at<Mapping, Data[0]>())::type;
-			}
-			[[nodiscard]] static constexpr auto forge_into_type(Mapping&&)
-			{
-				return [] <std::size_t... I> (std::index_sequence<I...>) {
-					return TypeWrapper<
-						typename decltype(material_agent::unary_computation_primitive::elementwise
-							::template invoke_at<Mapping, Data[I]>())::type...
-					>{};
-				}(std::make_index_sequence<Data.size>{});
+				return new_view< typename view_adaptor::template select<
+					trait_predicate_solver<Predicate, probe_index>
+				> >{};
 			}
 
-			template<
-				template<auto> typename Mapping,
-				template<typename...> typename TypeWrapper = type_list
-			>
-			[[nodiscard]] static constexpr auto forge_into_type()
+			template<template<auto> typename Predicate>
+			static constexpr auto remove()
 			{
-				return [] <std::size_t... I> (std::index_sequence<I...>) {
-					return TypeWrapper<
-						Mapping< List::template element<Data[I]> >...
-					>{};
-				}(std::make_index_sequence<Data.size>{});
+				return new_view< typename view_adaptor::template remove<
+					trait_predicate_solver<Predicate, probe_index>
+				> >{};
 			}
 
-			template<
-				template<auto...> typename ValueWrapper = value_list,
-				typename Mapping
-			>
-				requires (Data.size == 0) || requires
+			//--------------------------------------------------------------------------------
+
+			template<template<auto, auto> typename EquivalenceRelation>
+			static constexpr auto unique_first()
 			{
-				material_agent::unary_computation_primitive::elementwise
-					::template invoke_at<Mapping, Data[0]>();
-			}
-			[[nodiscard]] static constexpr auto forge_into_value(Mapping&&)
-			{
-				return [] <std::size_t... I> (std::index_sequence<I...>) {
-					return ValueWrapper<
-						material_agent::unary_computation_primitive::elementwise
-						::template invoke_at<Mapping, Data[I]>()...
-					>{};
-				}(std::make_index_sequence<Data.size>{});
+				return new_view< typename view_adaptor::template unique_first<
+					trait_homogeneous_relation_solver<EquivalenceRelation, probe_index, probe_index>
+				> >{};
 			}
 
-			template<
-				typename ContainerType = default_container_type,
-				typename MappingType
-			>
-				requires (Data.size == 0) || requires(MappingType & mapping)
+			template<template<auto, auto> typename EquivalenceRelation>
+			static constexpr auto unique_last()
 			{
-				material_agent::unary_computation_primitive::elementwise
-					::template invoke_at<Data[0]>(mapping);
-			}
-			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&& mapping)
-			{
-				if constexpr (std::same_as<ContainerType, default_container_type>)
-				{
-					if constexpr (Data.size == 0)
-					{
-						return std::array<std::monostate, 0>{};
-					}
-					else
-					{
-						return [&] <std::size_t... I> (std::index_sequence<I...>) {
-							return std::array{
-								material_agent::unary_computation_primitive::elementwise
-								::template invoke_at<Data[I]>(mapping)...
-							};
-						}(std::make_index_sequence<Data.size>{});
-					}
-				}
-				else
-				{
-					return [&] <std::size_t... I> (std::index_sequence<I...>) {
-						return ContainerType{
-							material_agent::unary_computation_primitive::elementwise
-							::template invoke_at<Data[I]>(mapping)...
-						};
-					}(std::make_index_sequence<Data.size>{});
-				}
+				return new_view< typename view_adaptor::template unique_last<
+					trait_homogeneous_relation_solver<EquivalenceRelation, probe_index, probe_index>
+				> >{};
 			}
 
-			template<
-				template<auto...> typename ValueWrapper,
-				typename MappingType
-			>
-				requires (Data.size == 0) || requires(MappingType & mapping)
+			template<template<auto, auto> typename EquivalenceRelation>
+			static constexpr auto unique_adjacent_first()
 			{
-				material_agent::unary_computation_primitive::elementwise
-					::template invoke_at<Data[0]>(mapping);
-			}
-			[[nodiscard]] static constexpr auto forge_into_instance(MappingType&& mapping)
-			{
-				return [&] <std::size_t... I> (std::index_sequence<I...>) {
-					return ValueWrapper<
-						List::template element<Data[I]>...
-					>
-					{
-						material_agent::unary_computation_primitive::elementwise
-							::template invoke_at<Data[I]>(mapping)...
-					};
-				}(std::make_index_sequence<Data.size>{});
+				return new_view< typename view_adaptor::template unique_adjacent_first<
+					trait_homogeneous_relation_solver<EquivalenceRelation, probe_index, probe_index>
+				> >{};
 			}
 
-			//================================================================================
-
-			template<
-				template<typename...> typename TypeWrapper = type_list,
-				typename Mapping
-			>
-			static constexpr auto forge_into_type(Mapping&&)
+			template<template<auto, auto> typename EquivalenceRelation>
+			static constexpr auto unique_adjacent_last()
 			{
-				error_reporter::elementwise::template incompatible_to_type_mapping<Mapping>();
-
-				return TypeWrapper<>{};
+				return new_view< typename view_adaptor::template unique_adjacent_last<
+					trait_homogeneous_relation_solver<EquivalenceRelation, probe_index, probe_index>
+				> >{};
 			}
 
-			template<
-				template<auto...> typename ValueWrapper = value_list,
-				typename Mapping
-			>
-			static constexpr auto forge_into_value(Mapping&&)
-			{
-				error_reporter::elementwise::template incompatible_to_value_mapping<Mapping>();
+			//--------------------------------------------------------------------------------
 
-				return ValueWrapper<>{};
+			template<template<auto, auto> typename StrictWeakOrder>
+			static constexpr auto sort()
+			{
+				return new_view< typename view_adaptor::template sort<
+					trait_homogeneous_relation_solver<StrictWeakOrder, probe_index, probe_index>
+				> >{};
 			}
 
-			template<
-				typename ContainerType = default_container_type,
-				typename MappingType
-			>
-			static constexpr auto forge_into_instance(MappingType&&)
-			{
-				error_reporter::elementwise::template incompatible_to_instance_mapping<MappingType>();
+			//--------------------------------------------------------------------------------
 
-				return ContainerType{};
+			template<template<auto, auto> typename PartialWeakOrder>
+			static constexpr auto sort_with_partial_weak_order()
+			{
+				return new_view< typename view_adaptor::template sort_with_partial_weak_order<
+					trait_homogeneous_relation_solver<PartialWeakOrder, probe_index, probe_index>
+				> >{};
 			}
 
-			template<
-				template<auto...> typename ValueWrapper,
-				typename MappingType
-			>
-			static constexpr auto forge_into_instance(MappingType&&)
+			template<template<auto, auto> typename PartialWeakOrder>
+			static constexpr auto unique_first_with_partial_weak_order()
 			{
-				error_reporter::elementwise::template incompatible_to_instance_mapping<MappingType>();
-
-				return ValueWrapper<>{};
+				return new_view< typename view_adaptor::template unique_first_with_partial_weak_order<
+					trait_homogeneous_relation_solver<PartialWeakOrder, probe_index, probe_index>
+				> >{};
 			}
 
-		};
-
-		template<auto Data>
-		struct shifter
-		{
-			[[nodiscard]] static constexpr auto to_arrangement()
+			template<template<auto, auto> typename PartialWeakOrder>
+			static constexpr auto unique_last_with_partial_weak_order()
 			{
-				return typename elementwise_view_arrangement<material_agent::extent>
-					::template with_data<Data>{};
+				return new_view< typename view_adaptor::template unique_last_with_partial_weak_order<
+					trait_homogeneous_relation_solver<PartialWeakOrder, probe_index, probe_index>
+				> >{};
+			}
+
+			//--------------------------------------------------------------------------------
+
+			template<template<auto, auto> typename AcyclicRelation>
+			static constexpr auto sort_topologically()
+			{
+				return new_view< typename view_adaptor::template sort_topologically<
+					trait_homogeneous_relation_solver<AcyclicRelation, probe_index, probe_index>
+				> >{};
+			}
+
+			//--------------------------------------------------------------------------------
+
+			template<template<auto, auto> typename PartialPartialOrder>
+			static constexpr auto sort_topologically_with_partial_partial_order()
+			{
+				return new_view< typename view_adaptor::template sort_topologically_with_partial_partial_order<
+					trait_homogeneous_relation_solver<PartialPartialOrder, probe_index, probe_index>
+				> >{};
 			}
 
 		};

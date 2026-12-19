@@ -45,7 +45,7 @@ namespace logicwise::detail
 		using type = bipartite_verification<Quantifier, Arrangement>;
 	};
 
-	template<typename Quantifier, MultipartiteArrangement Arrangement>
+	template<typename Quantifier, UninstantiatedMultipartiteArrangement Arrangement>
 	struct rangewise_verification_impl<Quantifier, Arrangement>
 	{
 		using type = multipartite_verification<Quantifier, Arrangement>;

@@ -3,9 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/mode/traversal/template/executor.h>
-#include <logicwise/semantics/material/component/error_reporter/multi_type_list.h>
-#include <logicwise/semantics/material/component/extended_core/multi_type_list/traversal.h>
+#include <logicwise/semantics/material/multipartite/protocol_ticket/type_list/traversal.h>
 #include "agent.h"
 
 
@@ -16,15 +14,9 @@ namespace logicwise::detail
 
 	//确保 List 是 type_list 的实例
 	template<typename... List>
-	struct multipartite_type_list_traversal_protocol
-	{
-		using material_agent		= multipartite_type_list_agent<List...>;
-		using traversal_executor	= template_traversal_executor<material_agent>;
-		using error_reporter		= multi_type_list_error_reporter<material_agent>;
-
-		template<typename TraversalWorkshop>
-		using extended_core = multi_type_list_traversal_extended_core<TraversalWorkshop>;
-
-	};
+	using multipartite_type_list_traversal_protocol =
+		multipartite_type_list_traversal_protocol_ticket<
+			multipartite_type_list_agent<List...>
+		>;
 
 }

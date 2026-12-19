@@ -3,9 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/mode/traversal/template/executor.h>
-#include <logicwise/semantics/material/component/error_reporter/multi_value_list.h>
-#include <logicwise/semantics/material/component/extended_core/multi_value_list/traversal.h>
+#include <logicwise/semantics/material/multipartite/protocol_ticket/value_list/traversal.h>
 #include "agent.h"
 #include <cstddef> //用于 std::size_t
 
@@ -20,19 +18,10 @@ namespace logicwise::detail
 	struct virtual_multipartite_value_list_traversal_protocol
 	{
 		template<template<std::size_t Arity> typename Translation>
-		struct with_translation
-		{
-			using material_agent = typename virtual_multipartite_value_list_agent<List...>
-				::template with_translation<Translation>;
-
-			using traversal_executor	= template_traversal_executor<material_agent>;
-			using error_reporter		= multi_value_list_error_reporter<material_agent>;
-
-			template<typename TraversalWorkshop>
-			using extended_core = multi_value_list_traversal_extended_core<TraversalWorkshop>;
-
-		};
-
+		using with_translation = multipartite_value_list_traversal_protocol_ticket<
+			typename virtual_multipartite_value_list_agent<List...>
+			::template with_translation<Translation>
+		>;
 	};
 
 }

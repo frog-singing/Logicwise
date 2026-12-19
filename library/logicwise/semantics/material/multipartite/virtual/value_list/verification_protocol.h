@@ -3,9 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/mode/verification/template/executor.h>
-#include <logicwise/semantics/material/component/error_reporter/multi_value_list.h>
-#include <logicwise/semantics/material/component/extended_core/multi_value_list/verification.h>
+#include <logicwise/semantics/material/multipartite/protocol_ticket/value_list/verification.h>
 #include "agent.h"
 #include <cstddef> //用于 std::size_t
 
@@ -20,19 +18,10 @@ namespace logicwise::detail
 	struct virtual_multipartite_value_list_verification_protocol
 	{
 		template<template<std::size_t Arity> typename Translation>
-		struct with_translation
-		{
-			using material_agent = typename virtual_multipartite_value_list_agent<List...>
-				::template with_translation<Translation>;
-
-			using verification_executor = template_verification_executor<material_agent>;
-			using error_reporter		= multi_value_list_error_reporter<material_agent>;
-
-			template<typename VerificationWorkshop>
-			using extended_core = multi_value_list_verification_extended_core<VerificationWorkshop>;
-
-		};
-
+		using with_translation = multipartite_value_list_verification_protocol_ticket<
+			typename virtual_multipartite_value_list_agent<List...>
+			::template with_translation<Translation>
+		>;
 	};
 
 }

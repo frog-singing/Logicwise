@@ -17,7 +17,7 @@ namespace logicwise::detail
 
 	//确保 PadList 是 value_list 的实例
 	template<typename PadList>
-	struct value_list_aligning_padding_translation
+	struct base_value_list_aligning_padding_translation
 	{
 		template<std::size_t Arity>
 		struct with_arity
@@ -35,17 +35,17 @@ namespace logicwise::detail
 
 				static constexpr bool should_pad{ Index.should_pad[Position] };
 
-				//加入哑元参数避免内部类发生全特化
-				template<bool ShouldPad, typename Dummy = void>
+				template<bool ShouldPad>
 				struct element_resolver
 				{
-					static constexpr auto element{ List::template element<Index[Position]> };
+					static constexpr auto element = List::template element<Index[Position]>;
 				};
 
-				template<typename Dummy>
-				struct element_resolver<true, Dummy>
+				//使用 requires ShouldPad 而非模式匹配，避免内部类发生全特化
+				template<bool ShouldPad> requires ShouldPad
+				struct element_resolver<ShouldPad>
 				{
-					static constexpr auto element{ PadList::template element<Position> };
+					static constexpr auto element = PadList::template element<Position>;
 				};
 
 				static constexpr auto element = element_resolver<should_pad>::element;
@@ -106,11 +106,34 @@ namespace logicwise::detail
 				return index.component;
 			}
 
-			template<Extent<Arity> ContextExtent>
-			using view_arrangement = multipartite_view_arrangement_with_padding<ContextExtent>;
-
 		};
 
+	};
+
+	//确保 PadList 是 value_list 的实例
+	template<typename PadList>
+	struct bipartite_value_list_aligning_padding_translation
+	{
+		template<std::size_t Arity> requires (Arity == 2)
+			struct with_arity
+			: base_value_list_aligning_padding_translation<PadList>::template with_arity<2>
+		{
+			template<Extent2D ContextExtent>
+			using view_arrangement = bipartite_view_arrangement_with_padding<ContextExtent>;
+		};
+	};
+
+	//确保 PadList 是 value_list 的实例
+	template<typename PadList>
+	struct multipartite_value_list_aligning_padding_translation
+	{
+		template<std::size_t Arity>
+		struct with_arity
+			: base_value_list_aligning_padding_translation<PadList>::template with_arity<Arity>
+		{
+			template<Extent<Arity> ContextExtent>
+			using view_arrangement = multipartite_view_arrangement_with_padding<ContextExtent>;
+		};
 	};
 
 }

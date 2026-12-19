@@ -3,9 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/mode/verification/template/executor.h>
-#include <logicwise/semantics/material/component/error_reporter/multi_value_list.h>
-#include <logicwise/semantics/material/component/extended_core/multi_value_list/verification.h>
+#include <logicwise/semantics/material/multipartite/protocol_ticket/value_list/verification.h>
 #include "agent.h"
 
 
@@ -16,15 +14,9 @@ namespace logicwise::detail
 
 	//确保 List 是 value_list 的实例
 	template<typename... List>
-	struct multipartite_value_list_verification_protocol
-	{
-		using material_agent		= multipartite_value_list_agent<List...>;
-		using verification_executor	= template_verification_executor<material_agent>;
-		using error_reporter		= multi_value_list_error_reporter<material_agent>;
-
-		template<typename VerificationWorkshop>
-		using extended_core = multi_value_list_verification_extended_core<VerificationWorkshop>;
-
-	};
+	using multipartite_value_list_verification_protocol =
+		multipartite_value_list_verification_protocol_ticket<
+			multipartite_value_list_agent<List...>
+		>;
 
 }

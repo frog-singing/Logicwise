@@ -238,7 +238,9 @@ namespace logicwise::detail
 	template<> struct cartesian_product_tuple_impl<1> { using type = multipartite_element; };
 	template<> struct cartesian_product_tuple_impl<2> { using type = multipartite_cartesian_product_pair; };
 
-	struct cartesian_product_tuple : multipartite_arrangement_tag
+	struct cartesian_product_tuple
+		: multipartite_arrangement_tag
+		, uninstantiated_arrangement_tag
 	{
 		template<std::size_t Arity>
 		using arrangement = cartesian_product_tuple_impl<Arity>::type;

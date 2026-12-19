@@ -9,6 +9,7 @@
 #include "arrangement/multipletwise.h"
 #include "arrangement/bipartite.h"
 #include "arrangement/multipartite.h"
+#include "arrangement/algebra.h"
 
 
 //逻辑导向::排布
@@ -61,5 +62,10 @@ namespace logicwise::arrangement
 	using detail::zip_tuple_truncation; //截断对齐多元组
 	using detail::zip_tuple_matching; //匹配对齐多元组
 	using detail::zip_tuple_padding; //填充对齐多元组
+
+	//排布::代数 arrangement::algebra================================================================================
+
+	using detail::reverse_arrangement; //反转排布，提供 -arrangement 重载
+	using detail::compose_arrangement; //复合排布，提供 left_arrangement | right_arrangement 重载
 
 }

@@ -14,9 +14,14 @@
 #include <logicwise/semantics/computation/template_unary_computation_operator.h>
 #include <logicwise/semantics/computation/template_binary_computation_operator.h>
 
-//用于 elementwise_viewing<view, element>
+//用于 template_view_workshop<ViewProtocol, Data>
 #include <logicwise/mode/view/template/workshop.h>
 #include <logicwise/semantics/material/elementwise/type_list/view_protocol.h>
+
+//用于 elementwise_viewing<view, element>
+#include <logicwise/mode/view/elementwise.h>
+#include <logicwise/mode/type.h>
+#include <logicwise/arrangement/elementwise/element.h>
 
 #include <cstddef> //用于 std::size_t
 #include <type_traits> //用于 std::remove_reference_t
@@ -77,6 +82,13 @@ namespace logicwise::detail
 				type_list_view_protocol<List>,
 				ViewData{ Index, 0, arity }
 			>::view{};
+		}
+
+		//局部视图
+		template<index_type Index>
+		static constexpr auto local_view()
+		{
+			return elementwise_viewing<view, element>::in< apply_at<type_list, Index> >();
 		}
 
 		//私有计算算子 private computation operator================================================================================

@@ -20,7 +20,7 @@ namespace logicwise::detail::typewise
 		//注意对于类类型，std::derived_from<T1, T2> && std::derived_from<T2, T1> 并不能严格导出 std::same_as<T1, T2>
 		//因为 std::same_as<T1, T2> 要求二者的 CV 限定符也相同
 		template<typename T1, typename T2>
-		constexpr bool operator()() const { return std::derived_from<T1, T2> || std::same_as<T1, T2>; }
+		constexpr bool operator()() const noexcept { return std::derived_from<T1, T2> || std::same_as<T1, T2>; }
 
 		static constexpr bool is_default{ true };
 	};
@@ -36,7 +36,7 @@ namespace logicwise::detail::valuewise
 	struct default_partial_order_fn
 	{
 		template<auto V1, auto V2>
-		constexpr bool operator()() const { return requires { requires V1 <= V2; }; }
+		constexpr bool operator()() const noexcept { return requires { requires V1 <= V2; }; }
 
 		static constexpr bool is_default{ true };
 	};

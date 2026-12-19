@@ -33,7 +33,7 @@ namespace logicwise::detail
 			requires (sizeof...(Pad) > 0)
 		static constexpr auto with_padding()
 		{
-			using Translation = type_list_aligning_padding_translation<type_list<Pad...>>;
+			using Translation = multipartite_type_list_aligning_padding_translation<type_list<Pad...>>;
 
 			return virtual_multipartite_verification_material_inlet
 				::typewise<ModeOption, Arrangement, Translation::template with_arity>{};
@@ -43,7 +43,7 @@ namespace logicwise::detail
 			requires (sizeof...(Pad) > 0)
 		static constexpr auto with_padding()
 		{
-			using Translation = value_list_aligning_padding_translation<value_list<Pad...>>;
+			using Translation = multipartite_value_list_aligning_padding_translation<value_list<Pad...>>;
 
 			return virtual_multipartite_verification_material_inlet
 				::valuewise<ModeOption, Arrangement, Translation::template with_arity>{};
@@ -80,7 +80,7 @@ namespace logicwise::detail
 		template<typewise::List PadList>
 		static constexpr auto with_packed_padding()
 		{
-			using Translation = type_list_aligning_padding_translation<as_type_list<PadList>>;
+			using Translation = multipartite_type_list_aligning_padding_translation<as_type_list<PadList>>;
 
 			return virtual_multipartite_verification_material_inlet
 				::typewise<ModeOption, Arrangement, Translation::template with_arity>{};
@@ -89,7 +89,7 @@ namespace logicwise::detail
 		template<valuewise::List PadList>
 		static constexpr auto with_packed_padding()
 		{
-			using Translation = value_list_aligning_padding_translation<as_value_list<PadList>>;
+			using Translation = multipartite_value_list_aligning_padding_translation<as_value_list<PadList>>;
 
 			return virtual_multipartite_verification_material_inlet
 				::valuewise<ModeOption, Arrangement, Translation::template with_arity>{};

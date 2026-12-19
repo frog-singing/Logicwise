@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/external_detail/exosuit.h>
 #include <logicwise/external_detail/list.h>
 #include <logicwise/semantics/material/component/materializer/default_container_type.h>
 #include <logicwise/semantics/material/component/error_reporter/multi_value_list.h>

@@ -6,9 +6,8 @@
 #include <logicwise/arrangement/type.h>
 #include <logicwise/index/type.h>
 #include <logicwise/semantics/guard/safe_integer_cast.h>
-#include <concepts> //用于 std::same_as
+#include <concepts> //用于 std::same_as，C++20标准
 #include <cstddef> //用于 std::size_t
-#include <array> //用于 std::tuple_size_v
 #include <cassert> //用于 assert
 #include <exception> //用于 std::terminate
 
@@ -155,7 +154,9 @@ namespace logicwise::detail
 		{
 			// index_type 为 std::array<std::size_t, Dimension>
 			static constexpr std::size_t arity
-			{ std::tuple_size_v<typename decltype(Data)::index_type> };
+			{
+				IndexTypeTrait<typename decltype(Data)::index_type>::index_extent.i()
+			};
 
 			using extent_type = Extent1D;
 			using index_trait = IndexTrait<arity>;
@@ -267,6 +268,7 @@ namespace logicwise::detail
 		template<auto Data>
 		struct with_data
 			: multipartite_arrangement_tag
+			, uninstantiated_arrangement_tag
 		{
 			template<std::size_t Arity>
 			struct arrangement
@@ -316,6 +318,7 @@ namespace logicwise::detail
 		template<auto Data>
 		struct with_data
 			: multipartite_arrangement_tag
+			, uninstantiated_arrangement_tag
 			, arrangement_with_padding_tag
 		{
 			template<std::size_t Arity>

@@ -3,12 +3,19 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/arrangement/view_arrangement/view_arrangement.h>
 #include <logicwise/mode/view/template/adaptor.h>
+#include <logicwise/semantics/material/multipartite/concrete/type_list/agent.h>
 #include <logicwise/semantics/material/component/error_reporter/multi_type_list.h>
 #include <logicwise/semantics/material/component/extended_core/multi_type_list/view.h>
 #include <logicwise/semantics/material/component/materializer/multi_type_list.h>
-#include <logicwise/semantics/material/multipartite/concrete/type_list/agent.h>
+#include "view_shifter.h"
+
+
+namespace logicwise::detail
+{
+	template<typename MaterialAgent>
+	struct bipartite_type_list_view_protocol_ticket;
+}
 
 
 //逻辑导向::细节
@@ -16,11 +23,17 @@ namespace logicwise::detail
 {
 	//语义::物料 semantics::material================================================================================
 
-	//确保 List 是 type_list 的实例
+	//确保 ListA, ListB 是 type_list 的实例
 	template<typename ListA, typename ListB>
-	struct bipartite_type_list_view_protocol
+	using bipartite_type_list_view_protocol =
+		bipartite_type_list_view_protocol_ticket<
+			multipartite_type_list_agent<ListA, ListB>
+		>;
+
+	template<typename MaterialAgent>
+	struct bipartite_type_list_view_protocol_ticket
 	{
-		using material_agent	= multipartite_type_list_agent<ListA, ListB>;
+		using material_agent	= MaterialAgent;
 		using view_adaptor		= template_view_adaptor;
 		using error_reporter	= multi_type_list_error_reporter<material_agent>;
 
@@ -34,15 +47,7 @@ namespace logicwise::detail
 		{};
 
 		template<auto Data>
-		struct shifter
-		{
-			[[nodiscard]] static constexpr auto to_arrangement()
-			{
-				return typename bipartite_view_arrangement<material_agent::extent>
-					::template with_data<Data>{};
-			}
-
-		};
+		using shifter = typename bipartite_type_list_view_shifter<material_agent, Data>::shifter;
 
 	};
 

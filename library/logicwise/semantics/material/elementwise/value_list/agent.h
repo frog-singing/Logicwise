@@ -40,6 +40,11 @@ namespace logicwise::detail
 			typename IndexTraverserType = typename Arrangement::light_index_traverser>
 		using extent_trait = arrangement_extent_trait<Arrangement, extent, IndexTraverserType>;
 
+		//--------------------------------------------------------------------------------
+
+		template<index_type Index>
+		static constexpr auto element = List::template element<Index>;
+
 		//基本计算原语 basic computation primitive================================================================================
 
 		//应用

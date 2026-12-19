@@ -45,7 +45,7 @@ namespace logicwise::detail
 		using type = bipartite_traversal<ModeOption, Arrangement>;
 	};
 
-	template<typename ModeOption, MultipartiteArrangement Arrangement>
+	template<typename ModeOption, UninstantiatedMultipartiteArrangement Arrangement>
 	struct rangewise_traversal_impl<ModeOption, Arrangement>
 	{
 		using type = multipartite_traversal<ModeOption, Arrangement>;

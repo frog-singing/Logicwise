@@ -40,11 +40,30 @@ namespace logicwise::detail
 	template<typename Arrangement>
 	concept MultipartiteArrangement		= std::derived_from<Arrangement, multipartite_arrangement_tag>;
 
+	//未实例化排布标签
+	struct uninstantiated_arrangement_tag {};
+
+	//未实例化排布约束
+	template<typename Arrangement>
+	concept UninstantiatedArrangement = std::derived_from<Arrangement, uninstantiated_arrangement_tag>;
+
+	template<typename Arrangement>
+	concept InstantiatedArrangement = !std::derived_from<Arrangement, uninstantiated_arrangement_tag>;
+
+	template<typename Arrangement>
+	concept UninstantiatedMultipartiteArrangement =
+		MultipartiteArrangement<Arrangement> && UninstantiatedArrangement<Arrangement>;
+
+	template<typename TargetArrangement>
+	concept InstantiatedMultipartiteArrangement =
+		(MultipartiteArrangement<TargetArrangement> && InstantiatedArrangement<TargetArrangement>) ||
+		BipartiteArrangement<TargetArrangement>;
+
 	//带填充排布标签
 	struct arrangement_with_padding_tag {};
 
 	//带填充排布约束，用于在具体排布分支中特化
-	template<typename ValidArrangement>
-	concept ArrangementWithPadding = std::derived_from<ValidArrangement, arrangement_with_padding_tag>;
+	template<typename Arrangement>
+	concept ArrangementWithPadding = std::derived_from<Arrangement, arrangement_with_padding_tag>;
 
 }

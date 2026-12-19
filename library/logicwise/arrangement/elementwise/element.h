@@ -13,7 +13,7 @@
 namespace logicwise::detail
 {
 	template<typename IndexTrait>
-		requires (!(requires { IndexTrait::dimension; }) || (IndexTrait::dimension == 1))
+		requires (IndexTrait::index_extent.dimension == 0 || IndexTrait::index_extent.i() == 1)
 	struct base_element;
 
 	struct element;
@@ -30,7 +30,7 @@ namespace logicwise::detail
 
 	//基础元素
 	template<typename IndexTrait>
-		requires (!(requires { IndexTrait::dimension; }) || (IndexTrait::dimension == 1))
+		requires (IndexTrait::index_extent.dimension == 0 || IndexTrait::index_extent.i() == 1)
 	struct base_element
 	{
 		using extent_type = Extent1D;

@@ -40,7 +40,7 @@ namespace logicwise::detail
         //接口
         using stored_container_type = std::conditional_t<
             should_store_as_reference,
-            const raw_container_type&,
+            const raw_container_type&, // 考虑删掉此处 const 来使得容器获得写能力
             raw_container_type
         >;
 

@@ -4,6 +4,7 @@
 
 #pragma once
 #include <logicwise/external_detail/exosuit.h>
+#include <logicwise/external_detail/quantifier.h>
 #include <logicwise/mode/type.h>
 #include <logicwise/mode/rangewise_verification.h>
 #include <logicwise/mode/rangewise_traversal.h>
@@ -18,16 +19,17 @@ namespace logicwise::detail
 {
 	//范围域 rangewise================================================================================
 
-	template<typename ModeOption, typename Arrangement>
+	template<typename QuantifierOrModeOption, typename Arrangement>
 	struct rangewise_impl
 	{
-		static_assert(typewise::error_context<ModeOption>, "[logicwise] Invalid ModeOption.");
+		static_assert(typewise::error_context<QuantifierOrModeOption>,
+			"[logicwise] Invalid quantifier or mode option.");
 	};
 
-	template<Quantifier ModeOption, typename Arrangement>
-	struct rangewise_impl<ModeOption, Arrangement>
+	template<Quantifier TargetQuantifier, typename Arrangement>
+	struct rangewise_impl<TargetQuantifier, Arrangement>
 	{
-		using type = rangewise_verification<ModeOption, Arrangement>;
+		using type = rangewise_verification<TargetQuantifier, Arrangement>;
 	};
 
 	template<TraversalModeOption ModeOption, typename Arrangement>
@@ -49,7 +51,7 @@ namespace logicwise::detail
 	};
 
 
-	template<typename ModeOption, Arrangement TargetArrangement>
-	using rangewise = typename rangewise_impl<ModeOption, TargetArrangement>::type;
+	template<typename QuantifierOrModeOption, Arrangement TargetArrangement>
+	using rangewise = typename rangewise_impl<QuantifierOrModeOption, TargetArrangement>::type;
 
 }

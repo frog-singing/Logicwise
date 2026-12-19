@@ -9,6 +9,16 @@
 #include "error_reporter.h"
 
 
+namespace logicwise::detail
+{
+	template<typename MaterialAgent>
+	struct value_list_traversal_protocol_ticket;
+
+	template<typename TraversalWorkshop>
+	struct value_list_traversal_extended_core;
+}
+
+
 //逻辑导向::细节
 namespace logicwise::detail
 {
@@ -16,115 +26,127 @@ namespace logicwise::detail
 
 	//确保 List 是 value_list 的实例
 	template<typename List>
-	struct value_list_traversal_protocol
+	using value_list_traversal_protocol =
+		value_list_traversal_protocol_ticket<
+			value_list_agent<List>
+		>;
+
+	template<typename MaterialAgent>
+	struct value_list_traversal_protocol_ticket
 	{
-		using material_agent		= value_list_agent<List>;
+		using material_agent		= MaterialAgent;
 		using traversal_executor	= template_traversal_executor<material_agent>;
 		using error_reporter		= value_list_error_reporter;
 
 		template<typename TraversalWorkshop>
-		struct extended_core
+		using extended_core = value_list_traversal_extended_core<TraversalWorkshop>;
+
+	};
+
+	template<typename TraversalWorkshop>
+	struct value_list_traversal_extended_core
+	{
+		using basic_core = typename TraversalWorkshop::basic_core;
+
+		//================================================================================
+
+		struct core : basic_core
 		{
-			using basic_core = typename TraversalWorkshop::basic_core;
+			using basic_core::fold;
+			using basic_core::fold_with_index;
 
 			//================================================================================
 
-			struct core : basic_core
-			{
-				using basic_core::fold;
-				using basic_core::fold_with_index;
+			template<typename Accumulator, template<typename, auto> typename>
+			[[nodiscard]] static constexpr auto fold() noexcept { return type_element<Accumulator>{}; }
 
-				//================================================================================
-
-				template<typename Accumulator, template<typename, auto> typename>
-				[[nodiscard]] static constexpr auto fold() noexcept { return type_element<Accumulator>{}; }
-
-				template<typename Accumulator, template<auto, typename, auto> typename>
-				[[nodiscard]] static constexpr auto fold_with_index() noexcept { return type_element<Accumulator>{}; }
-
-			};
+			template<typename Accumulator, template<auto, typename, auto> typename>
+			[[nodiscard]] static constexpr auto fold_with_index() noexcept { return type_element<Accumulator>{}; }
 
 		};
 
-		template<typename TraversalWorkshop>
-			requires TraversalWorkshop::constraint::traversable_extent
-		struct extended_core<TraversalWorkshop>
+	};
+
+	template<typename TraversalWorkshop>
+		requires TraversalWorkshop::constraint::traversable_extent
+	struct value_list_traversal_extended_core<TraversalWorkshop>
+	{
+		using basic_core			= typename TraversalWorkshop::basic_core;
+		using material_agent		= typename TraversalWorkshop::material_agent;
+		using traversal_executor	= typename TraversalWorkshop::traversal_executor;
+		using extent_trait			= typename TraversalWorkshop::extent_trait;
+		using error_reporter		= typename TraversalWorkshop::error_reporter;
+
+		template<typename Executor>
+		static constexpr auto execute_traversal()
 		{
-			using basic_core	= typename TraversalWorkshop::basic_core;
-			using extent_trait	= typename TraversalWorkshop::extent_trait;
+			return TraversalWorkshop::template execute_traversal<Executor>();
+		}
 
-			template<typename Executor>
-			static constexpr auto execute_traversal()
-			{
-				return TraversalWorkshop::template execute_traversal<Executor>();
-			}
+		//--------------------------------------------------------------------------------
 
-			//--------------------------------------------------------------------------------
+		static constexpr auto initial_index = extent_trait::probe_index;
 
-			static constexpr auto initial_index = extent_trait::probe_index;
+		//================================================================================
+
+		struct core : basic_core
+		{
+			using basic_core::fold;
+			using basic_core::fold_with_index;
 
 			//================================================================================
 
-			struct core : basic_core
-			{
-				using basic_core::fold;
-				using basic_core::fold_with_index;
-
-				//================================================================================
-
-				template<
-					typename InitialAccumulator,
-					template<typename Accumulator, auto Value> typename ToTypeCombinator
-				>
-					requires material_agent::template alias_to_type_combinator_folder<ToTypeCombinator>
-				::template foldable<InitialAccumulator, initial_index>
+			template<
+				typename InitialAccumulator,
+				template<typename Accumulator, auto Value> typename ToTypeCombinator
+			>
+				requires material_agent::template alias_to_type_combinator_folder<ToTypeCombinator>
+			::template foldable<InitialAccumulator, initial_index>
 				[[nodiscard]] static constexpr auto fold()
-				{
-					return execute_traversal< typename traversal_executor::template fold_into_type<
-						InitialAccumulator,
-						typename material_agent::template alias_to_type_combinator_folder<ToTypeCombinator>
-					> >();
-				}
+			{
+				return execute_traversal< typename traversal_executor::template fold_into_type<
+					InitialAccumulator,
+					typename material_agent::template alias_to_type_combinator_folder<ToTypeCombinator>
+				> >();
+			}
 
-				template<
-					typename InitialAccumulator,
-					template<auto Index, typename Accumulator, auto Value> typename ToTypeCombinator
-				>
-					requires material_agent::template alias_to_type_combinator_with_index_folder<ToTypeCombinator>
-				::template foldable<InitialAccumulator, initial_index>
+			template<
+				typename InitialAccumulator,
+				template<auto Index, typename Accumulator, auto Value> typename ToTypeCombinator
+			>
+				requires material_agent::template alias_to_type_combinator_with_index_folder<ToTypeCombinator>
+			::template foldable<InitialAccumulator, initial_index>
 				[[nodiscard]] static constexpr auto fold_with_index()
-				{
-					return execute_traversal< typename traversal_executor::template fold_into_type<
-						InitialAccumulator,
-						typename material_agent::template alias_to_type_combinator_with_index_folder<ToTypeCombinator>
-					> >();
-				}
+			{
+				return execute_traversal< typename traversal_executor::template fold_into_type<
+					InitialAccumulator,
+					typename material_agent::template alias_to_type_combinator_with_index_folder<ToTypeCombinator>
+				> >();
+			}
 
-				//================================================================================
+			//================================================================================
 
-				template<
-					typename InitialAccumulator,
-					template<typename Accumulator, auto Value> typename ToTypeCombinator
-				>
-				static constexpr auto fold()
-				{
-					error_reporter::template unable_to_initiate_fold<InitialAccumulator>();
+			template<
+				typename InitialAccumulator,
+				template<typename Accumulator, auto Value> typename ToTypeCombinator
+			>
+			static constexpr auto fold()
+			{
+				error_reporter::template unable_to_initiate_fold<InitialAccumulator>();
 
-					return type_element<InitialAccumulator>{};
-				}
+				return type_element<InitialAccumulator>{};
+			}
 
-				template<
-					typename InitialAccumulator,
-					template<auto Index, typename Accumulator, auto Value> typename ToTypeCombinator
-				>
-				static constexpr auto fold_with_index()
-				{
-					error_reporter::template unable_to_initiate_fold<InitialAccumulator>();
+			template<
+				typename InitialAccumulator,
+				template<auto Index, typename Accumulator, auto Value> typename ToTypeCombinator
+			>
+			static constexpr auto fold_with_index()
+			{
+				error_reporter::template unable_to_initiate_fold<InitialAccumulator>();
 
-					return type_element<InitialAccumulator>{};
-				}
-
-			};
+				return type_element<InitialAccumulator>{};
+			}
 
 		};
 

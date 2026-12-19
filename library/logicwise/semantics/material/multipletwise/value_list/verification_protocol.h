@@ -10,6 +10,13 @@
 #include <cstddef> //用于 std::size_t
 
 
+namespace logicwise::detail
+{
+	template<typename MaterialAgent>
+	struct multipletwise_value_list_verification_protocol_ticket;
+}
+
+
 //逻辑导向::细节
 namespace logicwise::detail
 {
@@ -17,9 +24,15 @@ namespace logicwise::detail
 
 	//确保 List 是 value_list 的实例
 	template<typename List, std::size_t Arity>
-	struct multipletwise_value_list_verification_protocol
+	using multipletwise_value_list_verification_protocol =
+		multipletwise_value_list_verification_protocol_ticket<
+			multipletwise_value_list_agent<List, Arity>
+		>;
+
+	template<typename MaterialAgent>
+	struct multipletwise_value_list_verification_protocol_ticket
 	{
-		using material_agent		= multipletwise_value_list_agent<List, Arity>;
+		using material_agent		= MaterialAgent;
 		using verification_executor	= template_verification_executor<material_agent>;
 		using error_reporter		= multi_value_list_error_reporter<material_agent>;
 

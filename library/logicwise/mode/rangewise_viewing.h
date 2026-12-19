@@ -45,7 +45,7 @@ namespace logicwise::detail
 		using type = bipartite_viewing<ModeOption, Arrangement>;
 	};
 
-	template<typename ModeOption, MultipartiteArrangement Arrangement>
+	template<typename ModeOption, UninstantiatedMultipartiteArrangement Arrangement>
 	struct rangewise_viewing_impl<ModeOption, Arrangement>
 	{
 		using type = multipartite_viewing<ModeOption, Arrangement>;

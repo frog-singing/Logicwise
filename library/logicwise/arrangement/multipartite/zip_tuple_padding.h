@@ -177,7 +177,10 @@ namespace logicwise::detail
 	template<> struct zip_tuple_padding_impl<1> { using type = multipartite_element_padding; };
 	template<> struct zip_tuple_padding_impl<2> { using type = multipartite_zip_pair_padding; };
 
-	struct zip_tuple_padding : multipartite_arrangement_tag, arrangement_with_padding_tag
+	struct zip_tuple_padding
+		: multipartite_arrangement_tag
+		, uninstantiated_arrangement_tag
+		, arrangement_with_padding_tag
 	{
 		template<std::size_t Arity>
 		using arrangement = zip_tuple_padding_impl<Arity>::type;

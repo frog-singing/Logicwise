@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <concepts> //用于 std::default_initializable, std::constructible_from, std::same_as, std::convertible_to
+#include <concepts> //用于 std::default_initializable, std::constructible_from,
+//std::same_as, std::convertible_to，C++20标准
 #include <cstddef> //用于 std::size_t
 
 
@@ -17,15 +18,11 @@ namespace logicwise::devkit::detail
 	concept ArrangementWithValidIndexTrait =
 		(
 			!(requires { Arrangement::arity; }) &&
-			!(requires { Arrangement::index_trait::dimension; })
+			Arrangement::index_trait::index_extent.dimension == 0
 		) ||
 		(
-			requires
-			{
-				{ Arrangement::arity } -> std::convertible_to<std::size_t>;
-				{ Arrangement::index_trait::dimension } -> std::convertible_to<std::size_t>;
-			} &&
-			Arrangement::arity == Arrangement::index_trait::dimension
+			requires { { Arrangement::arity } -> std::convertible_to<std::size_t>; } &&
+			Arrangement::arity == Arrangement::index_trait::index_extent.i()
 		);
 
 	//带规模验证器排布约束

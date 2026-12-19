@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <concepts> //用于 std::convertible_to，C++20标准
+#include <concepts> //用于 std::derived_from，C++20标准
 
 
 //逻辑导向::细节

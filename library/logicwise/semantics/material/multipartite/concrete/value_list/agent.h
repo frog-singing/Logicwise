@@ -49,7 +49,7 @@ namespace logicwise::detail
 		using extent_type = Extent<arity>;
 		static constexpr extent_type extent{ List::size... };
 
-		template<MultipartiteArrangement Arrangement,
+		template<InstantiatedMultipartiteArrangement Arrangement,
 			typename IndexTraverserType = typename Arrangement::light_index_traverser>
 		using extent_trait = arrangement_extent_trait<Arrangement, extent, IndexTraverserType>;
 

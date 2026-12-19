@@ -14,7 +14,7 @@
 namespace logicwise::detail
 {
 	template<std::size_t Dimension, typename ExtentType, typename IndexTrait>
-		requires (IndexTrait::dimension == 0)
+		requires (IndexTrait::index_extent.i() == 0)
 	struct base_null;
 
 	template<std::size_t Dimension>
@@ -32,7 +32,7 @@ namespace logicwise::detail
 	//排布::空元维度 arrangement::nullwise================================================================================
 
 	template<std::size_t Dimension, typename ExtentType, typename IndexTrait>
-		requires (IndexTrait::dimension == 0)
+		requires (IndexTrait::index_extent.i() == 0)
 	struct base_null
 	{
 		static_assert(Dimension <= ExtentType::dimension, "[logicwise] Incompatible dimensions.");

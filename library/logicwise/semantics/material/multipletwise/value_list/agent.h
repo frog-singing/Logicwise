@@ -18,6 +18,11 @@
 #include <logicwise/mode/view/template/workshop.h>
 #include <logicwise/semantics/material/elementwise/value_list/view_protocol.h>
 
+//用于 elementwise_viewing<view, element>
+#include <logicwise/mode/view/elementwise.h>
+#include <logicwise/mode/type.h>
+#include <logicwise/arrangement/elementwise/element.h>
+
 #include <cstddef> //用于 std::size_t
 #include <type_traits> //用于 std::remove_reference_t
 #include <utility> //用于 std::index_sequence, std::make_index_sequence, std::forward
@@ -77,6 +82,13 @@ namespace logicwise::detail
 				value_list_view_protocol<List>,
 				ViewData{ Index, 0, arity }
 			>::view{};
+		}
+
+		//局部视图
+		template<index_type Index>
+		static constexpr auto local_view()
+		{
+			return elementwise_viewing<view, element>::in< apply_at<value_list, Index> >();
 		}
 
 		//私有计算算子 private computation operator================================================================================
@@ -446,7 +458,7 @@ namespace logicwise::detail
 				}
 
 			};
-						
+
 			//按范围
 			using rangewise =
 				typename template_unary_computation_primitive<material_agent>::rangewise;
