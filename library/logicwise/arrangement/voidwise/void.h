@@ -12,7 +12,7 @@
 namespace logicwise::detail
 {
 	template<typename ExtentType, typename IndexTrait>
-		requires (IndexTrait::index_extent.i() == 0)
+		requires (IndexTrait::index_extent == Extent1D{0})
 	struct base_void;
 
 	//struct multipletwise_void;
@@ -28,7 +28,7 @@ namespace logicwise::detail
 
 	//基础虚空
 	template<typename ExtentType, typename IndexTrait>
-		requires (IndexTrait::index_extent.i() == 0)
+		requires (IndexTrait::index_extent == Extent1D{0})
 	struct base_void
 	{
 		static constexpr std::size_t arity{ 0 };

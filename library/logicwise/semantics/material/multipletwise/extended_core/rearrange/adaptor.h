@@ -7,8 +7,7 @@
 #include <logicwise/external_detail/cxx_standard.h>
 
 #include <logicwise/index/type.h>
-#include <logicwise/index/remap_index.h>
-#include <concepts> //用于 std::same_as，C++20标准
+#include <logicwise/index/embed_index.h>
 #include <utility> //用于 std::index_sequence, std::make_index_sequence
 #include <type_traits> //用于 std::remove_cvref_t (C++20)
 #include <cstddef> //用于 std::size_t
@@ -21,7 +20,7 @@ namespace logicwise::detail
 	//语义::物料::逐多元组 semantics::material::multipletwise================================================================================
 
 	template<typename ArrangerEvaluator>
-	struct rearrange_adaptor
+	struct rearrange_each_adaptor
 	{
 		template<auto Data>
 		static constexpr auto adapt()
@@ -32,7 +31,6 @@ namespace logicwise::detail
 			static_assert(requires{ typename index_trait::decomposed_index_type; },
 				"[logicwise] Rearrange not applicable to undecomposable index type.");
 
-			using decomposed_index_type = typename index_trait::decomposed_index_type;
 			constexpr std::size_t Arity{ index_trait::index_extent.i() };
 			constexpr Extent1D TraverserExtent{ Arity };
 
@@ -48,9 +46,6 @@ namespace logicwise::detail
 					ArrangerEvaluator::template evaluate<Index>()
 				) >;
 
-				static_assert(std::same_as<typename Arrangement::index_type, decomposed_index_type>,
-					"[logicwise] Index type mismatch.");
-
 				static_assert(Arrangement::index_count(TraverserExtent) >= Arity, "[logicwise] Too few indices to rearrange.");
 
 				auto& next_index{ next_index_array[I] };
@@ -58,20 +53,20 @@ namespace logicwise::detail
 
 				for (std::size_t j{ 0 }; j < Arity; ++j)
 				{
-					next_index[j] = remap_index(traverser.state(), Index);
+					next_index[j] = embed_index(traverser.state(), Index);
 					traverser.step();
 				}
 			}
 #else
 			//C++20
 			[&] <std::size_t... I> (std::index_sequence<I...>) {
-				(..., [&] <auto Index> {
+				(..., [&] {
+					// MSVC 无法在当前 lambda 具有 NTTP 参数时正确捕获静态常量
+					constexpr auto Index{ Data[I] };
+					
 					using Arrangement = std::remove_cvref_t< decltype(
 						ArrangerEvaluator::template evaluate<Index>()
 					) >;
-
-					static_assert(std::same_as<typename Arrangement::index_type, decomposed_index_type>,
-						"[logicwise] Index type mismatch.");
 
 					static_assert(Arrangement::index_count(TraverserExtent) >= Arity, "[logicwise] Too few indices to rearrange.");
 
@@ -80,10 +75,10 @@ namespace logicwise::detail
 
 					for (std::size_t j{ 0 }; j < Arity; ++j)
 					{
-						next_index[j] = remap_index(traverser.state(), Index);
+						next_index[j] = embed_index(traverser.state(), Index);
 						traverser.step();
 					}
-				}.template operator() < Data[I] > ());
+				}());
 			}(std::make_index_sequence<Size>{});
 #endif
 

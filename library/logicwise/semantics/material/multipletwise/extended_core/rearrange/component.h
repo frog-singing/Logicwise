@@ -4,7 +4,7 @@
 
 #pragma once
 #include <logicwise/semantics/computation/template_unary_computation_operator.h>
-#include "computation_primitive.h"
+#include "computation.h"
 #include "constraint.h"
 #include "adaptor.h"
 #include "error_reporter.h"
@@ -41,17 +41,33 @@ namespace logicwise::detail
 		{
 			template<typename Arranger>
 				requires constraint::template valid_arranger<Arranger>
-			static constexpr auto rearrange(Arranger&&)
+			static constexpr auto rearrange_each(Arranger&&)
 			{
-				return new_view< rearrange_adaptor<
+				return new_view< rearrange_each_adaptor<
 					typename computation_operator::template type_function_evaluator<Arranger>
+				> >{};
+			}
+
+			template<typename Arrangement>
+			static constexpr auto rearrange_each_into()
+			{
+				return new_view< rearrange_each_adaptor<
+					rearrange_arranger_evaluator<Arrangement>
+				> >{};
+			}
+
+			template<typename Arrangement>
+			static constexpr auto rearrange_each_into(Arrangement&&)
+			{
+				return new_view< rearrange_each_adaptor<
+					rearrange_arranger_evaluator<Arrangement>
 				> >{};
 			}
 
 			//================================================================================
 
 			template<typename Arranger>
-			static constexpr auto rearrange(Arranger&&)
+			static constexpr auto rearrange_each(Arranger&&)
 			{
 				error_reporter::template incompatible_arranger<Arranger>();
 

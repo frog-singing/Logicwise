@@ -103,6 +103,15 @@ namespace logicwise::detail
 		}
 		*/
 
+		//--------------------------------------------------------------------------------
+
+		//[[nodiscard]] constexpr std::size_t& front() noexcept requires (dimension >= 1) { return component[0]; }
+		//[[nodiscard]] constexpr std::size_t front() const noexcept requires (dimension >= 1) { return component[0]; }
+
+		//[[nodiscard]] constexpr std::size_t& back() noexcept requires (dimension >= 1) { return component[dimension - 1]; }
+		//[[nodiscard]] constexpr std::size_t back() const noexcept requires (dimension >= 1) { return component[dimension - 1]; }
+
+
 		[[nodiscard]] constexpr auto push_front(std::size_t head) const noexcept
 		{
 			return [&] <std::size_t... I> (std::index_sequence<I...>) {
@@ -110,12 +119,54 @@ namespace logicwise::detail
 			}(std::make_index_sequence<dimension>{});
 		}
 
+		/*
 		[[nodiscard]] constexpr auto push_back(std::size_t tail) const noexcept
 		{
 			return [&] <std::size_t... I> (std::index_sequence<I...>) {
 				return Extent<dimension + 1>{ component[I]..., tail };
 			}(std::make_index_sequence<dimension>{});
 		}
+
+		[[nodiscard]] constexpr auto pop_front() const noexcept requires (dimension >= 1)
+		{
+			return [&]<std::size_t... I>(std::index_sequence<I...>) {
+				return Extent<dimension - 1>{ component[I + 1]... };
+			}(std::make_index_sequence<dimension - 1>{});
+		}
+
+		[[nodiscard]] constexpr auto pop_back() const noexcept requires (dimension >= 1)
+		{
+			return [&]<std::size_t... I>(std::index_sequence<I...>) {
+				return Extent<dimension - 1>{ component[I]... };
+			}(std::make_index_sequence<dimension - 1>{});
+		}
+						
+		template<std::size_t Count>
+		[[nodiscard]] constexpr auto take() const noexcept requires (dimension >= Count)
+		{
+			return [&]<std::size_t... I>(std::index_sequence<I...>) {
+				return Extent<Count>{ component[I]... };
+			}(std::make_index_sequence<Count>{});
+		}
+
+		template<std::size_t Count>
+		[[nodiscard]] constexpr auto drop() const noexcept requires (dimension >= Count)
+		{
+			constexpr std::size_t Remaining{ dimension - Count };
+
+			return [&]<std::size_t... I>(std::index_sequence<I...>) {
+				return Extent<Remaining>{ component[I + Count]... };
+			}(std::make_index_sequence<Remaining>{});
+		}
+
+		template<std::size_t OtherDimension>
+		[[nodiscard]] constexpr auto concat(const Extent<OtherDimension>& other) const noexcept
+		{
+			return [&]<std::size_t... I, std::size_t... J>(std::index_sequence<I...>, std::index_sequence<J...>) {
+				return Extent<dimension + OtherDimension>{ component[I]..., other.component[J]... };
+			}(std::make_index_sequence<dimension>{}, std::make_index_sequence<OtherDimension>{});
+		}
+		*/
 
 	};
 
@@ -125,7 +176,7 @@ namespace logicwise::detail
 	template<std::size_t Dimension>
 	Extent(std::array<std::size_t, Dimension>) -> Extent<Dimension>;
 
-	//--------------------------------------------------------------------------------
+	//================================================================================
 
 	//索引协议
 	template<typename IndexType>
@@ -148,6 +199,24 @@ namespace logicwise::detail
 
 	};
 
+	//--------------------------------------------------------------------------------
+
+	//索引约束
+	template<typename IndexType>
+	concept Index = requires { typename IndexTypeTrait<IndexType>::index_type; };
+
+	//可分解索引约束
+	template<typename IndexType>
+	concept DecomposableIndex = Index<IndexType> &&
+		requires { typename IndexTypeTrait<IndexType>::decomposed_index_type; };
+
+	//不可分解索引约束
+	template<typename IndexType>
+	concept UndecomposableIndex = Index<IndexType> &&
+		(!requires { typename IndexTypeTrait<IndexType>::decomposed_index_type; });
+	
+	//--------------------------------------------------------------------------------
+
 	//索引类型特征
 	template<typename IndexType>
 	struct IndexTypeTrait
@@ -155,8 +224,7 @@ namespace logicwise::detail
 		static_assert(typewise::error_context<IndexType>, "[logicwise] Invalid index type.");
 	};
 
-	template<typename DecomposedIndexType, std::size_t Dimension>
-		requires requires { IndexTypeTrait<DecomposedIndexType>::index_extent; }
+	template<Index DecomposedIndexType, std::size_t Dimension>
 	struct IndexTypeTrait<std::array<DecomposedIndexType, Dimension>>
 		: IndexProtocol<std::array<DecomposedIndexType, Dimension>>
 	{
@@ -213,7 +281,7 @@ namespace logicwise::detail
 	using IndexTraitPadding1D = IndexTraitPadding<1>;
 	using IndexTraitPadding2D = IndexTraitPadding<2>;
 
-	//--------------------------------------------------------------------------------
+	//================================================================================
 
 	//视图数据
 	template<typename IndexType, std::size_t MaxSize>

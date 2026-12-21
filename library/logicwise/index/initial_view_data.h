@@ -16,7 +16,7 @@ namespace logicwise::detail
 	//索引 index================================================================================
 
 	template<typename Arrangement, typename IndexTraverserType, auto Extent>
-	constexpr auto initial_view_data()
+	constexpr auto initial_view_data() noexcept
 	{
 		using IndexSequencer = index_sequencer<Arrangement, IndexTraverserType, Extent>;
 

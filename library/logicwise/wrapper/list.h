@@ -22,12 +22,6 @@ namespace logicwise::wrapper
 //逻辑导向::元映射
 namespace logicwise::trait
 {
-	using detail::head_t;
-	using detail::t_tail_list;
-
-	using detail::head_v;
-	using detail::v_tail_list;
-
 	using detail::type_extractor;
 	using detail::decl_type;
 

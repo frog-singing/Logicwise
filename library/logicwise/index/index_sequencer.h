@@ -24,7 +24,7 @@ namespace logicwise::detail
 		using index_type = typename index_trait::index_type;
 		using index_array_type = std::array<index_type, index_count>;
 
-		static constexpr auto generate_index_array()
+		static constexpr auto generate_index_array() noexcept
 		{
 			index_array_type index_array{};
 
@@ -44,7 +44,7 @@ namespace logicwise::detail
 		}
 
 		template<auto IndexArray = generate_index_array(), auto IndexCount = index_count>
-		static constexpr auto bake_index_sequence()
+		static constexpr auto bake_index_sequence() noexcept
 		{
 			return [] <std::size_t... I> (std::index_sequence<I...>) {
 				return typename index_trait::template index_sequence<IndexArray[I]...>{};

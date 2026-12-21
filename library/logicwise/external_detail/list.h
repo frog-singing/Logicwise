@@ -14,13 +14,9 @@ namespace logicwise::detail
 {
 	using manipond::meta::type_list;
 	using manipond::meta::as_type_list;
-	using manipond::meta::head_t;
-	using manipond::meta::t_tail_list;
 
 	using manipond::meta::value_list;
 	using manipond::meta::as_value_list;
-	using manipond::meta::head_v;
-	using manipond::meta::v_tail_list;
 
 	using manipond::meta::type_extractor;
 	using manipond::meta::decl_type;

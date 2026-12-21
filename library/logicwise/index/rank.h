@@ -14,7 +14,8 @@ namespace logicwise::detail
 	//索引 index================================================================================
 
 	template<typename Arrangement>
-	constexpr std::size_t rank(typename Arrangement::extent_type const& extent, typename Arrangement::index_type const& index)
+	constexpr std::size_t rank(typename Arrangement::extent_type const& extent,
+		typename Arrangement::index_type const& index) noexcept
 	{
 		if constexpr (requires{ Arrangement::rank(extent, index); })
 		{
@@ -44,13 +45,14 @@ namespace logicwise::detail
 
 	template<typename Arrangement, auto Extent, typename Arrangement::index_type Index>
 		requires ValidExtent<Arrangement, Extent>
-	constexpr std::size_t rank()
+	constexpr std::size_t rank() noexcept
 	{
 		return rank<Arrangement>(Extent, Index);
 	}
 
 	template<typename Arrangement>
-	constexpr typename Arrangement::index_type unrank(typename Arrangement::extent_type const& extent, std::size_t scalar_index)
+	constexpr typename Arrangement::index_type unrank(typename Arrangement::extent_type const& extent,
+		std::size_t scalar_index) noexcept
 	{
 		if constexpr (requires{ Arrangement::unrank(extent, scalar_index); })
 		{
@@ -71,7 +73,7 @@ namespace logicwise::detail
 
 	template<typename Arrangement, auto Extent, std::size_t ScalarIndex>
 		requires ValidExtent<Arrangement, Extent>
-	constexpr typename Arrangement::index_type unrank()
+	constexpr typename Arrangement::index_type unrank() noexcept
 	{
 		return unrank<Arrangement>(Extent, ScalarIndex);
 	}
