@@ -219,7 +219,7 @@ namespace logicwise::detail
 		};
 
 		using rangewise =
-			multi_wrapper_materializer<MaterialAgent, Data>::rangewise;
+			typename multi_wrapper_materializer<MaterialAgent, Data>::rangewise;
 
 	};
 

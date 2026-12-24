@@ -19,14 +19,6 @@ namespace logicwise::wrapper
 
 }
 
-//逻辑导向::元映射
-namespace logicwise::trait
-{
-	using detail::type_extractor;
-	using detail::decl_type;
-
-}
-
 //逻辑导向::类型维度
 namespace logicwise::typewise
 {

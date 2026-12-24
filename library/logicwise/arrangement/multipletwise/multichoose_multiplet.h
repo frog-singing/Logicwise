@@ -217,7 +217,7 @@ namespace logicwise::detail
 
 	template<> struct multichoose_multiplet_impl<0> { using type = multipletwise_null<0>; };
 	template<> struct multichoose_multiplet_impl<1> { using type = multipletwise_element; };
-	template<> struct multichoose_multiplet_impl<2> { using type = multichoose_pair; };
+	template<> struct multichoose_multiplet_impl<2> { using type = multipletwise_multichoose_pair; };
 
 	template<std::integral auto Arity> requires (Arity >= 0)
 		using multichoose_multiplet =

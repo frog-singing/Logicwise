@@ -5,7 +5,7 @@
 #pragma once
 #include <logicwise/external_detail/list.h>
 #include <logicwise/index/type.h>
-#include <logicwise/arrangement/view_arrangement/view_arrangement.h>
+#include <logicwise/arrangement/algebra/view_arrangement.h>
 #include <cstddef> //用于 std::size_t
 #include <utility> //用于 std::index_sequence, std::make_index_sequence
 

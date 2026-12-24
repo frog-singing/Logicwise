@@ -113,6 +113,13 @@ namespace logicwise::detail
 		{
 			return index < extent.i();
 		}
+
+		static constexpr std::size_t rank(extent_type extent, index_type index) noexcept
+		{
+			assert(valid_index(extent, index) && "[logicwise] Index out of bounds.");
+
+			return index;
+		}
 	};
 
 	//一元元素
@@ -121,10 +128,16 @@ namespace logicwise::detail
 	{
 		static constexpr std::size_t arity{ 1 };
 
-		static constexpr bool valid_index(typename base_element<IndexTrait>::extent_type extent,
-			typename base_element<IndexTrait>::index_type index) noexcept
+		static constexpr bool valid_index(Extent1D extent, typename IndexTrait::index_type index) noexcept
 		{
 			return index[0] < extent.i();
+		}
+
+		static constexpr std::size_t rank(Extent1D extent, typename IndexTrait::index_type index) noexcept
+		{
+			assert(valid_index(extent, index) && "[logicwise] Index out of bounds.");
+
+			return index[0];
 		}
 	};
 

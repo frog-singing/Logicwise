@@ -42,12 +42,14 @@ namespace logicwise::detail
 			return 0;
 		}
 
-		//不存在合法 index，不提供 unrank 方法
+		//不存在合法索引，不提供 unrank 方法
 
 		static constexpr bool valid_index(const extent_type&, index_type) noexcept
 		{
 			return false;
 		}
+
+		//不存在合法索引，不提供 rank 方法
 
 		struct default_index_traverser
 		{

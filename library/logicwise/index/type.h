@@ -93,13 +93,13 @@ namespace logicwise::detail
 		/*
 		[[nodiscard]] constexpr bool empty() const noexcept
 		{
-		for (auto value : component) { if (!value) return true; }
-		return false;
+			for (auto value : component) { if (!value) return true; }
+			return false;
 		}
 
 		constexpr void zero() noexcept
 		{
-		component.fill(0);
+			component.fill(0);
 		}
 		*/
 

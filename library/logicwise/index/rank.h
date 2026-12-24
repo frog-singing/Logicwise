@@ -60,6 +60,9 @@ namespace logicwise::detail
 		}
 		else
 		{
+			assert(scalar_index < Arrangement::index_count(extent) &&
+				"[logicwise] Scalar index out of range.");
+
 			typename Arrangement::forward_index_traverser index_traverser{ extent };
 
 			for (std::size_t i{ 0 }; i < scalar_index; ++i)

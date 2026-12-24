@@ -5,7 +5,7 @@
 #pragma once
 #include <logicwise/external_detail/exosuit.h>
 #include <logicwise/arrangement/type.h>
-#include <concepts> //用于 std::same_as，C++20标准
+#include "constraint.h"
 #include <cstddef> //用于 std::size_t
 
 
@@ -23,13 +23,13 @@ namespace logicwise::detail
 		using index_type	= typename Arrangement::index_type;
 
 		static constexpr bool valid_extent(const extent_type& extent) noexcept
-			requires requires { { Arrangement::valid_extent(extent) } noexcept -> std::same_as<bool>; }
+			requires ArrangementWithExtentValidator<Arrangement>
 		{
 			return Arrangement::valid_extent(extent);
 		}
 
 		template<extent_type Extent>
-			requires requires { { Arrangement::template ValidExtent<Extent> } -> std::same_as<bool>; }
+			requires ArrangementWithExtentValidator<Arrangement>
 		static constexpr bool ValidExtent = Arrangement::template ValidExtent<Extent>;
 
 		static constexpr std::size_t index_count(const extent_type& extent) noexcept
@@ -38,19 +38,19 @@ namespace logicwise::detail
 		}
 
 		static constexpr auto unrank(const extent_type& extent, std::size_t scalar_index) noexcept
-			requires requires { { Arrangement::unrank(extent, scalar_index) } noexcept -> std::same_as<index_type>; }
+			requires ArrangementWithUnranker<Arrangement>
 		{
 			return Arrangement::unrank(extent, index_count(extent) - 1 - scalar_index);
 		}
 
 		static constexpr bool valid_index(const extent_type& extent, const index_type& index) noexcept
-			requires requires { { Arrangement::valid_index(extent, index) } noexcept -> std::same_as<bool>; }
+			requires ArrangementWithIndexValidator<Arrangement>
 		{
 			return Arrangement::valid_index(extent, index);
 		}
 
 		static constexpr std::size_t rank(const extent_type& extent, const index_type& index) noexcept
-			requires requires { { Arrangement::rank(extent, index) } noexcept -> std::same_as<std::size_t>; }
+			requires ArrangementWithRanker<Arrangement>
 		{
 			return index_count(extent) - 1 - Arrangement::rank(extent, index);
 		}

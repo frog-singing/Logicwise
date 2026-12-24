@@ -169,6 +169,8 @@ namespace logicwise::detail
 			return true;
 		}
 
+		//存在重复索引，不提供 rank 方法
+
 		struct default_index_traverser
 		{
 			index_integer_type coordinate_i;
@@ -199,7 +201,7 @@ namespace logicwise::detail
 	};
 
 	template<> struct linear_adjacent_multiplet_impl<1> { using type = multipletwise_element; };
-	template<> struct linear_adjacent_multiplet_impl<2> { using type = linear_adjacent_pair; };
+	template<> struct linear_adjacent_multiplet_impl<2> { using type = multipletwise_linear_adjacent_pair; };
 
 	template<std::integral auto Arity> requires (Arity >= 0)
 	using linear_adjacent_multiplet =

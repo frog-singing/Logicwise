@@ -4,7 +4,7 @@
 
 #pragma once
 #include <manipond/meta/wrapper/list.h>
-#include <manipond/meta/trait/list.h>
+#include <manipond/meta/mapping/list.h>
 
 
 //列表 list================================================================================

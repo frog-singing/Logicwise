@@ -6,5 +6,6 @@
 
 //工具箱 toolbox
 //聚合头文件
+#include "toolbox/type_extractor.h"
 #include "toolbox/container_adaptor.h"
 #include "toolbox/iota.h"

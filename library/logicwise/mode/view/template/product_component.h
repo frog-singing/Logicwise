@@ -213,6 +213,11 @@ namespace logicwise::detail
 			//严格弱序关系(Strict Weak Order)要求元素满足反自反性(Irreflexivity)、非对称性(Asymmetry)、传递性(Transitivity)，
 			//以及不可比关系的传递性(Transitivity of Incomparability)。
 			//只满足前三种性质的关系为严格偏序关系(Strict Partial Order)，它的不可比关系不一定具备传递性。
+
+			// Strict Weak Order requires irreflexivity, asymmetry, transitivity,
+			// and transitivity of incomparability.
+			// A relation satisfying only the first three properties is a Strict Partial Order,
+			// whose incomparability relation is not necessarily transitive.
 			template<typename StrictWeakOrder>
 				requires constraint::elementwise::template valid_homogeneous_relation<StrictWeakOrder>
 			static constexpr auto sort(StrictWeakOrder&&)
@@ -228,6 +233,11 @@ namespace logicwise::detail
 			//把原始序列分为两个序列：自反序列(Reflexive Sequence)和反自反序列(Irreflexive Sequence)。
 			//自反序列中的元素除了满足自反性外，还需要满足传递性(Transitivity)和连通性(Connectedness)。
 			//自反序列中的元素会被排序，然后会按照原始顺序把反自反序列的元素放在最后。
+
+			// Partial Weak Order partitions the input sequence into two subsequences based on reflexivity:
+			// a Reflexive Sequence and an Irreflexive Sequence.
+			// Elements in the reflexive sequence must also satisfy transitivity and connectedness;
+			// they are sorted first, followed by elements of the irreflexive sequence in their original relative order.
 			template<typename PartialWeakOrder>
 				requires constraint::elementwise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto sort_with_partial_weak_order(PartialWeakOrder&&)
@@ -238,6 +248,8 @@ namespace logicwise::detail
 			}
 
 			//反自反(irreflexive)的元素不参与去重，并保留其在原始序列中的相对位置。
+
+			// Irreflexive elements are excluded from deduplication and retain their original relative positions.
 			template<typename PartialWeakOrder>
 				requires constraint::elementwise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto unique_first_with_partial_weak_order(PartialWeakOrder&&)
@@ -248,6 +260,8 @@ namespace logicwise::detail
 			}
 
 			//反自反(irreflexive)的元素不参与去重，并保留其在原始序列中的相对位置。
+			
+			// Irreflexive elements are excluded from deduplication and retain their original relative positions.
 			template<typename PartialWeakOrder>
 				requires constraint::elementwise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto unique_last_with_partial_weak_order(PartialWeakOrder&&)
@@ -260,6 +274,8 @@ namespace logicwise::detail
 			//--------------------------------------------------------------------------------
 
 			//无环关系(Acyclic Relation)要求元素关系形成有向无环图(Directed Acyclic Graph)。
+
+			// Acyclic Relation requires the relation among elements to form a DAG (Directed Acyclic Graph).
 			template<typename AcyclicRelation>
 				requires constraint::elementwise::template valid_homogeneous_relation<AcyclicRelation>
 			static constexpr auto sort_topologically(AcyclicRelation&&)
@@ -275,8 +291,11 @@ namespace logicwise::detail
 			//把原始序列分为两个序列：自反序列(Reflexive Sequence)和反自反序列(Irreflexive Sequence)。
 			//自反序列中的元素除了满足自反性外，还需要满足反对称性(Antisymmetry)和传递性(Transitivity)。
 			//自反序列中的元素会被排序，然后会按照原始顺序把反自反序列的元素放在最后。
-			//实际上这里的关系，只需要自反序列中的元素满足反对称性即可，不需要满足传递性，如哈斯图(Hasse Diagram)；
-			//但是这种关系在学术和工程上的定义都不够直观，故而采用更严格的部分偏序关系来约束。
+			
+			// Partial Partial Order partitions the input sequence into two subsequences based on reflexivity:
+			// a Reflexive Sequence and an Irreflexive Sequence.
+			// Elements in the reflexive sequence must also satisfy antisymmetry and transitivity;
+			// they are sorted topologically first, followed by elements of the irreflexive sequence in their original relative order.
 			template<typename PartialPartialOrder>
 				requires constraint::elementwise::template valid_homogeneous_relation<PartialPartialOrder>
 			static constexpr auto sort_topologically_with_partial_partial_order(PartialPartialOrder&&)
@@ -285,6 +304,12 @@ namespace logicwise::detail
 					typename computation_operator::elementwise::template type_homogeneous_relation_solver<PartialPartialOrder>
 				> >{};
 			}
+
+			//实际上这里的关系，只需要自反序列中的元素满足反对称性即可，不需要满足传递性，如哈斯图(Hasse Diagram)；
+			//但是这种关系在学术和工程上的定义都不够直观，故而采用更严格的部分偏序关系来约束。
+			
+			// Strictly speaking, elements in the reflexive sequence only need to satisfy antisymmetry without requiring transitivity (e.g., a Hasse Diagram);
+			// however, such a relation is less intuitive both mathematically and in engineering practice, so the stricter Partial Partial Order is enforced here.
 
 			//================================================================================
 
@@ -639,6 +664,11 @@ namespace logicwise::detail
 			//严格弱序关系(Strict Weak Order)要求元素满足反自反性(Irreflexivity)、非对称性(Asymmetry)、传递性(Transitivity)，
 			//以及不可比关系的传递性(Transitivity of Incomparability)。
 			//只满足前三种性质的关系为严格偏序关系(Strict Partial Order)，它的不可比关系不一定具备传递性。
+
+			// Strict Weak Order requires irreflexivity, asymmetry, transitivity,
+			// and transitivity of incomparability.
+			// A relation satisfying only the first three properties is a Strict Partial Order,
+			// whose incomparability relation is not necessarily transitive.
 			template<typename StrictWeakOrder>
 				requires constraint::rangewise::template valid_homogeneous_relation<StrictWeakOrder>
 			static constexpr auto rangewise_sort(StrictWeakOrder&&)
@@ -654,6 +684,11 @@ namespace logicwise::detail
 			//把原始序列分为两个序列：自反序列(Reflexive Sequence)和反自反序列(Irreflexive Sequence)。
 			//自反序列中的元素除了满足自反性外，还需要满足传递性(Transitivity)和连通性(Connectedness)。
 			//自反序列中的元素会被排序，然后会按照原始顺序把反自反序列的元素放在最后。
+
+			// Partial Weak Order partitions the input sequence into two subsequences based on reflexivity:
+			// a Reflexive Sequence and an Irreflexive Sequence.
+			// Elements in the reflexive sequence must also satisfy transitivity and connectedness;
+			// they are sorted first, followed by elements of the irreflexive sequence in their original relative order.
 			template<typename PartialWeakOrder>
 				requires constraint::rangewise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto rangewise_sort_with_partial_weak_order(PartialWeakOrder&&)
@@ -664,6 +699,8 @@ namespace logicwise::detail
 			}
 
 			//反自反(irreflexive)的元素不参与去重，并保留其在原始序列中的相对位置。
+
+			// Irreflexive elements are excluded from deduplication and retain their original relative positions.
 			template<typename PartialWeakOrder>
 				requires constraint::rangewise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto rangewise_unique_first_with_partial_weak_order(PartialWeakOrder&&)
@@ -674,6 +711,8 @@ namespace logicwise::detail
 			}
 
 			//反自反(irreflexive)的元素不参与去重，并保留其在原始序列中的相对位置。
+
+			// Irreflexive elements are excluded from deduplication and retain their original relative positions.
 			template<typename PartialWeakOrder>
 				requires constraint::rangewise::template valid_homogeneous_relation<PartialWeakOrder>
 			static constexpr auto rangewise_unique_last_with_partial_weak_order(PartialWeakOrder&&)
@@ -686,6 +725,8 @@ namespace logicwise::detail
 			//--------------------------------------------------------------------------------
 
 			//无环关系(Acyclic Relation)要求元素关系形成有向无环图(Directed Acyclic Graph)。
+			
+			// Acyclic Relation requires the relation among elements to form a DAG (Directed Acyclic Graph).
 			template<typename AcyclicRelation>
 				requires constraint::rangewise::template valid_homogeneous_relation<AcyclicRelation>
 			static constexpr auto rangewise_sort_topologically(AcyclicRelation&&)
@@ -701,8 +742,11 @@ namespace logicwise::detail
 			//把原始序列分为两个序列：自反序列(Reflexive Sequence)和反自反序列(Irreflexive Sequence)。
 			//自反序列中的元素除了满足自反性外，还需要满足反对称性(Antisymmetry)和传递性(Transitivity)。
 			//自反序列中的元素会被排序，然后会按照原始顺序把反自反序列的元素放在最后。
-			//实际上这里的关系，只需要自反序列中的元素满足反对称性即可，不需要满足传递性，如哈斯图(Hasse Diagram)；
-			//但是这种关系在学术和工程上的定义都不够直观，故而采用更严格的部分偏序关系来约束。
+			
+			// Partial Partial Order partitions the input sequence into two subsequences based on reflexivity:
+			// a Reflexive Sequence and an Irreflexive Sequence.
+			// Elements in the reflexive sequence must also satisfy antisymmetry and transitivity;
+			// they are sorted topologically first, followed by elements of the irreflexive sequence in their original relative order.
 			template<typename PartialPartialOrder>
 				requires constraint::rangewise::template valid_homogeneous_relation<PartialPartialOrder>
 			static constexpr auto rangewise_sort_topologically_with_partial_partial_order(PartialPartialOrder&&)
@@ -711,6 +755,12 @@ namespace logicwise::detail
 					typename computation_operator::rangewise::template type_homogeneous_relation_solver<PartialPartialOrder>
 				> >{};
 			}
+
+			//实际上这里的关系，只需要自反序列中的元素满足反对称性即可，不需要满足传递性，如哈斯图(Hasse Diagram)；
+			//但是这种关系在学术和工程上的定义都不够直观，故而采用更严格的部分偏序关系来约束。
+
+			// Strictly speaking, elements in the reflexive sequence only need to satisfy antisymmetry without requiring transitivity (e.g., a Hasse Diagram);
+			// however, such a relation is less intuitive both mathematically and in engineering practice, so the stricter Partial Partial Order is enforced here.
 
 			//================================================================================
 

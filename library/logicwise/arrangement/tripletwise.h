@@ -5,6 +5,7 @@
 #pragma once
 #include "multipletwise.h"
 
+
 //逻辑导向::细节
 namespace logicwise::detail
 {

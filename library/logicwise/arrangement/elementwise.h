@@ -7,3 +7,4 @@
 //逐元素 elementwise
 //聚合头文件
 #include "elementwise/element.h"
+#include "elementwise/palindrome_element.h"

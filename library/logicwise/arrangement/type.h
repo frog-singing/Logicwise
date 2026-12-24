@@ -14,7 +14,10 @@ namespace logicwise::detail
 	//排布标签
 	struct arrangement_tag {};
 	struct elementwise_arrangement_tag		: arrangement_tag {};
+
+	//[即将弃用] [pending deprecation]
 	struct pairwise_arrangement_tag			: arrangement_tag {};
+
 	struct multipletwise_arrangement_tag	: arrangement_tag {};
 	struct bipartite_arrangement_tag		: arrangement_tag {};
 	struct multipartite_arrangement_tag		: arrangement_tag {};
@@ -27,12 +30,11 @@ namespace logicwise::detail
 	concept ElementwiseArrangement		= std::derived_from<Arrangement, elementwise_arrangement_tag>;
 
 	template<typename Arrangement>
-	concept MultipletwiseArrangement =
-		std::derived_from<Arrangement, multipletwise_arrangement_tag>;
+	concept MultipletwiseArrangement	= std::derived_from<Arrangement, multipletwise_arrangement_tag>;
 
+	//[即将弃用] [pending deprecation]
 	template<typename Arrangement>
-	concept PairwiseArrangement =
-		std::derived_from<Arrangement, pairwise_arrangement_tag>;
+	concept PairwiseArrangement			= std::derived_from<Arrangement, pairwise_arrangement_tag>;
 
 	template<typename Arrangement>
 	concept BipartiteArrangement		= std::derived_from<Arrangement, bipartite_arrangement_tag>;

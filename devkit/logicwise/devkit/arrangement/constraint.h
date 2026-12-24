@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
+#include <logicwise/arrangement/algebra/constraint.h>
 #include <concepts> //用于 std::default_initializable, std::constructible_from,
 //std::same_as, std::convertible_to，C++20标准
 #include <cstddef> //用于 std::size_t
@@ -25,45 +26,11 @@ namespace logicwise::devkit::detail
 			Arrangement::arity == Arrangement::index_trait::index_extent.i()
 		);
 
-	//带规模验证器排布约束
-	template<typename Arrangement>
-	concept ArrangementWithExtentValidator =
-		requires(typename Arrangement::extent_type extent)
-	{
-		{ Arrangement::valid_extent(extent) } noexcept -> std::same_as<bool>;
-	};
-
-	//带索引计数器排布
-	template<typename Arrangement>
-	concept ArrangementWithIndexCounter =
-		requires(typename Arrangement::extent_type extent)
-	{
-		{ Arrangement::index_count(extent) } noexcept -> std::same_as<std::size_t>;
-	};
-
-	//带排名器排布
-	template<typename Arrangement>
-	concept ArrangementWithRanker =
-		requires(typename Arrangement::extent_type extent, typename Arrangement::index_type index)
-	{
-		{ Arrangement::rank(extent, index) } noexcept -> std::same_as<std::size_t>;
-	};
-
-	//带反排名器排布
-	template<typename Arrangement>
-	concept ArrangementWithUnranker =
-		requires(typename Arrangement::extent_type extent, std::size_t scalar_index)
-	{
-		{ Arrangement::unrank(extent, scalar_index) } noexcept -> std::same_as<typename Arrangement::index_type>;
-	};
-
-	//带索引验证器排布约束
-	template<typename Arrangement>
-	concept ArrangementWithIndexValidator =
-		requires(typename Arrangement::extent_type extent, typename Arrangement::index_type index)
-	{
-		{ Arrangement::valid_index(extent, index) } noexcept -> std::same_as<bool>;
-	};
+	using logicwise::detail::ArrangementWithExtentValidator;
+	using logicwise::detail::ArrangementWithIndexCounter;
+	using logicwise::detail::ArrangementWithUnranker;
+	using logicwise::detail::ArrangementWithIndexValidator;
+	using logicwise::detail::ArrangementWithRanker;
 
 	//基本索引遍历器约束
 	template<typename Traverser, typename ExtentType, typename IndexType>

@@ -319,10 +319,10 @@ namespace logicwise::detail
 		};
 
 		using rangewise =
-			multi_wrapper_error_reporter<MaterialAgent>::rangewise;
+			typename multi_wrapper_error_reporter<MaterialAgent>::rangewise;
 
 		using rangewise_with_index =
-			multi_wrapper_error_reporter<MaterialAgent>::rangewise_with_index;
+			typename multi_wrapper_error_reporter<MaterialAgent>::rangewise_with_index;
 
 	};
 

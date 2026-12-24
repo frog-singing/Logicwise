@@ -184,11 +184,11 @@ int main()
 	swap(fruit_array[0], fruit_array[1]);
 	swap(fruit_array[1], fruit_array[2]);
 
-	// all_fruit_types::head{} is a placeholder and won't be used for padding in this scenario,
+	// all_fruit_types::element<0>{} is a placeholder and won't be used for padding in this scenario,
 	// because fruit_array is longer
 	bool everyone_prefers_their_distributed_fruit_and_the_fruit_company_takes_the_rest =
 		rangewise<all_of, zip_pair_padding>
-		::with_padding<fruit_company>(all_fruit_types::head{})
+		::with_padding<fruit_company>(all_fruit_types::element<0>{})
 		.between<entity_list>(fruit_array)
 		.satisfies(entity_prefers_fruit);
 
@@ -249,11 +249,11 @@ int main()
 		the_fourth_fruit_should_be_medium
 	>;
 
-	// all_fruit_types::head{} is a placeholder and won't be used for padding in this scenario,
+	// all_fruit_types::element<0>{} is a placeholder and won't be used for padding in this scenario,
 	// because fruit_array is longer
 	bool orderwise_requirements_complied =
 		rangewise<all_of, zip_pair_padding>
-		::with_padding<the_rest_should_not_be_cyan>(all_fruit_types::head{})
+		::with_padding<the_rest_should_not_be_cyan>(all_fruit_types::element<0>{})
 		.between<orderwise_requirement_list>(fruit_array)
 		.satisfies([] <auto Requirement>(auto&& variant) { return std::visit(Requirement, variant); });
 

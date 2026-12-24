@@ -20,7 +20,7 @@ namespace logicwise::detail
 	struct index_embedder
 	{
 		static_assert(typewise::error_context<LocalIndexType, BaseIndexType>,
-			"[logicwise] Invalid index type combination.");
+			"[logicwise] Incompatible index types for embedding.");
 	};
 
 	//将局部索引 local_index 嵌入到基底索引 base_index 中

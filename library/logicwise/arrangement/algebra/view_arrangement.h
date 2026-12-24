@@ -71,6 +71,8 @@ namespace logicwise::detail
 			return false;
 		}
 
+		//存在重复索引，不提供 rank 方法
+
 		struct forward_index_traverser
 		{
 			std::size_t scalar_index{ 0 };
@@ -116,8 +118,8 @@ namespace logicwise::detail
 			constexpr void step() noexcept { --scalar_index; }
 		};
 
-		using fast_index_traverser = reverse_index_traverser;
-		using light_index_traverser = reverse_index_traverser;
+		using fast_index_traverser = forward_index_traverser;
+		using light_index_traverser = forward_index_traverser;
 
 	};
 

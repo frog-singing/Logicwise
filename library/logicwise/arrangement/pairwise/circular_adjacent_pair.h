@@ -16,7 +16,7 @@ namespace logicwise::detail
 	//排布::逐对 arrangement::pairwise================================================================================
 
 	//单向环状相邻对
-	struct circular_adjacent_pair : pairwise_arrangement_tag
+	struct base_circular_adjacent_pair
 	{
 		static constexpr std::size_t arity{ 2 };
 
@@ -122,5 +122,9 @@ namespace logicwise::detail
 		using light_index_traverser = reverse_index_traverser;
 
 	};
+
+	//[过渡用] [transitional]
+	struct circular_adjacent_pair : base_circular_adjacent_pair, pairwise_arrangement_tag {};
+	struct multipletwise_circular_adjacent_pair : base_circular_adjacent_pair, multipletwise_arrangement_tag {};
 
 }

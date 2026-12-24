@@ -16,7 +16,7 @@ namespace logicwise::detail
 	//排布::逐对 arrangement::pairwise================================================================================
 
 	//多重组合对
-	struct multichoose_pair : pairwise_arrangement_tag
+	struct base_multichoose_pair
 	{
 		static constexpr std::size_t arity{ 2 };
 
@@ -153,5 +153,9 @@ namespace logicwise::detail
 		using light_index_traverser = forward_index_traverser;
 
 	};
+
+	//[过渡用] [transitional]
+	struct multichoose_pair : base_multichoose_pair, pairwise_arrangement_tag {};
+	struct multipletwise_multichoose_pair : base_multichoose_pair, multipletwise_arrangement_tag {};
 
 }

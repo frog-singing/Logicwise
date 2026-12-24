@@ -95,6 +95,39 @@ namespace logicwise::detail
 			return true;
 		}
 
+
+
+		static constexpr std::size_t rank(extent_type extent, const index_type& index) noexcept
+		{
+			assert(valid_index(extent, index) && "[logicwise] Index out of range.");
+
+			const std::size_t extent_i{ extent.i() };
+			std::size_t scalar_index{ 0 };
+
+			// 莱默码编码：统计每位右侧（或已出现元素中）比当前 digit 小的可用数字序数
+			for (std::size_t i{ 0 }; i < arity; ++i)
+			{
+				std::size_t current_digit{ index[i] };
+				std::size_t lehmer_digit{ current_digit };
+
+				// 减去在当前位之前已经使用过、且小于 current_digit 的数字个数
+				for (std::size_t j{ 0 }; j < i; ++j)
+				{
+					if (index[j] < current_digit) { --lehmer_digit; }
+				}
+
+				if (lehmer_digit > 0)
+				{
+					const std::size_t current_base{ permutation(extent_i - i - 1, arity - i - 1) };
+					scalar_index += lehmer_digit * current_base;
+				}
+			}
+
+			return scalar_index;
+		}
+
+
+
 		struct forward_index_traverser
 		{
 			const std::size_t max_index;
@@ -628,7 +661,7 @@ namespace logicwise::detail
 
 	template<> struct permutation_multiplet_impl<0> { using type = multipletwise_null<0>; };
 	template<> struct permutation_multiplet_impl<1> { using type = multipletwise_element; };
-	template<> struct permutation_multiplet_impl<2> { using type = permutation_pair; };
+	template<> struct permutation_multiplet_impl<2> { using type = multipletwise_permutation_pair; };
 
 	template<std::integral auto Arity> requires (Arity >= 0)
 	using permutation_multiplet =

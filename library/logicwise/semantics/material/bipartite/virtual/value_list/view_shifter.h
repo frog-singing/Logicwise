@@ -5,7 +5,6 @@
 #pragma once
 #include <logicwise/external_detail/quantifier.h>
 #include <logicwise/index/type.h>
-#include <logicwise/arrangement/view_arrangement/view_arrangement.h>
 #include <logicwise/mode/verification/template/workshop.h>
 #include <logicwise/mode/traversal/template/workshop.h>
 #include <logicwise/mode/query/template/workshop.h>
@@ -52,6 +51,12 @@ namespace logicwise::detail
 					TargetQuantifier,
 					view_arrangement
 				>::verification{};
+			}
+
+			template<typename Quantifier>
+			static constexpr auto to_verification(Quantifier) //按值传递来剥离 cvref
+			{
+				return to_verification<Quantifier>();
 			}
 
 			static constexpr auto to_traversal()

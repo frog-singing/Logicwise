@@ -66,6 +66,11 @@ namespace logicwise::detail
 			return true;
 		}
 
+		static constexpr std::size_t rank(const extent_type&, index_type) noexcept
+		{
+			return 0;
+		}
+
 		struct default_index_traverser
 		{
 			bool is_done{ false };
@@ -118,6 +123,8 @@ namespace logicwise::detail
 		{
 			return extent.i() > 0;
 		}
+
+		//存在重复索引，不提供 rank 方法
 
 		struct default_index_traverser
 		{

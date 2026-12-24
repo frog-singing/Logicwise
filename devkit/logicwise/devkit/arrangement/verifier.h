@@ -38,17 +38,17 @@ namespace logicwise::devkit::detail
 		const std::size_t expected_count{ Arrangement::index_count(extent) };
 
 		// 1. 收集正向、逆向、快速、轻量 4 路遍历器结果
-		const auto forward_sequence = collect_index_sequence<
-			typename Arrangement::forward_index_traverser, index_type>(extent);
+		const auto forward_sequence = collect_index_sequence
+			<typename Arrangement::forward_index_traverser, index_type>(extent);
 
-		const auto reverse_sequence = collect_index_sequence<
-			typename Arrangement::reverse_index_traverser, index_type>(extent);
+		const auto reverse_sequence = collect_index_sequence
+			<typename Arrangement::reverse_index_traverser, index_type>(extent);
 
-		const auto fast_sequence = collect_index_sequence<
-			typename Arrangement::fast_index_traverser, index_type>(extent);
+		const auto fast_sequence = collect_index_sequence
+			<typename Arrangement::fast_index_traverser, index_type>(extent);
 
-		const auto light_sequence = collect_index_sequence<
-			typename Arrangement::light_index_traverser, index_type>(extent);
+		const auto light_sequence = collect_index_sequence
+			<typename Arrangement::light_index_traverser, index_type>(extent);
 
 		// 2. 校验四路遍历器输出总数均等于 index_count
 		if (

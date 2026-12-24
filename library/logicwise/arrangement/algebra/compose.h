@@ -6,6 +6,7 @@
 #include <logicwise/external_detail/exosuit.h>
 #include <logicwise/arrangement/type.h>
 #include <logicwise/arrangement/elementwise/element.h>
+#include "constraint.h"
 #include <cstddef> //用于 std::size_t
 #include <cassert> //用于 assert
 
@@ -16,110 +17,355 @@ namespace logicwise::detail
 	//排布::代数 arrangement::algebra================================================================================
 
 	//复合排布
-	//通用管道复合内核：Left 为上游数据源排布，Right 为下游索引变换排布
-	//注：Right 必须为 ElementwiseArrangement（确保输出尺度与索引映射一一对应）
+	// LeftArrangement 为上游数据源排布，RightArrangement 为下游索引变换排布
 	template<typename LeftArrangement, typename RightArrangement>
 	struct composed_arrangement
+	{
+		static_assert(typewise::error_context<LeftArrangement, RightArrangement>,
+			"[logicwise] Incompatible arrangements for composition.");
+	};
+
+	template<typename LeftArrangement, ElementwiseArrangement RightArrangement>
+	struct composed_arrangement<LeftArrangement, RightArrangement>
 	{
 		using extent_type	= typename LeftArrangement::extent_type;
 		using index_trait	= typename LeftArrangement::index_trait;
 		using index_type	= typename LeftArrangement::index_type;
 
 		static constexpr bool valid_extent(const extent_type& extent) noexcept
-			requires requires { { LeftArrangement::valid_extent(extent) } noexcept -> std::same_as<bool>; }
+			requires ArrangementWithExtentValidator<LeftArrangement> ||
+				ArrangementWithExtentValidator<RightArrangement>
 		{
-			return LeftArrangement::valid_extent(extent);
+			if constexpr (ArrangementWithExtentValidator<LeftArrangement>)
+			{
+				if (!LeftArrangement::valid_extent(extent)) { return false; }
+			}
+
+			if constexpr (ArrangementWithExtentValidator<RightArrangement>)
+			{
+				const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+
+				if (!RightArrangement::valid_extent(middle_extent)) { return false; }
+			}
+
+			return true;
 		}
 
 		template<extent_type Extent>
-			requires requires { { LeftArrangement::template ValidExtent<Extent> } -> std::same_as<bool>; }
-		static constexpr bool ValidExtent = LeftArrangement::template ValidExtent<Extent>;
+			requires ArrangementWithExtentValidator<LeftArrangement> ||
+				ArrangementWithExtentValidator<RightArrangement>
+		static constexpr bool ValidExtent = []{
+			if constexpr (ArrangementWithExtentValidator<LeftArrangement>)
+			{
+				if (!LeftArrangement::template ValidExtent<Extent>) { return false; }
+			}
+
+			if constexpr (ArrangementWithExtentValidator<RightArrangement>)
+			{
+				static constexpr Extent1D MiddleExtent{ LeftArrangement::index_count(Extent) };
+
+				if (!RightArrangement::template ValidExtent<MiddleExtent>) { return false; }
+			}
+
+			return true;
+		}();
 
 		static constexpr std::size_t index_count(const extent_type& extent) noexcept
 		{
-			return RightArrangement::index_count(Extent1D{ LeftArrangement::index_count(extent) });
+			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+			return RightArrangement::index_count(middle_extent);
 		}
 
 		static constexpr auto unrank(const extent_type& extent, std::size_t scalar_index) noexcept
-			requires requires {
-				{ LeftArrangement::unrank(extent, scalar_index) } noexcept -> std::same_as<index_type>;
-				{ RightArrangement::unrank(Extent1D{ 0 }, scalar_index) } noexcept -> std::same_as<std::size_t>;
-			}
+			requires ArrangementWithUnranker<LeftArrangement> &&
+				ArrangementWithUnranker<RightArrangement>
 		{
-			const Extent1D inner_extent{ LeftArrangement::index_count(extent) };
-			return LeftArrangement::unrank(extent, RightArrangement::unrank(inner_extent, scalar_index));
+			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+			return LeftArrangement::unrank(extent, RightArrangement::unrank(middle_extent, scalar_index));
 		}
 
 		static constexpr bool valid_index(const extent_type& extent, const index_type& index) noexcept
-			requires requires {
-				{ LeftArrangement::valid_index(extent, index) } noexcept -> std::same_as<bool>;
-				{ LeftArrangement::rank(extent, index) } noexcept -> std::same_as<std::size_t>;
-				{ RightArrangement::valid_index(Extent1D{ 0 }, std::size_t{ 0 }) } noexcept -> std::same_as<bool>;
-			}
+			requires ArrangementWithExtentValidator<LeftArrangement> &&
+				ArrangementWithExtentValidator<RightArrangement> &&
+				ArrangementWithRanker<LeftArrangement>
 		{
 			if (!LeftArrangement::valid_index(extent, index)) { return false; }
-			const Extent1D inner_extent{ LeftArrangement::index_count(extent) };
-			return RightArrangement::valid_index(inner_extent, LeftArrangement::rank(extent, index));
+			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+			return RightArrangement::valid_index(middle_extent, LeftArrangement::rank(extent, index));
+		}
+
+		static constexpr bool valid_index(const extent_type& extent, const index_type& index) noexcept
+			requires ArrangementWithExtentValidator<LeftArrangement> &&
+				ArrangementWithExtentValidator<RightArrangement> &&
+				(!ArrangementWithRanker<LeftArrangement>)
+		{
+			if (!LeftArrangement::valid_index(extent, index)) { return false; }
+
+			using LeftTraverserType = typename LeftArrangement::forward_index_traverser;
+
+			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+			std::size_t left_rank{ 0 };
+
+			for (LeftTraverserType left_traverser{ extent }; !left_traverser.done(); left_traverser.step())
+			{
+				if (left_traverser.state() == index &&
+					RightArrangement::valid_index(middle_extent, left_rank))
+				{
+					return true;
+				}
+
+				++left_rank;
+			}
+
+			return false;
 		}
 
 		static constexpr std::size_t rank(const extent_type& extent, const index_type& index) noexcept
-			requires requires {
-				{ LeftArrangement::rank(extent, index) } noexcept -> std::same_as<std::size_t>;
-				{ RightArrangement::rank(Extent1D{ 0 }, std::size_t{ 0 }) } noexcept -> std::same_as<std::size_t>;
-			}
+			requires ArrangementWithRanker<LeftArrangement> &&
+				ArrangementWithRanker<RightArrangement>
 		{
-			const Extent1D inner_extent{ LeftArrangement::index_count(extent) };
-			return RightArrangement::rank(inner_extent, LeftArrangement::rank(extent, index));
+			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+			return RightArrangement::rank(middle_extent, LeftArrangement::rank(extent, index));
 		}
 
-		struct forward_index_traverser
+		template<typename RightTraverserType>
+		struct uniform_index_traverser
 		{
-			extent_type extent;
-			typename RightArrangement::forward_index_traverser right_traverser;
+			const extent_type extent;
+			RightTraverserType right_traverser;
 
-			forward_index_traverser() = delete;
+			uniform_index_traverser() = delete; //禁用默认构造函数
 
-			explicit constexpr forward_index_traverser(const extent_type& target_extent) noexcept
-				: extent{ target_extent }
-				, right_traverser{ Extent1D{ LeftArrangement::index_count(target_extent) } }
+			explicit constexpr uniform_index_traverser(const extent_type& extent) noexcept
+				: extent{ extent }
+				, right_traverser{ Extent1D{ LeftArrangement::index_count(extent) } }
 			{}
 
 			constexpr bool done() const noexcept { return right_traverser.done(); }
 
 			constexpr auto state() const noexcept
 			{
-				assert(!done() && "[logicwise] Accessing illegal index.");
-				return LeftArrangement::unrank(extent, right_traverser.state());
+				if constexpr (ArrangementWithUnranker<LeftArrangement>)
+				{
+					assert(!done() && "[logicwise] Accessing illegal index.");
+					return LeftArrangement::unrank(extent, right_traverser.state());
+				}
+				else
+				{
+					assert(false && "[logicwise] Accessing illegal index.");
+					return index_type{};
+				}
 			}
 
 			constexpr void step() noexcept { right_traverser.step(); }
 		};
 
-		struct reverse_index_traverser
+		using forward_index_traverser =
+			uniform_index_traverser<typename RightArrangement::forward_index_traverser>;
+
+		using reverse_index_traverser =
+			uniform_index_traverser<typename RightArrangement::reverse_index_traverser>;
+
+		using fast_index_traverser =
+			uniform_index_traverser<typename RightArrangement::fast_index_traverser>;
+
+		using light_index_traverser =
+			uniform_index_traverser<typename RightArrangement::light_index_traverser>;
+
+	};
+
+	template<ElementwiseArrangement LeftArrangement, MultipletwiseArrangement RightArrangement>
+	struct composed_arrangement<LeftArrangement, RightArrangement>
+	{
+		using extent_type	= typename LeftArrangement::extent_type;
+		using index_trait	= typename RightArrangement::index_trait;
+		using index_type	= typename RightArrangement::index_type;
+
+		static constexpr std::size_t arity{ RightArrangement::arity };
+
+		static constexpr bool valid_extent(const extent_type& extent) noexcept
+			requires ArrangementWithExtentValidator<LeftArrangement> ||
+				ArrangementWithExtentValidator<RightArrangement>
 		{
-			extent_type extent;
-			typename RightArrangement::reverse_index_traverser right_traverser;
+			if constexpr (ArrangementWithExtentValidator<LeftArrangement>)
+			{
+				if (!LeftArrangement::valid_extent(extent)) { return false; }
+			}
 
-			reverse_index_traverser() = delete;
+			if constexpr (ArrangementWithExtentValidator<RightArrangement>)
+			{
+				const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
 
-			explicit constexpr reverse_index_traverser(const extent_type& target_extent) noexcept
-				: extent{ target_extent }
-				, right_traverser{ Extent1D{ LeftArrangement::index_count(target_extent) } }
+				if (!RightArrangement::valid_extent(middle_extent)) { return false; }
+			}
+
+			return true;
+		}
+
+		template<extent_type Extent>
+			requires ArrangementWithExtentValidator<LeftArrangement> ||
+				ArrangementWithExtentValidator<RightArrangement>
+		static constexpr bool ValidExtent = []{
+			if constexpr (ArrangementWithExtentValidator<LeftArrangement>)
+			{
+				if (!LeftArrangement::template ValidExtent<Extent>) { return false; }
+			}
+
+			if constexpr (ArrangementWithExtentValidator<RightArrangement>)
+			{
+				static constexpr Extent1D MiddleExtent{ LeftArrangement::index_count(Extent) };
+
+				if (!RightArrangement::template ValidExtent<MiddleExtent>) { return false; }
+			}
+
+			return true;
+		}();
+
+		static constexpr std::size_t index_count(const extent_type& extent) noexcept
+		{
+			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+			return RightArrangement::index_count(middle_extent);
+		}
+
+		static constexpr auto unrank(const extent_type& extent, std::size_t scalar_index) noexcept
+			requires ArrangementWithUnranker<LeftArrangement> &&
+				ArrangementWithUnranker<RightArrangement>
+		{
+			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+			const auto middle_index{ RightArrangement::unrank(middle_extent, scalar_index) };
+
+			index_type result{};
+			for (std::size_t i{ 0 }; i < arity; ++i)
+			{
+				result[i] = LeftArrangement::unrank(extent, middle_index[i]);
+			}
+
+			return result;
+		}
+
+		static constexpr bool valid_index(const extent_type& extent, const index_type& index) noexcept
+			requires ArrangementWithExtentValidator<LeftArrangement> &&
+				ArrangementWithExtentValidator<RightArrangement> &&
+				ArrangementWithRanker<LeftArrangement>
+		{
+			index_type middle_index{};
+			for (std::size_t i{ 0 }; i < arity; ++i)
+			{
+				if (!LeftArrangement::valid_index(extent, index[i])) { return false; }
+				middle_index[i] = LeftArrangement::rank(extent, index[i]);
+			}
+
+			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+			return RightArrangement::valid_index(middle_extent, middle_index);
+		}
+
+		static constexpr bool valid_index(const extent_type& extent, const index_type& index) noexcept
+			requires ArrangementWithExtentValidator<LeftArrangement> &&
+				ArrangementWithExtentValidator<RightArrangement> &&
+				(!ArrangementWithRanker<LeftArrangement>)
+		{
+			for (std::size_t i{ 0 }; i < arity; ++i)
+			{
+				if (!LeftArrangement::valid_index(extent, index[i])) { return false; }
+			}
+
+			using LeftTraverserType = typename LeftArrangement::forward_index_traverser;
+
+			index_type middle_index{};
+			std::array<bool, arity> found{};
+			std::size_t found_count{ 0 };
+			std::size_t left_rank{ 0 };
+
+			for (LeftTraverserType left_traverser{ extent }; !left_traverser.done(); left_traverser.step())
+			{
+				const std::size_t current_state{ left_traverser.state() };
+
+				for (std::size_t i{ 0 }; i < arity; ++i)
+				{
+					if (!found[i] && current_state == index[i])
+					{
+						middle_index[i] = left_rank;
+						found[i] = true;
+						++found_count;
+					}
+				}
+
+				if (found_count == arity) { break; }
+				++left_rank;
+			}
+
+			if (found_count != arity) { return false; }
+
+			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+			return RightArrangement::valid_index(middle_extent, middle_index);
+		}
+
+		static constexpr std::size_t rank(const extent_type& extent, const index_type& index) noexcept
+			requires ArrangementWithRanker<LeftArrangement> &&
+				ArrangementWithRanker<RightArrangement>
+		{
+			index_type middle_index{};
+			for (std::size_t i{ 0 }; i < arity; ++i)
+			{
+				middle_index[i] = LeftArrangement::rank(extent, index[i]);
+			}
+
+			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
+			return RightArrangement::rank(middle_extent, middle_index);
+		}
+
+		template<typename RightTraverserType>
+		struct uniform_index_traverser
+		{
+			const extent_type extent;
+			RightTraverserType right_traverser;
+
+			uniform_index_traverser() = delete; //禁用默认构造函数
+
+			explicit constexpr uniform_index_traverser(const extent_type& extent) noexcept
+				: extent{ extent }
+				, right_traverser{ Extent1D{ LeftArrangement::index_count(extent) } }
 			{}
 
 			constexpr bool done() const noexcept { return right_traverser.done(); }
 
 			constexpr auto state() const noexcept
 			{
-				assert(!done() && "[logicwise] Accessing illegal index.");
-				return LeftArrangement::unrank(extent, right_traverser.state());
+				if constexpr (ArrangementWithUnranker<LeftArrangement>)
+				{
+					assert(!done() && "[logicwise] Accessing illegal index.");
+
+					const auto& middle_index{ right_traverser.state() };
+					index_type result{};
+
+					for (std::size_t i{ 0 }; i < arity; ++i)
+					{
+						result[i] = LeftArrangement::unrank(extent, middle_index[i]);
+					}
+
+					return result;
+				}
+				else
+				{
+					assert(false && "[logicwise] Accessing illegal index.");
+					return index_type{};
+				}
 			}
 
 			constexpr void step() noexcept { right_traverser.step(); }
 		};
 
-		using fast_index_traverser	= forward_index_traverser;
-		using light_index_traverser	= forward_index_traverser;
+		using forward_index_traverser =
+			uniform_index_traverser<typename RightArrangement::forward_index_traverser>;
+
+		using reverse_index_traverser =
+			uniform_index_traverser<typename RightArrangement::reverse_index_traverser>;
+
+		using fast_index_traverser =
+			uniform_index_traverser<typename RightArrangement::fast_index_traverser>;
+
+		using light_index_traverser =
+			uniform_index_traverser<typename RightArrangement::light_index_traverser>;
 
 	};
 
@@ -136,7 +382,13 @@ namespace logicwise::detail
 		: composed_arrangement<LeftArrangement, RightArrangement>
 		, multipletwise_arrangement_tag
 	{
-		static constexpr std::size_t arity{ LeftArrangement::arity };
+		static constexpr std::size_t arity = []{
+			if constexpr (MultipletwiseArrangement<LeftArrangement>)
+			{
+				return LeftArrangement::arity;
+			}
+			else { return RightArrangement::arity; }
+		}();
 	};
 
 	template<typename LeftArrangement, typename RightArrangement>
@@ -192,7 +444,7 @@ namespace logicwise::detail
 	struct compose_arrangement_impl
 	{
 		static_assert(typewise::error_context<LeftArrangement, RightArrangement>,
-			"[logicwise] Incompatible Arrangement composition.");
+			"[logicwise] Incompatible arrangements for composition.");
 	};
 
 	// 1. 恒等元消除律（Identity Reduction）
@@ -238,6 +490,13 @@ namespace logicwise::detail
 	struct compose_arrangement_impl<LeftArrangement, RightArrangement>
 	{
 		using type = multipartite_composed_arrangement<LeftArrangement, RightArrangement>;
+	};
+
+	// 3. 常规维度分派（逐元素排布 | 逐多元组排布）
+	template<ElementwiseArrangement LeftArrangement, MultipletwiseArrangement RightArrangement>
+	struct compose_arrangement_impl<LeftArrangement, RightArrangement>
+	{
+		using type = multipletwise_composed_arrangement<LeftArrangement, RightArrangement>;
 	};
 
 	//--------------------------------------------------------------------------------

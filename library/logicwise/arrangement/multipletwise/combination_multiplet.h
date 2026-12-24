@@ -238,7 +238,7 @@ namespace logicwise::detail
 	
 	template<> struct combination_multiplet_impl<0> { using type = multipletwise_null<0>; };
 	template<> struct combination_multiplet_impl<1> { using type = multipletwise_element; };
-	template<> struct combination_multiplet_impl<2> { using type = combination_pair; };
+	template<> struct combination_multiplet_impl<2> { using type = multipletwise_combination_pair; };
 
 	template<std::integral auto Arity> requires (Arity >= 0)
 	using combination_multiplet =
