@@ -21,7 +21,7 @@ namespace logicwise::detail
 		static constexpr std::size_t index_count{ Arrangement::index_count(Extent) };
 
 		using index_trait = typename Arrangement::index_trait;
-		using index_type = typename index_trait::index_type;
+		using index_type = typename Arrangement::index_type;
 		using index_array_type = std::array<index_type, index_count>;
 
 		static constexpr auto generate_index_array() noexcept

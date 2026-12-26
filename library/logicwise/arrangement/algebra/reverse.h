@@ -64,6 +64,8 @@ namespace logicwise::detail
 
 	};
 
+	//================================================================================
+
 	template<typename Arrangement>
 	struct elementwise_reversed_arrangement
 		: reversed_arrangement<Arrangement>
@@ -125,12 +127,15 @@ namespace logicwise::detail
 		};
 	};
 
+	//================================================================================
+
 	template<typename Arrangement>
 	struct reverse_arrangement_impl
 	{
 		static_assert(typewise::error_context<Arrangement>, "[logicwise] Invalid arrangement.");
 	};
 
+	// 1. 常规计算
 	template<ElementwiseArrangement Arrangement>
 	struct reverse_arrangement_impl<Arrangement>
 	{
@@ -155,7 +160,7 @@ namespace logicwise::detail
 		using type = multipartite_reversed_arrangement<Arrangement>;
 	};
 
-	//消去双重反转
+	// 2. 消去双重反转（对合律）
 	template<ElementwiseArrangement Arrangement>
 	struct reverse_arrangement_impl<elementwise_reversed_arrangement<Arrangement>>
 	{
@@ -179,6 +184,8 @@ namespace logicwise::detail
 	{
 		using type = Arrangement;
 	};
+
+	//================================================================================
 
 	template<typename Arrangement>
 	using reverse_arrangement = typename reverse_arrangement_impl<Arrangement>::type;

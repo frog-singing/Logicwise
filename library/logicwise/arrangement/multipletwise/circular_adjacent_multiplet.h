@@ -166,7 +166,7 @@ namespace logicwise::detail
 	
 	template<> struct circular_adjacent_multiplet_impl<0> { using type = multipletwise_null<1>; };
 	template<> struct circular_adjacent_multiplet_impl<1> { using type = multipletwise_element; };
-	template<> struct circular_adjacent_multiplet_impl<2> { using type = multipletwise_circular_adjacent_pair; };
+	template<> struct circular_adjacent_multiplet_impl<2> { using type = circular_adjacent_pair; };
 
 	template<std::integral auto Arity> requires (Arity >= 0)
 	using circular_adjacent_multiplet =

@@ -1150,41 +1150,44 @@ namespace logicwise::detail
 				constexpr std::size_t ReflexiveSize{ ReflexiveData.size };
 
 				if constexpr (ReflexiveSize == 0) { return Data; }
-
-				auto sorted_index_array{ Data.template make_index_array<Size>() };
-				std::size_t irreflexive_cursor{ ReflexiveSize };
+				else
+				{
+					auto sorted_index_array{ Data.template make_index_array<Size>() };
+					std::size_t irreflexive_cursor{ ReflexiveSize };
 
 #if defined(__cpp_expansion_statements) && LOGICWISE_CXX_STANDARD >= LOGICWISE_CXX_26
-				//C++26
-				template for (constexpr auto Index : Data)
-				{
-					if constexpr (!PartialWeakOrderSolver::template solve<Index, Index>())
+					//C++26
+					template for (constexpr auto Index : Data)
 					{
-						sorted_index_array[irreflexive_cursor] = Index;
-						++irreflexive_cursor;
-					}
-				}
-#else
-				//C++20
-				[&] <std::size_t... I> (std::index_sequence<I...>) {
-					(..., [&] <auto Index> {
 						if constexpr (!PartialWeakOrderSolver::template solve<Index, Index>())
 						{
 							sorted_index_array[irreflexive_cursor] = Index;
 							++irreflexive_cursor;
 						}
-					}.template operator() < Data[I] > ());
-				}(std::make_index_sequence<Size>{});
+					}
+#else
+					//C++20
+					[&] <std::size_t... I> (std::index_sequence<I...>)
+					{
+						(..., [&] <auto Index> {
+							if constexpr (!PartialWeakOrderSolver::template solve<Index, Index>())
+							{
+								sorted_index_array[irreflexive_cursor] = Index;
+								++irreflexive_cursor;
+							}
+						}.template operator() < Data[I] > ());
+					}(std::make_index_sequence<Size>{});
 #endif
 
-				constexpr auto SortedReflexiveData{ merge_sort<ReflexiveData>() };
+					constexpr auto SortedReflexiveData{ merge_sort<ReflexiveData>() };
 
-				for (std::size_t i{ 0 }; i < ReflexiveSize; ++i)
-				{
-					sorted_index_array[i] = SortedReflexiveData[i];
+					for (std::size_t i{ 0 }; i < ReflexiveSize; ++i)
+					{
+						sorted_index_array[i] = SortedReflexiveData[i];
+					}
+
+					return ViewData{ sorted_index_array, 0, Size };
 				}
-
-				return ViewData{ sorted_index_array, 0, Size };
 			}
 		};
 
@@ -1343,83 +1346,87 @@ namespace logicwise::detail
 				constexpr std::size_t ReflexiveSize{ ReflexivePositionData.size };
 
 				if constexpr (ReflexiveSize == 0) { return Data; }
-
-				std::array<bool, Size> should_collect_map{}; //初始化为全 false
+				else
+				{
+					std::array<bool, Size> should_collect_map{}; //初始化为全 false
 
 #if defined(__cpp_expansion_statements) && LOGICWISE_CXX_STANDARD >= LOGICWISE_CXX_26
-				//C++26
-				template for (constexpr std::size_t I : std::views::iota(0uz, Size))
-				{
-					constexpr auto Index{ Data[I] };
-
-					if constexpr (!PartialWeakOrderSolver::template solve<Index, Index>())
+					//C++26
+					template for (constexpr std::size_t I : std::views::iota(0uz, Size))
 					{
-						should_collect_map[I] = true;
-					}
-				}
-#else
-				//C++20
-				[&] <std::size_t... I> (std::index_sequence<I...>) {
-					(..., [&] <auto Index> {
+						constexpr auto Index{ Data[I] };
+
 						if constexpr (!PartialWeakOrderSolver::template solve<Index, Index>())
 						{
 							should_collect_map[I] = true;
 						}
-					}.template operator() < Data[I] > ());
-				}(std::make_index_sequence<Size>{});
+					}
+#else
+					//C++20
+					[&] <std::size_t... I> (std::index_sequence<I...>)
+					{
+						(..., [&] <auto Index> {
+							if constexpr (!PartialWeakOrderSolver::template solve<Index, Index>())
+							{
+								should_collect_map[I] = true;
+							}
+						}.template operator() < Data[I] > ());
+					}(std::make_index_sequence<Size>{});
 #endif
 
-				constexpr auto SortedReflexivePositionData
-				{
-					position_data_sorter<Data>::template merge_sort<ReflexivePositionData>()
-				};
+					constexpr auto SortedReflexivePositionData
+					{
+						position_data_sorter<Data>::template merge_sort<ReflexivePositionData>()
+					};
 
-				should_collect_map[SortedReflexivePositionData[0]] = true;
+					should_collect_map[SortedReflexivePositionData[0]] = true;
 
 #if defined(__cpp_expansion_statements) && LOGICWISE_CXX_STANDARD >= LOGICWISE_CXX_26
-				//C++26
-				template for (constexpr std::size_t I : std::views::iota(0uz, ReflexiveSize - 1))
-				{
-					constexpr auto PreviousIndex{ Data[SortedReflexivePositionData[I]] };
-					constexpr auto CurrentPosition{ SortedReflexivePositionData[I + 1] };
-					constexpr auto CurrentIndex{ Data[CurrentPosition] };
-
-					if constexpr (!PartialWeakOrderSolver::template solve<CurrentIndex, PreviousIndex>())
+					//C++26
+					template for (constexpr std::size_t I : std::views::iota(0uz, ReflexiveSize - 1))
 					{
-						should_collect_map[CurrentPosition] = true;
-					}
-				}
-#else
-				//C++20
-				[&] <std::size_t... I> (std::index_sequence<I...>) {
-					(..., [&] <std::size_t CurrentI> {
-						constexpr auto PreviousIndex{ Data[SortedReflexivePositionData[CurrentI]] };
-						constexpr auto CurrentPosition{ SortedReflexivePositionData[CurrentI + 1] };
+						constexpr auto PreviousIndex{ Data[SortedReflexivePositionData[I]] };
+						constexpr auto CurrentPosition{ SortedReflexivePositionData[I + 1] };
 						constexpr auto CurrentIndex{ Data[CurrentPosition] };
 
 						if constexpr (!PartialWeakOrderSolver::template solve<CurrentIndex, PreviousIndex>())
 						{
 							should_collect_map[CurrentPosition] = true;
 						}
-					}.template operator() < I > ());
-				}(std::make_index_sequence<ReflexiveSize - 1>{});
+					}
+#else
+					//C++20
+					[&] <std::size_t... I> (std::index_sequence<I...>)
+					{
+						(..., [&] <std::size_t CurrentI> {
+							constexpr auto PreviousIndex{ Data[SortedReflexivePositionData[CurrentI]] };
+							constexpr auto CurrentPosition{ SortedReflexivePositionData[CurrentI + 1] };
+							constexpr auto CurrentIndex{ Data[CurrentPosition] };
+
+							if constexpr (!PartialWeakOrderSolver::template solve<CurrentIndex, PreviousIndex>())
+							{
+								should_collect_map[CurrentPosition] = true;
+							}
+						}.template operator() < I > ());
+					}(std::make_index_sequence<ReflexiveSize - 1>{});
 #endif
 
-				constexpr std::size_t NextOffset{ 0 };
+					constexpr std::size_t NextOffset{ 0 };
 
-				auto next_index_array{ Data.template make_index_array<Size>() };
-				std::size_t next_size{ 0 };
+					auto next_index_array{ Data.template make_index_array<Size>() };
+					std::size_t next_size{ 0 };
 
-				for (std::size_t i{ 0 }; i < Size; ++i)
-				{
-					if (should_collect_map[i])
+					for (std::size_t i{ 0 }; i < Size; ++i)
 					{
-						next_index_array[next_size] = Data[i];
-						++next_size;
+						if (should_collect_map[i])
+						{
+							next_index_array[next_size] = Data[i];
+							++next_size;
+						}
 					}
-				}
 
-				return ViewData{ next_index_array, NextOffset, next_size };
+					return ViewData{ next_index_array, NextOffset, next_size };
+				}
 			}
 		};
 
@@ -1577,83 +1584,87 @@ namespace logicwise::detail
 				constexpr std::size_t ReflexiveSize{ ReflexivePositionData.size };
 
 				if constexpr (ReflexiveSize == 0) { return Data; }
-
-				std::array<bool, Size> should_collect_map{}; //初始化为全 false
+				else
+				{
+					std::array<bool, Size> should_collect_map{}; //初始化为全 false
 
 #if defined(__cpp_expansion_statements) && LOGICWISE_CXX_STANDARD >= LOGICWISE_CXX_26
-				//C++26
-				template for (constexpr std::size_t I : std::views::iota(0uz, Size))
-				{
-					constexpr auto Index{ Data[I] };
-
-					if constexpr (!PartialWeakOrderSolver::template solve<Index, Index>())
+					//C++26
+					template for (constexpr std::size_t I : std::views::iota(0uz, Size))
 					{
-						should_collect_map[I] = true;
-					}
-				}
-#else
-				//C++20
-				[&] <std::size_t... I> (std::index_sequence<I...>) {
-					(..., [&] <auto Index> {
+						constexpr auto Index{ Data[I] };
+
 						if constexpr (!PartialWeakOrderSolver::template solve<Index, Index>())
 						{
 							should_collect_map[I] = true;
 						}
-					}.template operator() < Data[I] > ());
-				}(std::make_index_sequence<Size>{});
+					}
+#else
+					//C++20
+					[&] <std::size_t... I> (std::index_sequence<I...>)
+					{
+						(..., [&] <auto Index> {
+							if constexpr (!PartialWeakOrderSolver::template solve<Index, Index>())
+							{
+								should_collect_map[I] = true;
+							}
+						}.template operator() < Data[I] > ());
+					}(std::make_index_sequence<Size>{});
 #endif
 
-				constexpr auto SortedReflexivePositionData
-				{
-					position_data_sorter<Data>::template merge_sort<ReflexivePositionData>()
-				};
+					constexpr auto SortedReflexivePositionData
+					{
+						position_data_sorter<Data>::template merge_sort<ReflexivePositionData>()
+					};
 
-				should_collect_map[SortedReflexivePositionData[ReflexiveSize - 1]] = true;
+					should_collect_map[SortedReflexivePositionData[ReflexiveSize - 1]] = true;
 
 #if defined(__cpp_expansion_statements) && LOGICWISE_CXX_STANDARD >= LOGICWISE_CXX_26
-				//C++26
-				template for (constexpr std::size_t I : std::views::iota(0uz, ReflexiveSize - 1))
-				{
-					constexpr auto CurrentPosition{ SortedReflexivePositionData[I] };
-					constexpr auto CurrentIndex{ Data[CurrentPosition] };
-					constexpr auto NextIndex{ Data[SortedReflexivePositionData[I + 1]] };
-
-					if constexpr (!PartialWeakOrderSolver::template solve<NextIndex, CurrentIndex>())
+					//C++26
+					template for (constexpr std::size_t I : std::views::iota(0uz, ReflexiveSize - 1))
 					{
-						should_collect_map[CurrentPosition] = true;
-					}
-				}
-#else
-				//C++20
-				[&] <std::size_t... I> (std::index_sequence<I...>) {
-					(..., [&] <std::size_t CurrentI> {
-						constexpr auto CurrentPosition{ SortedReflexivePositionData[CurrentI] };
+						constexpr auto CurrentPosition{ SortedReflexivePositionData[I] };
 						constexpr auto CurrentIndex{ Data[CurrentPosition] };
-						constexpr auto NextIndex{ Data[SortedReflexivePositionData[CurrentI + 1]] };
+						constexpr auto NextIndex{ Data[SortedReflexivePositionData[I + 1]] };
 
 						if constexpr (!PartialWeakOrderSolver::template solve<NextIndex, CurrentIndex>())
 						{
 							should_collect_map[CurrentPosition] = true;
 						}
-					}.template operator() < I > ());
-				}(std::make_index_sequence<ReflexiveSize - 1>{});
+					}
+#else
+					//C++20
+					[&] <std::size_t... I> (std::index_sequence<I...>)
+					{
+						(..., [&] <std::size_t CurrentI> {
+							constexpr auto CurrentPosition{ SortedReflexivePositionData[CurrentI] };
+							constexpr auto CurrentIndex{ Data[CurrentPosition] };
+							constexpr auto NextIndex{ Data[SortedReflexivePositionData[CurrentI + 1]] };
+
+							if constexpr (!PartialWeakOrderSolver::template solve<NextIndex, CurrentIndex>())
+							{
+								should_collect_map[CurrentPosition] = true;
+							}
+						}.template operator() < I > ());
+					}(std::make_index_sequence<ReflexiveSize - 1>{});
 #endif
 
-				constexpr std::size_t NextOffset{ 0 };
+					constexpr std::size_t NextOffset{ 0 };
 
-				auto next_index_array{ Data.template make_index_array<Size>() };
-				std::size_t next_size{ 0 };
+					auto next_index_array{ Data.template make_index_array<Size>() };
+					std::size_t next_size{ 0 };
 
-				for (std::size_t i{ 0 }; i < Size; ++i)
-				{
-					if (should_collect_map[i])
+					for (std::size_t i{ 0 }; i < Size; ++i)
 					{
-						next_index_array[next_size] = Data[i];
-						++next_size;
+						if (should_collect_map[i])
+						{
+							next_index_array[next_size] = Data[i];
+							++next_size;
+						}
 					}
-				}
 
-				return ViewData{ next_index_array, NextOffset, next_size };
+					return ViewData{ next_index_array, NextOffset, next_size };
+				}
 			}
 		};
 
@@ -1731,7 +1742,7 @@ namespace logicwise::detail
 				{
 					if (processed_count >= sorted_count) [[unlikely]]
 					{
-						return Data.template make_view_data<Size>({}, 1, 0); //检测到环，用 offset == 1 表示
+						return ViewData{ sorted_index_array, 1, 0 }; //检测到环，用 offset == 1 表示
 					}
 
 					const auto current_element{ processing_queue[processed_count] };
@@ -2007,44 +2018,47 @@ namespace logicwise::detail
 				constexpr std::size_t ReflexiveSize{ ReflexiveData.size };
 
 				if constexpr (ReflexiveSize == 0) { return Data; }
-
-				auto sorted_index_array{ Data.template make_index_array<Size>() };
-				std::size_t irreflexive_cursor{ ReflexiveSize };
+				else
+				{
+					auto sorted_index_array{ Data.template make_index_array<Size>() };
+					std::size_t irreflexive_cursor{ ReflexiveSize };
 
 #if defined(__cpp_expansion_statements) && LOGICWISE_CXX_STANDARD >= LOGICWISE_CXX_26
-				//C++26
-				template for (constexpr auto Index : Data)
-				{
-					if constexpr (!PartialPartialOrderSolver::template solve<Index, Index>())
+					//C++26
+					template for (constexpr auto Index : Data)
 					{
-						sorted_index_array[irreflexive_cursor] = Index;
-						++irreflexive_cursor;
-					}
-				}
-#else
-				//C++20
-				[&] <std::size_t... I> (std::index_sequence<I...>) {
-					(..., [&] <auto Index> {
 						if constexpr (!PartialPartialOrderSolver::template solve<Index, Index>())
 						{
 							sorted_index_array[irreflexive_cursor] = Index;
 							++irreflexive_cursor;
 						}
-					}.template operator() < Data[I] > ());
-				}(std::make_index_sequence<Size>{});
+					}
+#else
+					//C++20
+					[&] <std::size_t... I> (std::index_sequence<I...>)
+					{
+						(..., [&] <auto Index> {
+							if constexpr (!PartialPartialOrderSolver::template solve<Index, Index>())
+							{
+								sorted_index_array[irreflexive_cursor] = Index;
+								++irreflexive_cursor;
+							}
+						}.template operator() < Data[I] > ());
+					}(std::make_index_sequence<Size>{});
 #endif
 
-				constexpr auto SortedReflexiveData{ kahn_topological_sort<ReflexiveData>() };
+					constexpr auto SortedReflexiveData{ kahn_topological_sort<ReflexiveData>() };
 
-				static_assert(SortedReflexiveData.offset != 1, // offset == 1 表示检测到环
-					"[logicwise] Cycle detected in the graph during 'sort_topologically_with_partial_partial_order'.");
+					static_assert(SortedReflexiveData.offset != 1, // offset == 1 表示检测到环
+						"[logicwise] Cycle detected in the graph during 'sort_topologically_with_partial_partial_order'.");
 
-				for (std::size_t i{ 0 }; i < ReflexiveSize; ++i)
-				{
-					sorted_index_array[i] = SortedReflexiveData[i];
+					for (std::size_t i{ 0 }; i < ReflexiveSize; ++i)
+					{
+						sorted_index_array[i] = SortedReflexiveData[i];
+					}
+
+					return ViewData{ sorted_index_array, 0, Size };
 				}
-
-				return ViewData{ sorted_index_array, 0, Size };
 			}
 		};
 

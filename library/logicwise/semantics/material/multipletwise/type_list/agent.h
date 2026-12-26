@@ -53,9 +53,8 @@ namespace logicwise::detail
 		using extent_type = Extent1D;
 		static constexpr extent_type extent{ List::size };
 
-		template<typename Arrangement,
+		template<MultipletwiseArrangement Arrangement,
 			typename IndexTraverserType = typename Arrangement::light_index_traverser>
-			requires MultipletwiseArrangement<Arrangement> || PairwiseArrangement<Arrangement>
 		using extent_trait = arrangement_extent_trait<Arrangement, extent, IndexTraverserType>;
 
 		//基本计算原语 basic computation primitive================================================================================

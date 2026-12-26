@@ -201,7 +201,7 @@ namespace logicwise::detail
 	};
 
 	template<> struct linear_adjacent_multiplet_impl<1> { using type = multipletwise_element; };
-	template<> struct linear_adjacent_multiplet_impl<2> { using type = multipletwise_linear_adjacent_pair; };
+	template<> struct linear_adjacent_multiplet_impl<2> { using type = linear_adjacent_pair; };
 
 	template<std::integral auto Arity> requires (Arity >= 0)
 	using linear_adjacent_multiplet =

@@ -83,12 +83,26 @@ namespace logicwise::detail::valuewise
         Set<SubSet, EqualTo> && Set<SuperSet, EqualTo> &&
         SubRangeOf<SubSet, SuperSet, EqualTo>;
 
+	//内涵子集，要求双方为 ProvenSet 且具有相同的等价关系
+	template<typename SubSetoid, typename SuperSetoid>
+	concept SubSetoidOf = ProvenSet<SubSetoid> && ProvenSet<SuperSetoid> &&
+		(as_value_list<SubSetoid>::size <= as_value_list<SuperSetoid>::size) &&
+		valuewise::equal_to<SubSetoid::equivalence_relation, SuperSetoid::equivalence_relation> &&
+		SubRangeOf<SubSetoid, SuperSetoid, SubSetoid::equivalence_relation>;
+
     //真子集
     template<typename SubSet, typename SuperSet, auto EqualTo = default_equivalence_relation>
     concept ProperSubSetOf =
         (as_value_list<SubSet>::size < as_value_list<SuperSet>::size) &&
         Set<SubSet, EqualTo> && Set<SuperSet, EqualTo> &&
         SubRangeOf<SubSet, SuperSet, EqualTo>;
+
+	//内涵真子集，要求双方为 ProvenSet 且具有相同的等价关系
+	template<typename SubSetoid, typename SuperSetoid>
+	concept ProperSubSetoidOf = ProvenSet<SubSetoid> && ProvenSet<SuperSetoid> &&
+		(as_value_list<SubSetoid>::size < as_value_list<SuperSetoid>::size) &&
+		valuewise::equal_to<SubSetoid::equivalence_relation, SuperSetoid::equivalence_relation> &&
+		SubRangeOf<SubSetoid, SuperSetoid, SubSetoid::equivalence_relation>;
 
     //--------------------------------------------------------------------------------
 
@@ -103,7 +117,7 @@ namespace logicwise::detail::valuewise
         Set<A, EqualTo> && Set<B, EqualTo> &&
         SubRangeOf<A, B, EqualTo>;
 
-    //相同等价关系集合，内涵等价 intensional equivalence
+    //相同等价关系集合，要求双方为 ProvenSet 且具有相同的等价关系，内涵等价 intensional equivalence
     template<typename A, typename B>
     concept SameSetoidAs = ProvenSet<A> && ProvenSet<B> &&
         (as_value_list<A>::size == as_value_list<B>::size) &&

@@ -154,7 +154,7 @@ namespace logicwise::detail
 
 	template<> struct cartesian_power_multiplet_impl<0> { using type = multipletwise_null<0>; };
 	template<> struct cartesian_power_multiplet_impl<1> { using type = multipletwise_element; };
-	template<> struct cartesian_power_multiplet_impl<2> { using type = multipletwise_cartesian_power_pair; };
+	template<> struct cartesian_power_multiplet_impl<2> { using type = cartesian_power_pair; };
 
 	template<std::integral auto Arity> requires (Arity >= 0)
 		using cartesian_power_multiplet =

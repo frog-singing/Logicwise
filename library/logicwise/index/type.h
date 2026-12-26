@@ -129,14 +129,14 @@ namespace logicwise::detail
 
 		[[nodiscard]] constexpr auto pop_front() const noexcept requires (dimension >= 1)
 		{
-			return [&]<std::size_t... I>(std::index_sequence<I...>) {
+			return [&] <std::size_t... I> (std::index_sequence<I...>) {
 				return Extent<dimension - 1>{ component[I + 1]... };
 			}(std::make_index_sequence<dimension - 1>{});
 		}
 
 		[[nodiscard]] constexpr auto pop_back() const noexcept requires (dimension >= 1)
 		{
-			return [&]<std::size_t... I>(std::index_sequence<I...>) {
+			return [&] <std::size_t... I> (std::index_sequence<I...>) {
 				return Extent<dimension - 1>{ component[I]... };
 			}(std::make_index_sequence<dimension - 1>{});
 		}
@@ -144,7 +144,7 @@ namespace logicwise::detail
 		template<std::size_t Count>
 		[[nodiscard]] constexpr auto take() const noexcept requires (dimension >= Count)
 		{
-			return [&]<std::size_t... I>(std::index_sequence<I...>) {
+			return [&] <std::size_t... I> (std::index_sequence<I...>) {
 				return Extent<Count>{ component[I]... };
 			}(std::make_index_sequence<Count>{});
 		}
@@ -154,7 +154,7 @@ namespace logicwise::detail
 		{
 			constexpr std::size_t Remaining{ dimension - Count };
 
-			return [&]<std::size_t... I>(std::index_sequence<I...>) {
+			return [&] <std::size_t... I> (std::index_sequence<I...>) {
 				return Extent<Remaining>{ component[I + Count]... };
 			}(std::make_index_sequence<Remaining>{});
 		}
@@ -162,7 +162,7 @@ namespace logicwise::detail
 		template<std::size_t OtherDimension>
 		[[nodiscard]] constexpr auto concat(const Extent<OtherDimension>& other) const noexcept
 		{
-			return [&]<std::size_t... I, std::size_t... J>(std::index_sequence<I...>, std::index_sequence<J...>) {
+			return [&] <std::size_t... I, std::size_t... J> (std::index_sequence<I...>, std::index_sequence<J...>) {
 				return Extent<dimension + OtherDimension>{ component[I]..., other.component[J]... };
 			}(std::make_index_sequence<dimension>{}, std::make_index_sequence<OtherDimension>{});
 		}

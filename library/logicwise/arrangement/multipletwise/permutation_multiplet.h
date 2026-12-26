@@ -661,7 +661,7 @@ namespace logicwise::detail
 
 	template<> struct permutation_multiplet_impl<0> { using type = multipletwise_null<0>; };
 	template<> struct permutation_multiplet_impl<1> { using type = multipletwise_element; };
-	template<> struct permutation_multiplet_impl<2> { using type = multipletwise_permutation_pair; };
+	template<> struct permutation_multiplet_impl<2> { using type = permutation_pair; };
 
 	template<std::integral auto Arity> requires (Arity >= 0)
 	using permutation_multiplet =

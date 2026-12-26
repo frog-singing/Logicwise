@@ -23,7 +23,9 @@ namespace logicwise::typewise
 	using detail::typewise::SubSetOfRange;              //偏序关系 Partial Order
 	using detail::typewise::RepresentativeSetOf;        //偏序关系 Partial Order
 	using detail::typewise::SubSetOf;                   //偏序关系 Partial Order
+	using detail::typewise::SubSetoidOf;				//偏序关系 Partial Order
 	using detail::typewise::ProperSubSetOf;             //严格偏序关系 Strict Partial Order
+	using detail::typewise::ProperSubSetoidOf;			//严格偏序关系 Strict Partial Order
 
 	using detail::typewise::SameRangeAs;                //等价关系 Equivalence Relation
 	using detail::typewise::SameSetAs;                  //等价关系 Equivalence Relation
@@ -45,7 +47,9 @@ namespace logicwise::valuewise
 	using detail::valuewise::SubSetOfRange;             //偏序关系 Partial Order
 	using detail::valuewise::RepresentativeSetOf;       //偏序关系 Partial Order
 	using detail::valuewise::SubSetOf;                  //偏序关系 Partial Order
+	using detail::valuewise::SubSetoidOf;				//偏序关系 Partial Order
 	using detail::valuewise::ProperSubSetOf;            //严格偏序关系 Strict Partial Order
+	using detail::valuewise::ProperSubSetoidOf;			//严格偏序关系 Strict Partial Order
 
 	using detail::valuewise::SameRangeAs;               //等价关系 Equivalence Relation
 	using detail::valuewise::SameSetAs;                 //等价关系 Equivalence Relation

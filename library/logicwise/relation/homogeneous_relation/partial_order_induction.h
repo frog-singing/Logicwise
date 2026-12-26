@@ -67,7 +67,7 @@ namespace logicwise::detail::valuewise
 		// ≥ 对偶偏序关系
 		static constexpr auto dual_partial_order = [] <auto V1, auto V2>
 		{
-			return PartialOrder.template operator() < V2, V1 > ();
+			return bool{ PartialOrder.template operator() < V2, V1 > () };
 		};
 
 		// ~ 等价关系

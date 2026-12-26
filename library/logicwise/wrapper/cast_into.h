@@ -12,7 +12,7 @@
 //逻辑导向::细节
 namespace logicwise::detail
 {
-	template<typename Range, typename Wrapper>
+	template<typename Range, typename RelationalStructure>
 	struct cast_into_impl
 	{
 		static_assert(typewise::error_context<Range>,
@@ -20,20 +20,20 @@ namespace logicwise::detail
 			"Expected: pure type list or pure value list.");
 	};
 
-	template<typewise::List Range, typename Wrapper>
-	struct cast_into_impl<Range, Wrapper>
+	template<typewise::List Range, typename RelationalStructure>
+	struct cast_into_impl<Range, RelationalStructure>
 	{
-		using range = typename as_type_list<Range>::template apply<Wrapper::template wrapping>;
+		using range = typename as_type_list<Range>::template apply<RelationalStructure::template wrapping>;
 	};
 
-	template<valuewise::List Range, typename Wrapper>
-	struct cast_into_impl<Range, Wrapper>
+	template<valuewise::List Range, typename RelationalStructure>
+	struct cast_into_impl<Range, RelationalStructure>
 	{
-		using range = typename as_value_list<Range>::template apply<Wrapper::template wrapping>;
+		using range = typename as_value_list<Range>::template apply<RelationalStructure::template wrapping>;
 	};
 
-	template<typename Range, typename Wrapper>
-	using cast_into = typename cast_into_impl<Range, Wrapper>::range;
+	template<typename Range, typename RelationalStructure>
+	using cast_into = typename cast_into_impl<Range, RelationalStructure>::range;
 
 }
 
