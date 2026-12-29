@@ -43,7 +43,7 @@ namespace logicwise::detail
 			}
 
 			template<auto Index>
-			constexpr bool operator()()
+			constexpr bool operator()() const
 			{
 				return solve<Index>();
 			}
@@ -122,7 +122,7 @@ namespace logicwise::detail
 			}
 
 			template<auto Index>
-			constexpr decltype(auto) operator()()
+			constexpr decltype(auto) operator()() const
 			{
 				return evaluate<Index>();
 			}
@@ -150,7 +150,7 @@ namespace logicwise::detail
 			}
 
 			template<auto Index>
-			constexpr decltype(auto) operator()()
+			constexpr decltype(auto) operator()() const
 			{
 				return evaluate<Index>();
 			}

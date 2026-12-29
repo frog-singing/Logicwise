@@ -40,7 +40,7 @@ namespace logicwise::detail
 
 		//--------------------------------------------------------------------------------
 
-		using constraint = typename template_traversal_constraint<material_agent, Arrangement>::constraint;
+		using constraint = typename template_traversal_constraint<material_agent, extent_trait>::constraint;
 
 		//--------------------------------------------------------------------------------
 

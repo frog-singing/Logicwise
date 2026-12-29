@@ -32,7 +32,6 @@ namespace logicwise::detail
 	struct arrangement_extent_trait
 	{
 		static constexpr bool traversable{ TraversableExtent<Arrangement, Extent> };
-		static constexpr std::size_t index_count{ Arrangement::index_count(Extent) };
 
 		static constexpr auto probe_index = []{
 
@@ -45,13 +44,17 @@ namespace logicwise::detail
 				return std::monostate{};
 			}
 		}();
+
+		static constexpr std::size_t index_count() noexcept
+		{
+			return Arrangement::index_count(Extent);
+		}
 	};
 
 	template<auto Data>
 	struct view_extent_trait
 	{
 		static constexpr bool traversable{ Data.size > 0 };
-		static constexpr std::size_t index_count{ Data.size };
 
 		static constexpr auto probe_index = []{
 
@@ -64,6 +67,11 @@ namespace logicwise::detail
 				return std::monostate{};
 			}
 		}();
+
+		static constexpr std::size_t index_count() noexcept
+		{
+			return Data.size;
+		}
 	};
 
 }

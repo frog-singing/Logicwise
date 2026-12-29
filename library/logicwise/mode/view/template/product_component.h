@@ -35,7 +35,7 @@ namespace logicwise::detail
 		{
 			[[nodiscard]] static constexpr bool empty() noexcept { return !extent_trait::traversable; }
 			[[nodiscard]] constexpr operator bool() noexcept { return extent_trait::traversable; }
-			[[nodiscard]] static constexpr std::size_t size() { return extent_trait::index_count; }
+			[[nodiscard]] static constexpr std::size_t size() { return extent_trait::index_count(); }
 
 			//================================================================================
 

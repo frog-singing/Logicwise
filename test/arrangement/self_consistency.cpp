@@ -25,7 +25,10 @@ namespace logicwise::test
 
 	// 1. Categorized arrangement pools --------------------------------------------------------------------------------
 
-	using concrete_elementwise_arrangement_list = type_list<element>;
+	using concrete_elementwise_arrangement_list = type_list<
+		element,
+		palindrome_element
+	>;
 
 	using concrete_fixed_arity_multipletwise_arrangement_list = type_list<
 		permutation_pair, combination_pair, cartesian_power_pair,

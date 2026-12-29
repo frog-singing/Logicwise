@@ -10,16 +10,15 @@ namespace logicwise::detail
 {
 	//模式::验证 mode::verification================================================================================
 
-	template<typename MaterialAgent, typename Arrangement>
+	template<typename MaterialAgent, typename ExtentTrait>
 	struct template_verification_constraint
 	{
 		using computation_operator = typename MaterialAgent::computation_operator;
-		using extent_trait = typename MaterialAgent::template extent_trait<Arrangement>;
-		static constexpr auto probe_index = extent_trait::probe_index;
+		static constexpr auto probe_index = ExtentTrait::probe_index;
 
 		struct constraint
 		{
-			static constexpr bool traversable_extent = extent_trait::traversable;
+			static constexpr bool traversable_extent = ExtentTrait::traversable;
 
 			struct elementwise
 			{

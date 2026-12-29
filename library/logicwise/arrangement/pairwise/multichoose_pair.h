@@ -74,6 +74,15 @@ namespace logicwise::detail
 				index_i <= index_j;
 		}
 
+		static constexpr std::size_t rank(extent_type extent, index_type index) noexcept
+		{
+			assert(valid_index(extent, index) && "[logicwise] Index out of bounds.");
+
+			const std::size_t index_i{ index[0] }, index_j{ index[1] };
+			std::size_t row_start_scalar_index{ index_i * (2 * extent.i() - index_i + 1) / 2 };
+			return row_start_scalar_index + index_j - index_i;
+		}
+
 		struct forward_index_traverser
 		{
 			const index_integer_type extent_i;

@@ -44,19 +44,17 @@ namespace logicwise::detail
 		{
 			assert(scalar_index < index_count(extent) && "[logicwise] Scalar index out of range.");
 
-			const std::size_t extent_i{ extent.i() };
 			index_type index{};
 			std::size_t remaining_index_count{ scalar_index };
+			std::size_t base{ extent.i() - arity + 1 }; //混合进制当前位的底数
 
 			//求 index 的莱默码 ‌Lehmer code，即每一位上的数字 digit 在可选数字中的序数 ordinal（从 0 开始）
-			for (std::size_t i{ 0 }; i < arity; ++i)
+			for (std::size_t i{ arity }; i > 0;)
 			{
-				std::size_t current_base{ permutation(extent_i - i - 1, arity - i - 1) }; //混合进制当前位的底数
-				index[i] = remaining_index_count / current_base;
-				remaining_index_count %= current_base;
-
-				//已命中 index，后续莱默码均为 0
-				if (remaining_index_count == 0) { break; }
+				--i;
+				index[i] = remaining_index_count % base;
+				remaining_index_count /= base;
+				++base;
 			}
 
 			//莱默码解码，逆序对后续元素施加不对称约束，大于或等于的元素被垫高一层，小于的元素不受影响
@@ -95,38 +93,30 @@ namespace logicwise::detail
 			return true;
 		}
 
-
-
 		static constexpr std::size_t rank(extent_type extent, const index_type& index) noexcept
 		{
-			assert(valid_index(extent, index) && "[logicwise] Index out of range.");
+			assert(valid_index(extent, index) && "[logicwise] Index out of bounds.");
 
-			const std::size_t extent_i{ extent.i() };
 			std::size_t scalar_index{ 0 };
+			std::size_t base{ extent.i() }; //混合进制当前位的底数
 
-			// 莱默码编码：统计每位右侧（或已出现元素中）比当前 digit 小的可用数字序数
+			//求 index 的莱默码 ‌Lehmer code，即每一位上的数字 digit 在可选数字中的序数 ordinal（从 0 开始）
 			for (std::size_t i{ 0 }; i < arity; ++i)
 			{
-				std::size_t current_digit{ index[i] };
-				std::size_t lehmer_digit{ current_digit };
+				std::size_t digit{ index[i] };
+				std::size_t ordinal{ digit };
 
-				// 减去在当前位之前已经使用过、且小于 current_digit 的数字个数
 				for (std::size_t j{ 0 }; j < i; ++j)
 				{
-					if (index[j] < current_digit) { --lehmer_digit; }
+					if (index[j] < digit) { --ordinal; }
 				}
 
-				if (lehmer_digit > 0)
-				{
-					const std::size_t current_base{ permutation(extent_i - i - 1, arity - i - 1) };
-					scalar_index += lehmer_digit * current_base;
-				}
+				scalar_index = scalar_index * base + ordinal;
+				--base;
 			}
 
 			return scalar_index;
 		}
-
-
 
 		struct forward_index_traverser
 		{
@@ -398,7 +388,7 @@ namespace logicwise::detail
 			//仅用于部分排列
 			index_type used_digit_sequence{};
 
-			// index_tail 所在的连续区间上界在 used_digit_sequence 中的序号
+			// index_tail 所在的连续区间下界在 used_digit_sequence 中的序号
 			//数值仅用于部分排列
 			// > MaxPosition 表示当前 index 无效
 			std::size_t index_tail_floor_ordinal{ arity };

@@ -10,16 +10,15 @@ namespace logicwise::detail
 {
 	//模式::遍历 mode::traversal================================================================================
 
-	template<typename MaterialAgent, typename Arrangement>
+	template<typename MaterialAgent, typename ExtentTrait>
 	struct template_traversal_constraint
 	{
 		using computation_operator = typename MaterialAgent::computation_operator;
-		using extent_trait = typename MaterialAgent::template extent_trait<Arrangement>;
-		static constexpr auto initial_index = extent_trait::probe_index;
+		static constexpr auto initial_index = ExtentTrait::probe_index;
 
 		struct constraint
 		{
-			static constexpr bool traversable_extent = extent_trait::traversable;
+			static constexpr bool traversable_extent = ExtentTrait::traversable;
 
 			struct elementwise
 			{

@@ -110,7 +110,7 @@ namespace logicwise::detail
 			using LeftTraverserType = typename LeftArrangement::forward_index_traverser;
 
 			const Extent1D middle_extent{ LeftArrangement::index_count(extent) };
-			std::size_t left_rank{ 0 };
+			std::size_t left_rank{ 0 }; //等价于 middle_index
 
 			for (LeftTraverserType left_traverser{ extent }; !left_traverser.done(); left_traverser.step())
 			{

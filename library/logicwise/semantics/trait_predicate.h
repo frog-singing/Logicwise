@@ -11,15 +11,27 @@ namespace logicwise::detail
 {
     //语义 semantics================================================================================
 
+	struct trait_predicate_solver_with_value
+	{
+		template<typename TraitInstance>
+		constexpr bool operator()() const { return bool{ TraitInstance::value }; }
+	};
+
+	struct trait_predicate_solver_with_construction
+	{
+		template<typename TraitInstance>
+		constexpr bool operator()() const { return bool{ TraitInstance{} }; }
+	};
+
 	//此处 predicate 泛指所有谓词，不限制为一元谓词
     template<typename TraitCertificate>
-	inline constexpr auto trait_predicate_solver = [] <typename TraitInstance> {
+	inline constexpr auto trait_predicate_solver = []{
 
-		if constexpr		( requires { bool{	TraitCertificate::value     };  }	)
-							{ return			TraitInstance::value;			    }
+		if constexpr		( requires { bool{ TraitCertificate::value		};	}	)
+							{ return trait_predicate_solver_with_value{};			}
 
-		else if constexpr	( requires { bool{	TraitCertificate{}	        };  }   )
-		                    { return            TraitInstance{};                    }
+		else if constexpr	( requires { bool{ TraitCertificate{}			};	}	)
+		                    { return trait_predicate_solver_with_construction{};	}
 
 		else
 		{
@@ -29,6 +41,6 @@ namespace logicwise::detail
 
 			return false;
 		}
-	};
+	}();
 
 }

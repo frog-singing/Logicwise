@@ -114,6 +114,21 @@ namespace logicwise::detail
 			return index_current < extent.i();
 		}
 
+		static constexpr std::size_t rank(extent_type extent, const index_type& index) noexcept
+		{
+			assert(valid_index(extent, index) && "[logicwise] Index out of bounds.");
+
+			const std::size_t extent_i{ extent.i() };
+			std::size_t reverse_index_count{ 1 }; //包含当前索引自身，从 1 开始计数
+
+			for (std::size_t i{ 0 }; i < arity; ++i)
+			{
+				reverse_index_count += combination(extent_i - index[i] - 1, arity - i);
+			}
+
+			return combination(extent_i, arity) - reverse_index_count;
+		}
+
 		struct forward_index_traverser
 		{
 			const index_integer_type max_index;

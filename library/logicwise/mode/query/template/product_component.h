@@ -141,7 +141,7 @@ namespace logicwise::detail
 		{
 			[[nodiscard]] static constexpr bool empty() noexcept { return false; }
 			[[nodiscard]] constexpr operator bool() noexcept { return true; }
-			[[nodiscard]] static constexpr std::size_t size() { return extent_trait::index_count; }
+			[[nodiscard]] static constexpr std::size_t size() { return extent_trait::index_count(); }
 
 			//================================================================================
 

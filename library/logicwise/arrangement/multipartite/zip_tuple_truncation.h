@@ -62,10 +62,17 @@ namespace logicwise::detail
 
 			for (std::size_t i{ 1 }; i < arity; ++i)
 			{
-				if (index_head != index[i]) { return false; }
+				if (index[i] != index_head) { return false; }
 			}
 
 			return true;
+		}
+
+		static constexpr std::size_t rank(const extent_type& extent, const index_type& index) noexcept
+		{
+			assert(valid_index(extent, index) && "[logicwise] Index out of bounds.");
+
+			return index[0];
 		}
 
 		struct forward_index_traverser

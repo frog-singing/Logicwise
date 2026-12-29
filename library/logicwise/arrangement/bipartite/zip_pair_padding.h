@@ -57,7 +57,7 @@ namespace logicwise::detail
 			};
 		}
 
-		//虚拟排布不提供 valid_index 方法
+		//虚拟排布不需要提供 valid_index 和 rank 方法
 
 		struct forward_index_traverser
 		{

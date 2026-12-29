@@ -51,6 +51,13 @@ namespace logicwise::detail
 				index_i + 1 == index_j;
 		}
 
+		static constexpr std::size_t rank(extent_type extent, index_type index) noexcept
+		{
+			assert(valid_index(extent, index) && "[logicwise] Index out of bounds.");
+
+			return index[0];
+		}
+
 		struct forward_index_traverser
 		{
 			const index_integer_type extent_i;

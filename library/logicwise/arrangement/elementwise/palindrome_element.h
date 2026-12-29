@@ -16,7 +16,7 @@ namespace logicwise::detail
 	//排布::逐元素 arrangement::elementwise================================================================================
 
 	//回文序列元素
-	// 0, 1, ..., N-2, N-1, N-2, ..., 1, 0（总计 2N - 1 步）
+	// 0, 1, ..., N-2, N-1, N-2, ..., 1, 0（总计 2N - 1 个元素）
 	struct palindrome_element : elementwise_arrangement_tag
 	{
 		using extent_type = Extent1D;

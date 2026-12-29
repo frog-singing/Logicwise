@@ -31,7 +31,7 @@ namespace logicwise::detail
 			}
 
 			template<auto Index1, auto Index2>
-			constexpr bool operator()()
+			constexpr bool operator()() const
 			{
 				return solve<Index1, Index2>();
 			}

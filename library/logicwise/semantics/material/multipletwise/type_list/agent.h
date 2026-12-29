@@ -111,7 +111,7 @@ namespace logicwise::detail
 			}
 
 			template<index_type Index>
-			constexpr bool operator()()
+			constexpr bool operator()() const
 			{
 				return solve<Index>();
 			}
@@ -240,7 +240,7 @@ namespace logicwise::detail
 			}
 
 			template<index_type Index1, index_type Index2>
-			constexpr bool operator()()
+			constexpr bool operator()() const
 			{
 				return solve<Index1, Index2>();
 			}

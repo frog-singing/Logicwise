@@ -155,9 +155,13 @@ namespace logicwise::detail
 
 	//带填充多部元素
 	struct multipartite_element_padding
-		: unary_element<IndexTraitPadding1D>
+		: base_element<IndexTraitPadding1D>
 		, multipartite_arrangement_tag
 		, arrangement_with_padding_tag
-	{};
+	{
+		static constexpr std::size_t arity{ 1 };
+
+		//虚拟排布不需要提供 valid_index 和 rank 方法
+	};
 
 }
