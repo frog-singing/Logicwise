@@ -4,22 +4,17 @@
 
 #pragma once
 #include <logicwise/external_detail/exosuit.h>
-#include <logicwise/external_detail/list.h>
 #include <logicwise/arrangement/type.h>
-#include <logicwise/index/sampler.h>
-#include <logicwise/semantics/trait_predicate.h>
-#include <logicwise/semantics/vector_like_container.h>
-#include <logicwise/semantics/padding/template_element_padder.h>
-#include <logicwise/semantics/padding/padding_instance_trait.h>
-#include <ranges> //用于 std::ranges，C++20标准
-#include <functional> //用于 std::invoke
-#include <utility> //用于 std::forward
+#include <logicwise/semantics/padding/type_list_aligning_padding_translation.h>
+#include <logicwise/semantics/padding/value_list_aligning_padding_translation.h>
+
+#include "virtual_bipartite_material_inlet.h"
 
 
 namespace logicwise::detail
 {
 	template<typename ModeOption, typename Arrangement>
-	class bipartite_viewing;
+	struct bipartite_viewing;
 }
 
 
@@ -28,15 +23,88 @@ namespace logicwise::detail
 {
 	//模式::视图 mode::view================================================================================
 
-	//(PaddingElementI, PaddingElementJ) 必须是合法组合
-
 	template<typename ModeOption, ArrangementWithPadding Arrangement>
-	class bipartite_viewing<ModeOption, Arrangement> : area_ahead<ModeOption, Arrangement>
+	struct bipartite_viewing<ModeOption, Arrangement>
 	{
+		template<typename TypeA, typename TypeB>
+		static constexpr auto with_padding()
+		{
+			using Translation = bipartite_type_list_aligning_padding_translation<TypeA, TypeB>;
 
+			return virtual_bipartite_view_material_inlet
+				::typewise<ModeOption, Arrangement, Translation>{};
+		}
 
-		// : area_ahead<ModeOption, Arrangement>
+		template<auto ValueA, auto ValueB>
+		static constexpr auto with_padding()
+		{
+			using Translation = bipartite_value_list_aligning_padding_translation<ValueA, ValueB>;
 
+			return virtual_bipartite_view_material_inlet
+				::valuewise<ModeOption, Arrangement, Translation>{};
+		}
+
+		template<typename Type, auto Value>
+		static constexpr auto with_padding()
+		{
+			using Translation = void;
+			
+			//using Translation = bipartite_type_list_value_list_aligning_padding_translation<Type, Value>;
+
+			return virtual_bipartite_view_material_inlet
+				::type_value<ModeOption, Arrangement, Translation>{};
+		}
+
+		template<auto Value, typename Type>
+		static constexpr auto with_padding()
+		{
+			using Translation = void;
+
+			//using Translation = bipartite_value_list_type_list_aligning_padding_translation<Value, Type>;
+
+			return virtual_bipartite_view_material_inlet
+				::value_type<ModeOption, Arrangement, Translation>{};
+		}
+
+		//--------------------------------------------------------------------------------
+
+		template<typename InstanceTypeA, typename InstanceTypeB>
+		static constexpr auto with_padding(InstanceTypeA&&, InstanceTypeB&&)
+		{
+			static_assert(typewise::error_context<InstanceTypeA, InstanceTypeB>,
+				"[logicwise] Instance view not supported.\n"
+				"Hint: try 'with_padding<ValueA, ValueB>()'\n"
+				"instead of 'with_padding(instanceA, instanceB)',\n"
+				"  where <ValueA, ValueB> must be NTTPs (non-type template parameters).");
+
+			return false;
+		}
+
+		//--------------------------------------------------------------------------------
+
+		template<typename Type, typename InstanceType>
+		static constexpr auto with_padding(InstanceType&&)
+		{
+			static_assert(typewise::error_context<InstanceType>,
+				"[logicwise] Instance view not supported.\n"
+				"Hint: try 'with_padding<Type, Value>()' or 'with_padding<Value, Type>()'\n"
+				"instead of 'with_padding<Type>(instance)',\n"
+				"  where Value must be an NTTP (non-type template parameter).");
+
+			return false;
+		}
+
+		template<auto Value, typename InstanceType>
+		static constexpr auto with_padding(InstanceType&&)
+		{
+			static_assert(typewise::error_context<InstanceType>,
+				"[logicwise] Instance view not supported.\n"
+				"Hint: try 'with_padding<ValueA, ValueB>()'\n"
+				"instead of 'with_padding<Value>(instance)',\n"
+				"  where <ValueA, ValueB> must be NTTPs (non-type template parameters).");
+
+			return false;
+		}
 
 	};
 

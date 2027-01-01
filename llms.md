@@ -29,7 +29,7 @@
 
 ## 2. 语法骨架与路由规则
 
-所有表达式遵循统一链式结构（支持 `<...>`、`(...)` 及 `<...>(...)` 混合传参）：
+- 所有表达式遵循统一链式结构（支持 `<...>`、`(...)` 及 `<...>(...)` 混合传参）：
 `rangewise<QuantifierOrModeOption, Arrangement>::[<VirtualParameterInjection>[<...>][(...)].]Preposition[<Material>][(material)]`
 
 - **虚拟组织形式参数注入**：当使用虚拟组织形式（`bipartite_with_padding`、`multipartite_with_padding`）时，需在 `rangewise` 子句之后、介词之前显式注入参数（如 `with_padding`、`with_packed_padding`）。
@@ -47,7 +47,7 @@
 
 ## 3. 标准组件
 
-> 以下标准组件均已导出至 `logicwise::flatten_all`（`typewise` 与 `valuewise` 保留为命名空间别名）。
+- 以下标准组件均已导出至 `logicwise::flatten_all`（`typewise` 与 `valuewise` 保留为命名空间别名）。
 
 ### 3.1 Quantifier (`logicwise::quantifier`)
 - `always_true` (⊤), `always_false` (⊥)
@@ -108,7 +108,7 @@
 | `cartesian_product_pair` | 笛卡尔积对 |
 | `zip_pair_truncation` | 截断对齐对 |
 | `zip_pair_matching` | 匹配对齐对 |
-| `zip_pair_padding` | 填充对齐对 |
+| `zip_pair_padding` | 填充对齐对（虚拟，需注入填充参数） |
 
 #### Multipartite
 
@@ -117,7 +117,7 @@
 | `cartesian_product_tuple` | 笛卡尔积多元组 |
 | `zip_tuple_truncation` | 截断对齐多元组 |
 | `zip_tuple_matching` | 匹配对齐多元组 |
-| `zip_tuple_padding` | 填充对齐多元组 |
+| `zip_tuple_padding` | 填充对齐多元组（虚拟，需注入填充参数） |
 
 #### Algebra
 
@@ -174,7 +174,7 @@
 - 接收 alias 的方法同样提供对应的 `rangewise_fold`、`rangewise_fold_with_index`、`rangewise_forge_into_type` 版本，需传入能处理 `View` 的模板别名（如 `template<auto View> using Alias = ...;`）。
 
 **类型语义返回值规范**：
-- 当返回值的语义是类型时，如果该类型的语义是 `wrapper instance` 或 `arrangement`、`view` 等 `logicwise` 内部无状态类型，那么直接返回该类型的实例。如果该类型可能是任意类型（存在不可实例化风险），那么提供方需要使用 `std::type_identity<TargetType>{}` 或同类包装器包装，接收方需要通过 `typename decltype(return_value)::type` 取用。
+- 当返回值的语义是类型时，如果该类型的语义是 `wrapper instance` 或 `arrangement`、`view` 等 `logicwise` 内部无状态类型，那么直接返回该类型的实例。如果该类型可能是任意类型（存在不可构造风险），那么提供方需要使用 `std::type_identity<TargetType>{}` 或同类包装器包装，接收方需要通过 `typename decltype(return_value)::type` 取用。
 
 ### 4.1 Verification Mode
 - **executor**: `satisfies(verifier)`（提供 trait 接口）
@@ -216,7 +216,7 @@
 - **multipletwise adaptor**: `rearrange_each(arranger)`, `rearrange_each_into<Arrangement>()`, `rearrange_each_into(arrangement)`
 - **materializer**:
   - `bake<Wrapper = type_list/value_list>`（单层视图指定外层包装器；双层嵌套视图时为 `bake<InnerWrapper = type_list/value_list, OuterWrapper = type_list>`，先内后外）
-  - `bake_for_decltype`（语义同 `bake`，在 `wrapper instance` 不可实例化时使用）
+  - `bake_for_decltype`（语义同 `bake`，在 `wrapper instance` 不可构造时使用）
   - `forge_into_type<TypeWrapper>(mapping)`（提供 alias 接口）
   - `forge_into_value<ValueWrapper>(mapping)`
   - `forge_into_instance(mapping)`
@@ -226,7 +226,8 @@
 
 ## 5. Logicwise Roadmap
 
-**约束：仅允许调用标记为 `🟢` 的已实现功能组合，严禁调用其他状态组合。**
+- roadmap 矩阵未涉及的组件默认可用。矩阵中未列出的组合（如 Instance × View）视为不支持。
+- 仅允许调用标记为 `🟢` 的已实现功能组合，严禁调用其他状态组合。
 
 ### Legend
 
@@ -264,18 +265,18 @@
 | Mode | (Type, Type) | (Value, Value) | (Type, Value) | (Value, Type) | (instance, instance) | (Type, instance) | (Value, instance) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Verification** | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| **Traversal** | 🔵 | 🔵 | 🔵 | 🔵 | 🔵 | 🔵 | 🔵 |
-| **Query** | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ |
-| **View** | ⚪ | ⚪ | ⚪ | ⚪ | / | / | / |
+| **Traversal** | 🟢 | 🟢 | 🔵 | 🔵 | 🔵 | 🔵 | 🔵 |
+| **Query** | 🟢 | 🟢 | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ |
+| **View** | 🟢 | 🟢 | ⚪ | ⚪ | / | / | / |
 
 ### Mode × Arrangement : Bipartite with Padding
 
 | Mode | (Type, Type) | (Value, Value) | (Type, Value) | (Value, Type) | (instance, instance) | (Type, instance) | (Value, instance) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Verification** | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 |
-| **Traversal** | 🔵 | 🔵 | 🔵 | 🔵 | 🔵 | 🔵 | 🔵 |
-| **Query** | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ |
-| **View** | ⚪ | ⚪ | ⚪ | ⚪ | / | / | / |
+| **Traversal** | 🟢 | 🟢 | 🔵 | 🔵 | 🔵 | 🔵 | 🔵 |
+| **Query** | 🟢 | 🟢 | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ |
+| **View** | 🟢 | 🟢 | ⚪ | ⚪ | / | / | / |
 
 ## 6. 硬性约束与边界规则
 
@@ -283,6 +284,7 @@
    - `traversal` 模式下 `fold` 与 `fold_with_index` 的 `combinator` 不可捕获。
    - `query` 模式下当物料为 `type` 和 `value` 时，`find_first` / `find_last` 的 `predicate` 不可捕获。
    - `view` 模式下所有 lambda 一律不可捕获，`forge_into_instance` 的 `mapping` 是唯一例外。
+   - 其余场景的 lambda 均允许捕获。
 2. **虚拟组织形式限制**：虚拟组织形式（如 padding 模式）不支持含 `index` 的方法；需先调用 `devirtualize()` 进行基空间实体化。
 3. **排布复用**：`view` 调用 `.to_arrangement()` 生成无状态排布类型后，可直接作为 `Arrangement` 传入后续 `rangewise` 表达式，跨同长度序列复用。
 4. **多路纯同质限制**：`::among`（`multipartite` / `multipartite_with_padding`）仅接受纯 `type_list` 包或纯 `value_list` 包，严禁混搭；类型与值混搭请使用两路的 `::between`（`bipartite` / `bipartite_with_padding`）。

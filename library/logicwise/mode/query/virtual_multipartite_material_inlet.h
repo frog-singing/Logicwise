@@ -166,7 +166,6 @@ namespace logicwise::detail
 					ContextArrangement
 				>::query{ std::forward<ContainerType>(container)... };
 				*/
-
 			}
 			
 			template<typename... ContainerType>

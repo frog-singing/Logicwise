@@ -110,13 +110,12 @@ namespace logicwise::detail
 
 	};
 
-	//确保 PadList 是 value_list 的实例
-	template<typename PadList>
+	template<auto PadA, auto PadB>
 	struct bipartite_value_list_aligning_padding_translation
 	{
 		template<std::size_t Arity> requires (Arity == 2)
 			struct with_arity
-			: base_value_list_aligning_padding_translation<PadList>::template with_arity<2>
+			: base_value_list_aligning_padding_translation<value_list<PadA, PadB>>::template with_arity<2>
 		{
 			template<Extent2D ContextExtent>
 			using view_arrangement = bipartite_view_arrangement_with_padding<ContextExtent>;

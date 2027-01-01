@@ -111,13 +111,12 @@ namespace logicwise::detail
 
 	};
 
-	//确保 PadList 是 type_list 的实例
-	template<typename PadList>
+	template<typename PadA, typename PadB>
 	struct bipartite_type_list_aligning_padding_translation
 	{
 		template<std::size_t Arity> requires (Arity == 2)
 		struct with_arity
-			: base_type_list_aligning_padding_translation<PadList>::template with_arity<2>
+			: base_type_list_aligning_padding_translation<type_list<PadA, PadB>>::template with_arity<2>
 		{
 			template<Extent2D ContextExtent>
 			using view_arrangement = bipartite_view_arrangement_with_padding<ContextExtent>;

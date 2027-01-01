@@ -16,7 +16,7 @@
 
 namespace logicwise::detail
 {
-	template<typename ModeOption, typename Arrangement>
+	template<typename Quantifier, typename Arrangement>
 	struct multipartite_verification;
 }
 
@@ -26,8 +26,8 @@ namespace logicwise::detail
 {
 	//模式::验证 mode::verification================================================================================
 
-	template<typename ModeOption, ArrangementWithPadding Arrangement>
-	struct multipartite_verification<ModeOption, Arrangement>
+	template<typename Quantifier, ArrangementWithPadding Arrangement>
+	struct multipartite_verification<Quantifier, Arrangement>
 	{
 		template<typename... Pad>
 			requires (sizeof...(Pad) > 0)
@@ -36,7 +36,7 @@ namespace logicwise::detail
 			using Translation = multipartite_type_list_aligning_padding_translation<type_list<Pad...>>;
 
 			return virtual_multipartite_verification_material_inlet
-				::typewise<ModeOption, Arrangement, Translation::template with_arity>{};
+				::typewise<Quantifier, Arrangement, Translation::template with_arity>{};
 		}
 
 		template<auto... Pad>
@@ -46,7 +46,7 @@ namespace logicwise::detail
 			using Translation = multipartite_value_list_aligning_padding_translation<value_list<Pad...>>;
 
 			return virtual_multipartite_verification_material_inlet
-				::valuewise<ModeOption, Arrangement, Translation::template with_arity>{};
+				::valuewise<Quantifier, Arrangement, Translation::template with_arity>{};
 		}
 
 		template<typename... PadType>
@@ -60,7 +60,7 @@ namespace logicwise::detail
 			using Translation = instancewise_aligning_padding_translation<as_type_list<PadType>...>;
 
 			return virtual_multipartite_verification_material_inlet
-				::instancewise<ModeOption, Arrangement, Translation::template with_arity>
+				::instancewise<Quantifier, Arrangement, Translation::template with_arity>
 				{ std::forward<PadType>(pad)... };
 			*/
 
@@ -83,7 +83,7 @@ namespace logicwise::detail
 			using Translation = multipartite_type_list_aligning_padding_translation<as_type_list<PadList>>;
 
 			return virtual_multipartite_verification_material_inlet
-				::typewise<ModeOption, Arrangement, Translation::template with_arity>{};
+				::typewise<Quantifier, Arrangement, Translation::template with_arity>{};
 		}
 
 		template<valuewise::List PadList>
@@ -92,7 +92,7 @@ namespace logicwise::detail
 			using Translation = multipartite_value_list_aligning_padding_translation<as_value_list<PadList>>;
 
 			return virtual_multipartite_verification_material_inlet
-				::valuewise<ModeOption, Arrangement, Translation::template with_arity>{};
+				::valuewise<Quantifier, Arrangement, Translation::template with_arity>{};
 		}
 
 		template<VectorLike PadContainerType>

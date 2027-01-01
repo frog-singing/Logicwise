@@ -10,18 +10,18 @@
 #include <logicwise/semantics/static_container_size.h>
 #include <logicwise/semantics/trait_predicate.h>
 #include <logicwise/semantics/vector_like_container.h>
+
+#include <logicwise/semantics/material/bipartite/concrete/type_list/verification_protocol.h>
+#include <logicwise/semantics/material/bipartite/concrete/value_list/verification_protocol.h>
+
+#include "template/workshop.h"
+#include "instance/workshop.h"
+
 #include "template/loop.h"
 #include "instance/loop.h"
 #include <utility> //用于 std::forward
 #include <functional> //用于 std::invoke
 #include <ranges> //用于 std::ranges，C++20标准
-
-
-namespace logicwise::detail
-{
-	template<typename Quantifier, typename Arrangement>
-	class bipartite_verification;
-}
 
 
 //逻辑导向::细节
@@ -33,9 +33,43 @@ namespace logicwise::detail
 	class bipartite_verification
 	{
 	public:
-		template<typename WrapperInstanceA, typename WrapperInstanceB>
-			requires (typewise::List<WrapperInstanceA> || valuewise::List<WrapperInstanceA>) &&
-		(typewise::List<WrapperInstanceB> || valuewise::List<WrapperInstanceB>)
+		template<typewise::List WrapperInstanceA, typewise::List WrapperInstanceB>
+		static constexpr auto between()
+		{
+			using VerificationProtocol = bipartite_type_list_verification_protocol<
+				as_type_list<WrapperInstanceA>,
+				as_type_list<WrapperInstanceB>
+			>;
+
+			return typename template_verification_workshop<
+				VerificationProtocol,
+				Quantifier,
+				Arrangement
+			>::verification{};
+		}
+
+		template<valuewise::List WrapperInstanceA, valuewise::List WrapperInstanceB>
+		static constexpr auto between()
+		{
+			using VerificationProtocol = bipartite_value_list_verification_protocol<
+				as_value_list<WrapperInstanceA>,
+				as_value_list<WrapperInstanceB>
+			>;
+
+			return typename template_verification_workshop<
+				VerificationProtocol,
+				Quantifier,
+				Arrangement
+			>::verification{};
+		}
+
+		template<typewise::List WrapperInstanceA, valuewise::List WrapperInstanceB>
+		[[nodiscard]] static constexpr auto between()
+		{
+			return between_wrapper<WrapperInstanceA, WrapperInstanceB>{};
+		}
+
+		template<valuewise::List WrapperInstanceA, typewise::List WrapperInstanceB>
 		[[nodiscard]] static constexpr auto between()
 		{
 			return between_wrapper<WrapperInstanceA, WrapperInstanceB>{};
@@ -109,124 +143,6 @@ namespace logicwise::detail
 			[[nodiscard]] static constexpr bool satisfies() noexcept { return verification_result; }
 
 			[[nodiscard]] static constexpr bool satisfies(auto&&) noexcept { return verification_result; }
-
-		};
-
-		template<typewise::List TypeListA, typewise::List TypeListB>
-			requires TraversableExtent <
-				Arrangement,
-				extent_type{ as_type_list<TypeListA>::size, as_type_list<TypeListB>::size }
-			>
-		struct between_wrapper<TypeListA, TypeListB>
-		{
-			using ListA = as_type_list<TypeListA>;
-			using ListB = as_type_list<TypeListB>;
-			static constexpr extent_type Extent{ ListA::size, ListB::size };
-			static constexpr auto ProbeIndex = probe_index<Arrangement, Extent>;
-			using ProbeTypeI = typename ListA::template element<ProbeIndex[0]>;
-			using ProbeTypeJ = typename ListB::template element<ProbeIndex[1]>;
-
-			template<typename VerifierType>
-				requires requires(VerifierType&& verifier)
-			{
-				bool{ std::forward<VerifierType>(verifier)
-					.template operator() < ProbeTypeI, ProbeTypeJ > () };
-			}
-			[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
-			{
-				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
-					([&] <auto Index> { return
-						verifier.template operator() <
-							typename ListA::template element<Index[0]>,
-							typename ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<template<typename, typename> typename Verifier>
-				requires requires { typename Verifier<ProbeTypeI, ProbeTypeJ>; }
-			[[nodiscard]] static constexpr bool satisfies()
-			{
-				using TraitCertificate = Verifier<ProbeTypeI, ProbeTypeJ>;
-				constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
-
-				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
-					([&] <auto Index> { return
-						PredicateSolver.template operator() < Verifier<
-							typename ListA::template element<Index[0]>,
-							typename ListB::template element<Index[1]>
-						> > ();
-					});
-			}
-
-			template<typename VerifierType>
-			static constexpr bool satisfies(VerifierType&&)
-			{
-				static_assert(typewise::error_context<VerifierType>,
-					"[logicwise] Error: Incompatible verifier signature!\n"
-					"Expected: [] <typename TypeI, typename TypeJ>() -> bool { ... }");
-
-				return false;
-			}
-
-		};
-
-		template<valuewise::List ValueListA, valuewise::List ValueListB>
-			requires TraversableExtent <
-				Arrangement,
-				extent_type{ as_value_list<ValueListA>::size, as_value_list<ValueListB>::size }
-			>
-		struct between_wrapper<ValueListA, ValueListB>
-		{
-			using ListA = as_value_list<ValueListA>;
-			using ListB = as_value_list<ValueListB>;
-			static constexpr extent_type Extent{ ListA::size, ListB::size };
-			static constexpr auto ProbeIndex = probe_index<Arrangement, Extent>;
-			static constexpr auto ProbeValueI = ListA::template element<ProbeIndex[0]>;
-			static constexpr auto ProbeValueJ = ListB::template element<ProbeIndex[1]>;
-
-			template<typename VerifierType>
-				requires requires(VerifierType&& verifier)
-			{
-				bool{ std::forward<VerifierType>(verifier)
-					.template operator() < ProbeValueI, ProbeValueJ > () };
-			}
-			[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
-			{
-				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
-					([&] <auto Index> { return
-						verifier.template operator() <
-							ListA::template element<Index[0]>,
-							ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<template<auto, auto> typename Verifier>
-				requires requires { typename Verifier<ProbeValueI, ProbeValueJ>; }
-			[[nodiscard]] static constexpr bool satisfies()
-			{
-				using TraitCertificate = Verifier<ProbeValueI, ProbeValueJ>;
-				constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
-
-				return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
-					([&] <auto Index> { return
-						PredicateSolver.template operator() < Verifier<
-							ListA::template element<Index[0]>,
-							ListB::template element<Index[1]>
-						> > ();
-					});
-			}
-
-			template<typename VerifierType>
-			static constexpr bool satisfies(VerifierType&&)
-			{
-				static_assert(typewise::error_context<VerifierType>,
-					"[logicwise] Error: Incompatible verifier signature!\n"
-					"Expected: [] <auto ValueI, auto ValueJ>() -> bool { ... }");
-
-				return false;
-			}
 
 		};
 

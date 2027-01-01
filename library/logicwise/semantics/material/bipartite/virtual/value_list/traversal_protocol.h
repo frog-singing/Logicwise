@@ -17,10 +17,10 @@ namespace logicwise::detail
 	template<typename ListA, typename ListB>
 	struct virtual_bipartite_value_list_traversal_protocol
 	{
-		template<template<std::size_t Arity> typename Translation>
+		template<typename Translation>
 		using with_translation = multipartite_value_list_traversal_protocol_ticket<
 			typename virtual_multipartite_value_list_agent<ListA, ListB>
-			::template with_translation<Translation>
+			::template with_translation<Translation::template with_arity>
 		>;
 	};
 

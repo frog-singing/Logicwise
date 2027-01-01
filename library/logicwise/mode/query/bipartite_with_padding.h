@@ -3,24 +3,18 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <logicwise/external_detail/exosuit.h>
-#include <logicwise/external_detail/list.h>
-#include <logicwise/external_detail/vector_like.h>
 #include <logicwise/arrangement/type.h>
-#include <logicwise/index/sampler.h>
-#include <logicwise/semantics/trait_predicate.h>
-#include <logicwise/semantics/vector_like_container.h>
-#include <logicwise/semantics/padding/template_element_padder.h>
-#include <logicwise/semantics/padding/padding_instance_trait.h>
-#include <ranges> //用于 std::ranges，C++20标准
-#include <functional> //用于 std::invoke
+#include <logicwise/semantics/padding/type_list_aligning_padding_translation.h>
+#include <logicwise/semantics/padding/value_list_aligning_padding_translation.h>
+
+#include "virtual_bipartite_material_inlet.h"
 #include <utility> //用于 std::forward
 
 
 namespace logicwise::detail
 {
 	template<typename ModeOption, typename Arrangement>
-	class bipartite_querying;
+	struct bipartite_querying;
 }
 
 
@@ -29,15 +23,79 @@ namespace logicwise::detail
 {
 	//模式::查询 mode::query================================================================================
 
-	//(PaddingElementI, PaddingElementJ) 必须是合法组合
-
 	template<typename ModeOption, ArrangementWithPadding Arrangement>
-	class bipartite_querying<ModeOption, Arrangement> : area_ahead<ModeOption, Arrangement>
+	struct bipartite_querying<ModeOption, Arrangement>
 	{
+		template<typename TypeA, typename TypeB>
+		static constexpr auto with_padding()
+		{
+			using Translation = bipartite_type_list_aligning_padding_translation<TypeA, TypeB>;
 
+			return virtual_bipartite_query_material_inlet
+				::typewise<ModeOption, Arrangement, Translation>{};
+		}
 
-		// : area_ahead<ModeOption, Arrangement>
+		template<auto ValueA, auto ValueB>
+		static constexpr auto with_padding()
+		{
+			using Translation = bipartite_value_list_aligning_padding_translation<ValueA, ValueB>;
 
+			return virtual_bipartite_query_material_inlet
+				::valuewise<ModeOption, Arrangement, Translation>{};
+		}
+
+		template<typename Type, auto Value>
+		static constexpr auto with_padding()
+		{
+			using Translation = void;
+			
+			//using Translation = bipartite_type_list_value_list_aligning_padding_translation<Type, Value>;
+
+			return virtual_bipartite_query_material_inlet
+				::type_value<ModeOption, Arrangement, Translation>{};
+		}
+
+		template<auto Value, typename Type>
+		static constexpr auto with_padding()
+		{
+			using Translation = void;
+
+			//using Translation = bipartite_value_list_type_list_aligning_padding_translation<Value, Type>;
+
+			return virtual_bipartite_query_material_inlet
+				::value_type<ModeOption, Arrangement, Translation>{};
+		}
+
+		//--------------------------------------------------------------------------------
+
+		template<typename InstanceTypeA, typename InstanceTypeB>
+		static constexpr auto with_padding(InstanceTypeA&& instanceA, InstanceTypeB&& instanceB)
+		{
+			using Translation = void;
+
+			return virtual_bipartite_query_material_inlet
+				::instancewise<ModeOption, Arrangement, Translation>{};
+		}
+
+		//--------------------------------------------------------------------------------
+
+		template<typename Type, typename InstanceType>
+		static constexpr auto with_padding(InstanceType&& instance)
+		{
+			using Translation = void;
+
+			return virtual_bipartite_query_material_inlet
+				::type_instance<ModeOption, Arrangement, Translation>{};
+		}
+
+		template<auto Value, typename InstanceType>
+		static constexpr auto with_padding(InstanceType&& instance)
+		{
+			using Translation = void;
+
+			return virtual_bipartite_query_material_inlet
+				::value_instance<ModeOption, Arrangement, Translation>{};
+		}
 
 	};
 

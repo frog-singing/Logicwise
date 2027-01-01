@@ -12,8 +12,14 @@
 #include <logicwise/semantics/vector_like_container.h>
 #include <logicwise/semantics/padding/template_element_padder.h>
 #include <logicwise/semantics/padding/padding_instance_trait.h>
+
+#include <logicwise/semantics/padding/type_list_aligning_padding_translation.h>
+#include <logicwise/semantics/padding/value_list_aligning_padding_translation.h>
+
 #include "template/loop.h"
 #include "instance/loop.h"
+ 
+#include "virtual_bipartite_material_inlet.h"
 #include <ranges> //用于 std::ranges，C++20标准
 #include <functional> //用于 std::invoke
 #include <utility> //用于 std::forward
@@ -31,22 +37,28 @@ namespace logicwise::detail
 {
 	//模式::验证 mode::verification================================================================================
 
-	//(PaddingElementI, PaddingElementJ) 必须是合法组合
+	//(PaddingElementI, PaddingElementJ) 必须是合法组合，[过渡用] [transitional]
 
 	template<typename Quantifier, ArrangementWithPadding Arrangement>
 	class bipartite_verification<Quantifier, Arrangement>
 	{
 	public:
 		template<typename TypeA, typename TypeB>
-		[[nodiscard]] static constexpr auto with_padding()
+		static constexpr auto with_padding()
 		{
-			return pad_with_type<TypeA, TypeB>{};
+			using Translation = bipartite_type_list_aligning_padding_translation<TypeA, TypeB>;
+
+			return virtual_bipartite_verification_material_inlet
+				::typewise<Quantifier, Arrangement, Translation>{};
 		}
 
 		template<auto ValueA, auto ValueB>
-		[[nodiscard]] static constexpr auto with_padding()
+		static constexpr auto with_padding()
 		{
-			return pad_with_value<ValueA, ValueB>{};
+			using Translation = bipartite_value_list_aligning_padding_translation<ValueA, ValueB>;
+
+			return virtual_bipartite_verification_material_inlet
+				::valuewise<Quantifier, Arrangement, Translation>{};
 		}
 
 		template<typename Type, auto Value>
@@ -89,172 +101,6 @@ namespace logicwise::detail
 
 	private:
 		using extent_type = typename Arrangement::extent_type;
-
-		template<typename PaddingTypeI, typename PaddingTypeJ>
-		class pad_with_type
-		{
-		public:
-			template<typewise::List ListA, typewise::List ListB>
-			[[nodiscard]] static constexpr auto between()
-			{
-				return between_type_list<as_type_list<ListA>, as_type_list<ListB>>{};
-			}
-
-			template<typename WrapperInstanceA, typename WrapperInstanceB>
-			static constexpr auto between()
-			{
-				static_assert(typewise::error_context<WrapperInstanceA, WrapperInstanceB>,
-					"[logicwise] Error: Incompatible wrapper instance!\n"
-					"Expected: a pure type list and a pure type list.");
-
-				return false;
-			}
-
-		private:
-			template<typename ListA, typename ListB>
-			struct between_type_list
-			{
-				static constexpr extent_type Extent{ ListA::size, ListB::size };
-				
-				template<typename VerifierType>
-					requires requires(VerifierType&& verifier)
-				{
-					bool{ std::forward<VerifierType>(verifier)
-						.template operator() < PaddingTypeI, PaddingTypeJ > () };
-				}
-				[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
-				{
-					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
-						([&] <auto Index> {
-							constexpr auto component{ Index.component };
-							constexpr auto should_pad{ Index.should_pad };
-
-							return verifier.template operator() <
-								typename template_element_padder::template actual_type
-								<should_pad[0], PaddingTypeI, ListA, component[0]>,
-								typename template_element_padder::template actual_type
-								<should_pad[1], PaddingTypeJ, ListB, component[1]>
-							> ();
-						});
-				}
-
-				template<template<typename, typename> typename Verifier>
-					requires requires { typename Verifier<PaddingTypeI, PaddingTypeJ>; }
-				[[nodiscard]] static constexpr bool satisfies()
-				{
-					using TraitCertificate = Verifier<PaddingTypeI, PaddingTypeJ>;
-					constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
-
-					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
-						([&] <auto Index> {
-							constexpr auto component{ Index.component };
-							constexpr auto should_pad{ Index.should_pad };
-
-							return PredicateSolver.template operator() < Verifier<
-								typename template_element_padder::template actual_type
-								<should_pad[0], PaddingTypeI, ListA, component[0]>,
-								typename template_element_padder::template actual_type
-								<should_pad[1], PaddingTypeJ, ListB, component[1]>
-							> > ();
-						});
-				}
-
-				template<typename VerifierType>
-				static constexpr bool satisfies(VerifierType&&)
-				{
-					static_assert(typewise::error_context<VerifierType>,
-						"[logicwise] Error: Incompatible verifier signature!\n"
-						"Expected: [] <typename TypeI, typename TypeJ>() -> bool { ... }");
-
-					return false;
-				}
-
-			};
-
-		};
-
-		template<auto PaddingValueI, auto PaddingValueJ>
-		class pad_with_value
-		{
-		public:
-			template<valuewise::List ListA, valuewise::List ListB>
-			[[nodiscard]] static constexpr auto between()
-			{
-				return between_value_list<as_value_list<ListA>, as_value_list<ListB>>{};
-			}
-
-			template<typename WrapperInstanceA, typename WrapperInstanceB>
-			static constexpr auto between()
-			{
-				static_assert(typewise::error_context<WrapperInstanceA, WrapperInstanceB>,
-					"[logicwise] Error: Incompatible wrapper instance!\n"
-					"Expected: a pure value list and a pure value list.");
-
-				return false;
-			}
-
-		private:
-			template<typename ListA, typename ListB>
-			struct between_value_list
-			{
-				static constexpr extent_type Extent{ ListA::size, ListB::size };
-
-				template<typename VerifierType>
-					requires requires(VerifierType&& verifier)
-				{
-					bool{ std::forward<VerifierType>(verifier)
-						.template operator() < PaddingValueI, PaddingValueJ > () };
-				}
-				[[nodiscard]] static constexpr bool satisfies(VerifierType&& verifier)
-				{
-					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
-						([&] <auto Index> {
-							constexpr auto component{ Index.component };
-							constexpr auto should_pad{ Index.should_pad };
-							
-							return verifier.template operator() <
-								template_element_padder::template actual_value
-								<should_pad[0], PaddingValueI, ListA, component[0]>,
-								template_element_padder::template actual_value
-								<should_pad[1], PaddingValueJ, ListB, component[1]>
-							> ();
-						});
-				}
-
-				template<template<auto, auto> typename Verifier>
-					requires requires { typename Verifier<PaddingValueI, PaddingValueJ>; }
-				[[nodiscard]] static constexpr bool satisfies()
-				{
-					using TraitCertificate = Verifier<PaddingValueI, PaddingValueJ>;
-					constexpr auto PredicateSolver{ trait_predicate_solver<TraitCertificate> };
-
-					return template_verification_loop::satisfies<Quantifier, Arrangement, Extent>
-						([&] <auto Index> {
-							constexpr auto component{ Index.component };
-							constexpr auto should_pad{ Index.should_pad };
-
-							return PredicateSolver.template operator() < Verifier<
-								template_element_padder::template actual_value
-								<should_pad[0], PaddingValueI, ListA, component[0]>,
-								template_element_padder::template actual_value
-								<should_pad[1], PaddingValueJ, ListB, component[1]>
-							> > ();
-						});
-				}
-
-				template<typename VerifierType>
-				static constexpr bool satisfies(VerifierType&&)
-				{
-					static_assert(typewise::error_context<VerifierType>,
-						"[logicwise] Error: Incompatible verifier signature!\n"
-						"Expected: [] <auto ValueI, auto ValueJ>() -> bool { ... }");
-
-					return false;
-				}
-
-			};
-
-		};
 
 		template<typename PaddingTypeI, auto PaddingValueJ>
 		class pad_with_type_and_value

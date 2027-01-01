@@ -171,7 +171,6 @@ namespace logicwise::detail
 					typename ModeOption::template index_traverser<ContextArrangement>
 				>::traversal{ std::forward<ContainerType>(container)... };
 				*/
-			
 			}
 			
 			template<typename... ContainerType>

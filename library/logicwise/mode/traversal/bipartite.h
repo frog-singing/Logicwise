@@ -9,18 +9,18 @@
 #include <logicwise/index/sampler.h>
 #include <logicwise/semantics/static_container_size.h>
 #include <logicwise/semantics/vector_like_container.h>
+
+#include <logicwise/semantics/material/bipartite/concrete/type_list/traversal_protocol.h>
+#include <logicwise/semantics/material/bipartite/concrete/value_list/traversal_protocol.h>
+
+#include "template/workshop.h"
+#include "instance/workshop.h"
+
 #include "template/loop.h"
 #include "instance/loop.h"
 #include <utility> //用于 std::forward
 #include <functional> //用于 std::invoke
 #include <ranges> //用于 std::ranges，C++20标准
-
-
-namespace logicwise::detail
-{
-	template<typename ModeOption, typename Arrangement>
-	class bipartite_traversal;
-}
 
 
 //逻辑导向::细节
@@ -32,9 +32,43 @@ namespace logicwise::detail
 	class bipartite_traversal
 	{
 	public:
-		template<typename WrapperInstanceA, typename WrapperInstanceB>
-			requires (typewise::List<WrapperInstanceA> || valuewise::List<WrapperInstanceA>) &&
-		(typewise::List<WrapperInstanceB> || valuewise::List<WrapperInstanceB>)
+		template<typewise::List WrapperInstanceA, typewise::List WrapperInstanceB>
+		static constexpr auto between()
+		{
+			using TraversalProtocol = bipartite_type_list_traversal_protocol<
+				as_type_list<WrapperInstanceA>,
+				as_type_list<WrapperInstanceB>
+			>;
+
+			return typename template_traversal_workshop<
+				TraversalProtocol,
+				Arrangement,
+				typename ModeOption::template index_traverser<Arrangement>
+			>::traversal{};
+		}
+
+		template<valuewise::List WrapperInstanceA, valuewise::List WrapperInstanceB>
+		static constexpr auto between()
+		{
+			using TraversalProtocol = bipartite_value_list_traversal_protocol<
+				as_value_list<WrapperInstanceA>,
+				as_value_list<WrapperInstanceB>
+			>;
+
+			return typename template_traversal_workshop<
+				TraversalProtocol,
+				Arrangement,
+				typename ModeOption::template index_traverser<Arrangement>
+			>::traversal{};
+		}
+
+		template<typewise::List WrapperInstanceA, valuewise::List WrapperInstanceB>
+		[[nodiscard]] static constexpr auto between()
+		{
+			return between_wrapper<WrapperInstanceA, WrapperInstanceB>{};
+		}
+
+		template<valuewise::List WrapperInstanceA, typewise::List WrapperInstanceB>
 		[[nodiscard]] static constexpr auto between()
 		{
 			return between_wrapper<WrapperInstanceA, WrapperInstanceB>{};
@@ -101,344 +135,6 @@ namespace logicwise::detail
 			static constexpr void execute_until_with_index  (auto&&) noexcept {}
 			static constexpr void execute_while             (auto&&) noexcept {}
 			static constexpr void execute_while_with_index  (auto&&) noexcept {}
-
-		};
-
-		template<typewise::List TypeListA, typewise::List TypeListB>
-			requires TraversableExtent <
-				Arrangement,
-				extent_type{ as_type_list<TypeListA>::size, as_type_list<TypeListB>::size }
-			>
-		struct between_wrapper<TypeListA, TypeListB>
-		{
-			using ListA = as_type_list<TypeListA>;
-			using ListB = as_type_list<TypeListB>;
-			static constexpr extent_type Extent{ ListA::size, ListB::size };
-			static constexpr auto ProbeIndex = probe_index<Arrangement, Extent>;
-			using ProbeTypeI = typename ListA::template element<ProbeIndex[0]>;
-			using ProbeTypeJ = typename ListB::template element<ProbeIndex[1]>;
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				std::forward<OperationType>(operation)
-					.template operator() < ProbeTypeI, ProbeTypeJ > ();
-			}
-			static constexpr void execute(OperationType&& operation)
-			{
-				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> {
-						operation.template operator() <
-							typename ListA::template element<Index[0]>,
-							typename ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				std::forward<OperationType>(operation)
-					.template operator() < ProbeIndex, ProbeTypeI, ProbeTypeJ > ();
-			}
-			static constexpr void execute_with_index(OperationType&& operation)
-			{
-				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> {
-						operation.template operator() <
-							Index,
-							typename ListA::template element<Index[0]>,
-							typename ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				bool{ std::forward<OperationType>(operation)
-					.template operator() < ProbeTypeI, ProbeTypeJ > () };
-			}
-			static constexpr void execute_until(OperationType&& operation)
-			{
-				template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> { return
-						operation.template operator() <
-							typename ListA::template element<Index[0]>,
-							typename ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				bool{ std::forward<OperationType>(operation)
-					.template operator() < ProbeIndex, ProbeTypeI, ProbeTypeJ > () };
-			}
-			static constexpr void execute_until_with_index(OperationType&& operation)
-			{
-				template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> { return
-						operation.template operator() <
-							Index,
-							typename ListA::template element<Index[0]>,
-							typename ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				bool{ std::forward<OperationType>(operation)
-					.template operator() < ProbeTypeI, ProbeTypeJ > () };
-			}
-			static constexpr void execute_while(OperationType&& operation)
-			{
-				template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> { return
-						operation.template operator() <
-							typename ListA::template element<Index[0]>,
-							typename ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				bool{ std::forward<OperationType>(operation)
-					.template operator() < ProbeIndex, ProbeTypeI, ProbeTypeJ > () };
-			}
-			static constexpr void execute_while_with_index(OperationType&& operation)
-			{
-				template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> { return
-						operation.template operator() <
-							Index,
-							typename ListA::template element<Index[0]>,
-							typename ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-			static constexpr void execute(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <typename TypeI, typename TypeJ>() { ... }");
-			}
-
-			template<typename OperationType>
-			static constexpr void execute_with_index(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <auto Index, typename TypeI, typename TypeJ>() { ... }");
-			}
-
-			template<typename OperationType>
-			static constexpr void execute_until(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <typename TypeI, typename TypeJ>() -> bool { ... }");
-			}
-
-			template<typename OperationType>
-			static constexpr void execute_until_with_index(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <auto Index, typename TypeI, typename TypeJ>() -> bool { ... }");
-			}
-
-			template<typename OperationType>
-			static constexpr void execute_while(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <typename TypeI, typename TypeJ>() -> bool { ... }");
-			}
-
-			template<typename OperationType>
-			static constexpr void execute_while_with_index(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <auto Index, typename TypeI, typename TypeJ>() -> bool { ... }");
-			}
-
-		};
-
-		template<valuewise::List ValueListA, valuewise::List ValueListB>
-			requires TraversableExtent <
-				Arrangement,
-				extent_type{ as_value_list<ValueListA>::size, as_value_list<ValueListB>::size }
-			>
-		struct between_wrapper<ValueListA, ValueListB>
-		{
-			using ListA = as_value_list<ValueListA>;
-			using ListB = as_value_list<ValueListB>;
-			static constexpr extent_type Extent{ ListA::size, ListB::size };
-			static constexpr auto ProbeIndex = probe_index<Arrangement, Extent>;
-			static constexpr auto ProbeValueI = ListA::template element<ProbeIndex[0]>;
-			static constexpr auto ProbeValueJ = ListB::template element<ProbeIndex[1]>;
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				std::forward<OperationType>(operation)
-					.template operator() < ProbeValueI, ProbeValueJ > ();
-			}
-			static constexpr void execute(OperationType&& operation)
-			{
-				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> {
-						operation.template operator() <
-							ListA::template element<Index[0]>,
-							ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				std::forward<OperationType>(operation)
-					.template operator() < ProbeIndex, ProbeValueI, ProbeValueJ > ();
-			}
-			static constexpr void execute_with_index(OperationType&& operation)
-			{
-				template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> {
-						operation.template operator() <
-							Index,
-							ListA::template element<Index[0]>,
-							ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				bool{ std::forward<OperationType>(operation)
-					.template operator() < ProbeValueI, ProbeValueJ > () };
-			}
-			static constexpr void execute_until(OperationType&& operation)
-			{
-				template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> { return
-						operation.template operator() <
-							ListA::template element<Index[0]>,
-							ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				bool{ std::forward<OperationType>(operation)
-					.template operator() < ProbeIndex, ProbeValueI, ProbeValueJ > () };
-			}
-			static constexpr void execute_until_with_index(OperationType&& operation)
-			{
-				template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> { return
-						operation.template operator() <
-							Index,
-							ListA::template element<Index[0]>,
-							ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				bool{ std::forward<OperationType>(operation)
-					.template operator() < ProbeValueI, ProbeValueJ > () };
-			}
-			static constexpr void execute_while(OperationType&& operation)
-			{
-				template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> { return
-						operation.template operator() <
-							ListA::template element<Index[0]>,
-							ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-				requires requires(OperationType&& operation)
-			{
-				bool{ std::forward<OperationType>(operation)
-					.template operator() < ProbeIndex, ProbeValueI, ProbeValueJ > () };
-			}
-			static constexpr void execute_while_with_index(OperationType&& operation)
-			{
-				template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
-					([&] <auto Index> { return
-						operation.template operator() <
-							Index,
-							ListA::template element<Index[0]>,
-							ListB::template element<Index[1]>
-						> ();
-					});
-			}
-
-			template<typename OperationType>
-			static constexpr void execute(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <auto ValueI, auto ValueJ>() { ... }");
-			}
-
-			template<typename OperationType>
-			static constexpr void execute_with_index(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <auto Index, auto ValueI, auto ValueJ>() { ... }");
-			}
-
-			template<typename OperationType>
-			static constexpr void execute_until(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <auto ValueI, auto ValueJ>() -> bool { ... }");
-			}
-
-			template<typename OperationType>
-			static constexpr void execute_until_with_index(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <auto Index, auto ValueI, auto ValueJ>() -> bool { ... }");
-			}
-
-			template<typename OperationType>
-			static constexpr void execute_while(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <auto ValueI, auto ValueJ>() -> bool { ... }");
-			}
-
-			template<typename OperationType>
-			static constexpr void execute_while_with_index(OperationType&&)
-			{
-				static_assert(typewise::error_context<OperationType>,
-					"[logicwise] Error: Incompatible operation signature!\n"
-					"Expected: [] <auto Index, auto ValueI, auto ValueJ>() -> bool { ... }");
-			}
 
 		};
 

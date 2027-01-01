@@ -171,7 +171,6 @@ namespace logicwise::detail
 					ContextArrangement
 				>::verification{ std::forward<ContainerType>(container)... };
 				*/
-			
 			}
 			
 			template<typename... ContainerType>

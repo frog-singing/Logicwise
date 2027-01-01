@@ -11,8 +11,14 @@
 #include <logicwise/semantics/vector_like_container.h>
 #include <logicwise/semantics/padding/template_element_padder.h>
 #include <logicwise/semantics/padding/padding_instance_trait.h>
+
+#include <logicwise/semantics/padding/type_list_aligning_padding_translation.h>
+#include <logicwise/semantics/padding/value_list_aligning_padding_translation.h>
+
 #include "template/loop.h"
 #include "instance/loop.h"
+
+#include "virtual_bipartite_material_inlet.h"
 #include <utility> //用于 std::forward
 #include <functional> //用于 std::invoke
 #include <ranges> //用于 std::ranges，C++20标准
@@ -30,22 +36,28 @@ namespace logicwise::detail
 {
 	//模式::遍历 mode::traversal================================================================================
 
-	//(PaddingElementI, PaddingElementJ) 必须是合法组合
+	//(PaddingElementI, PaddingElementJ) 必须是合法组合，[过渡用] [transitional]
 
 	template<typename ModeOption, ArrangementWithPadding Arrangement>
 	class bipartite_traversal<ModeOption, Arrangement>
 	{
 	public:
 		template<typename TypeA, typename TypeB>
-		[[nodiscard]] static constexpr auto with_padding()
+		static constexpr auto with_padding()
 		{
-			return pad_with_type<TypeA, TypeB>{};
+			using Translation = bipartite_type_list_aligning_padding_translation<TypeA, TypeB>;
+
+			return virtual_bipartite_traversal_material_inlet
+				::typewise<ModeOption, Arrangement, Translation>{};
 		}
 
 		template<auto ValueA, auto ValueB>
-		[[nodiscard]] static constexpr auto with_padding()
+		static constexpr auto with_padding()
 		{
-			return pad_with_value<ValueA, ValueB>{};
+			using Translation = bipartite_value_list_aligning_padding_translation<ValueA, ValueB>;
+
+			return virtual_bipartite_traversal_material_inlet
+				::valuewise<ModeOption, Arrangement, Translation>{};
 		}
 
 		template<typename Type, auto Value>
@@ -90,246 +102,6 @@ namespace logicwise::detail
 		using extent_type = typename Arrangement::extent_type;
 		using IndexTraverserType = typename ModeOption::template index_traverser<Arrangement>;
 		using ActualIndexType = decltype(std::declval<IndexTraverserType>().state());
-
-		template<typename PaddingTypeI, typename PaddingTypeJ>
-		class pad_with_type
-		{
-		public:
-			template<typewise::List ListA, typewise::List ListB>
-			[[nodiscard]] static constexpr auto between()
-			{
-				return between_type_list<as_type_list<ListA>, as_type_list<ListB>>{};
-			}
-
-			template<typename WrapperInstanceA, typename WrapperInstanceB>
-			static constexpr auto between()
-			{
-				static_assert(typewise::error_context<WrapperInstanceA, WrapperInstanceB>,
-					"[logicwise] Error: Incompatible wrapper instance!\n"
-					"Expected: a pure type list and a pure type list.");
-
-				return false;
-			}
-
-		private:
-			template<typename ListA, typename ListB>
-			struct between_type_list
-			{
-				static constexpr extent_type Extent{ ListA::size, ListB::size };
-
-				template<typename OperationType>
-					requires requires(OperationType&& operation)
-				{
-					std::forward<OperationType>(operation)
-						.template operator() < PaddingTypeI, PaddingTypeJ > ();
-				}
-				static constexpr void execute(OperationType&& operation)
-				{
-					template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
-						([&] <auto Index> {
-							constexpr auto component{ Index.component };
-							constexpr auto should_pad{ Index.should_pad };
-
-							operation.template operator() <
-								typename template_element_padder::template actual_type
-								<should_pad[0], PaddingTypeI, ListA, component[0]>,
-								typename template_element_padder::template actual_type
-								<should_pad[1], PaddingTypeJ, ListB, component[1]>
-							> ();
-						});
-				}
-
-				template<typename OperationType>
-					requires requires(OperationType&& operation)
-				{
-					bool{ std::forward<OperationType>(operation)
-						.template operator() < PaddingTypeI, PaddingTypeJ > () };
-				}
-				static constexpr void execute_until(OperationType&& operation)
-				{
-					template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
-						([&] <auto Index> {
-							constexpr auto component{ Index.component };
-							constexpr auto should_pad{ Index.should_pad };
-
-							return operation.template operator() <
-								typename template_element_padder::template actual_type
-								<should_pad[0], PaddingTypeI, ListA, component[0]>,
-								typename template_element_padder::template actual_type
-								<should_pad[1], PaddingTypeJ, ListB, component[1]>
-							> ();
-						});
-				}
-
-				template<typename OperationType>
-					requires requires(OperationType&& operation)
-				{
-					bool{ std::forward<OperationType>(operation)
-						.template operator() < PaddingTypeI, PaddingTypeJ > () };
-				}
-				static constexpr void execute_while(OperationType&& operation)
-				{
-					template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
-						([&] <auto Index> {
-							constexpr auto component{ Index.component };
-							constexpr auto should_pad{ Index.should_pad };
-
-							return operation.template operator() <
-								typename template_element_padder::template actual_type
-								<should_pad[0], PaddingTypeI, ListA, component[0]>,
-								typename template_element_padder::template actual_type
-								<should_pad[1], PaddingTypeJ, ListB, component[1]>
-							> ();
-						});
-				}
-
-				template<typename OperationType>
-				static constexpr void execute(OperationType&&)
-				{
-					static_assert(typewise::error_context<OperationType>,
-						"[logicwise] Error: Incompatible operation signature!\n"
-						"Expected: [] <typename TypeI, typename TypeJ>() { ... }");
-				}
-
-				template<typename OperationType>
-				static constexpr void execute_until(OperationType&&)
-				{
-					static_assert(typewise::error_context<OperationType>,
-						"[logicwise] Error: Incompatible operation signature!\n"
-						"Expected: [] <typename TypeI, typename TypeJ>() -> bool { ... }");
-				}
-
-				template<typename OperationType>
-				static constexpr void execute_while(OperationType&&)
-				{
-					static_assert(typewise::error_context<OperationType>,
-						"[logicwise] Error: Incompatible operation signature!\n"
-						"Expected: [] <typename TypeI, typename TypeJ>() -> bool { ... }");
-				}
-
-			};
-
-		};
-
-		template<auto PaddingValueI, auto PaddingValueJ>
-		class pad_with_value
-		{
-		public:
-			template<valuewise::List ListA, valuewise::List ListB>
-			[[nodiscard]] static constexpr auto between()
-			{
-				return between_value_list<as_value_list<ListA>, as_value_list<ListB>>{};
-			}
-
-			template<typename WrapperInstanceA, typename WrapperInstanceB>
-			static constexpr auto between()
-			{
-				static_assert(typewise::error_context<WrapperInstanceA, WrapperInstanceB>,
-					"[logicwise] Error: Incompatible wrapper instance!\n"
-					"Expected: a pure value list and a pure value list.");
-
-				return false;
-			}
-
-		private:
-			template<typename ListA, typename ListB>
-			struct between_value_list
-			{
-				static constexpr extent_type Extent{ ListA::size, ListB::size };
-
-				template<typename OperationType>
-					requires requires(OperationType&& operation)
-				{
-					std::forward<OperationType>(operation)
-						.template operator() < PaddingValueI, PaddingValueJ > ();
-				}
-				static constexpr void execute(OperationType&& operation)
-				{
-					template_traversal_loop::execute<Arrangement, IndexTraverserType, Extent>
-						([&] <auto Index> {
-							constexpr auto component{ Index.component };
-							constexpr auto should_pad{ Index.should_pad };
-
-							operation.template operator() <
-								template_element_padder::template actual_value
-								<should_pad[0], PaddingValueI, ListA, component[0]>,
-								template_element_padder::template actual_value
-								<should_pad[1], PaddingValueJ, ListB, component[1]>
-							> ();
-						});
-				}
-
-				template<typename OperationType>
-					requires requires(OperationType&& operation)
-				{
-					bool{ std::forward<OperationType>(operation)
-						.template operator() < PaddingValueI, PaddingValueJ > () };
-				}
-				static constexpr void execute_until(OperationType&& operation)
-				{
-					template_traversal_loop::execute_until<Arrangement, IndexTraverserType, Extent>
-						([&] <auto Index> {
-							constexpr auto component{ Index.component };
-							constexpr auto should_pad{ Index.should_pad };
-
-							return operation.template operator() <
-								template_element_padder::template actual_value
-								<should_pad[0], PaddingValueI, ListA, component[0]>,
-								template_element_padder::template actual_value
-								<should_pad[1], PaddingValueJ, ListB, component[1]>
-							> ();
-						});
-				}
-
-				template<typename OperationType>
-					requires requires(OperationType&& operation)
-				{
-					bool{ std::forward<OperationType>(operation)
-						.template operator() < PaddingValueI, PaddingValueJ > () };
-				}
-				static constexpr void execute_while(OperationType&& operation)
-				{
-					template_traversal_loop::execute_while<Arrangement, IndexTraverserType, Extent>
-						([&] <auto Index> {
-							constexpr auto component{ Index.component };
-							constexpr auto should_pad{ Index.should_pad };
-
-							return operation.template operator() <
-								template_element_padder::template actual_value
-								<should_pad[0], PaddingValueI, ListA, component[0]>,
-								template_element_padder::template actual_value
-								<should_pad[1], PaddingValueJ, ListB, component[1]>
-							> ();
-						});
-				}
-
-				template<typename OperationType>
-				static constexpr void execute(OperationType&&)
-				{
-					static_assert(typewise::error_context<OperationType>,
-						"[logicwise] Error: Incompatible operation signature!\n"
-						"Expected: [] <auto ValueI, auto ValueJ>() { ... }");
-				}
-
-				template<typename OperationType>
-				static constexpr void execute_until(OperationType&&)
-				{
-					static_assert(typewise::error_context<OperationType>,
-						"[logicwise] Error: Incompatible operation signature!\n"
-						"Expected: [] <auto ValueI, auto ValueJ>() -> bool { ... }");
-				}
-
-				template<typename OperationType>
-				static constexpr void execute_while(OperationType&&)
-				{
-					static_assert(typewise::error_context<OperationType>,
-						"[logicwise] Error: Incompatible operation signature!\n"
-						"Expected: [] <auto ValueI, auto ValueJ>() -> bool { ... }");
-				}
-
-			};
-
-		};
 
 		template<typename PaddingTypeI, auto PaddingValueJ>
 		class pad_with_type_and_value
